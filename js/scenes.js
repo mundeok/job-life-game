@@ -101,7 +101,7 @@ function effPreview(e) {
     if (k === 'money') (e.life[k] > 0 ? up : down).push('💰돈');
     else (e.life[k] > 0 ? up : down).push(`${statIcon(k)}${statName(k)}`);
   }
-  if (e.friend) (e.friend > 0 ? up : down).push('💛우정');
+  if (e.friend || e.friendPlus) ((e.friend || e.friendPlus) > 0 ? up : down).push('💛우정');
   if (e.dream) up.push('🎯꿈');
   return `<small class="gl">${up.length ? `<span class="up">얻는 것 ${up.join(' ')}</span>` : ''}${down.length ? `<span class="down">잃는 것 ${down.join(' ')}</span>` : ''}</small>`;
 }

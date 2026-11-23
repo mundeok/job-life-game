@@ -24,7 +24,8 @@ function cardGrowName(id) { const lv = cardLevel(id); return lv ? CARD_GROW[id][
 function checkGrow(id, before) {
   const lv = cardLevel(id);
   if (lv > before) {
-    note(`⬆️ ${actOf(id).icon} ${actOf(id).name} 카드가 "${CARD_GROW[id][lv - 1]}"(으)로 자랐어요! 효과가 커져요.`);
+    const d = cardDef({ type: 'act', id });
+    note(`⬆️ ${d.icon} ${d.name} 카드가 "${CARD_GROW[id][lv - 1]}"(으)로 자랐어요! 효과가 커져요.`);
     if (lv === 2) S.log.push({ age: ageOf(S.turn), t: `⬆️ ${CARD_GROW[id][1]}` });
   }
 }

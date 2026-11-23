@@ -5,7 +5,7 @@ const SAVE_KEY = 'jlg_save_v3';
 const BOOK_KEY = 'jlg_book_v1';
 const TURNS = 24;
 const HAND = 6;          // 학기마다 받는 활동 카드 수
-const ACT_SCALE = 0.7;   // 기본 활동 효과 배율
+const ACT_SCALE = 0.65;   // 기본 활동 효과 배율
 const LUCK_AT = { 11: '초등학교 졸업', 17: '중학교 졸업', 23: '고등학교 졸업' }; // 이 턴이 끝나면 행운 카드
 
 const $app = document.getElementById('app');
@@ -34,7 +34,7 @@ const statIcon = id => (STATS.find(x => x.id === id) || LIFE.find(x => x.id === 
 const job = id => JOBS.find(j => j.id === id) || HIDDEN_JOBS.find(j => j.id === id);
 const actOf = id => ACTIVITIES.find(a => a.id === id);
 const limOf = id => LIMITED.find(a => a.id === id);
-const cardDef = c => c.type === 'lim' ? limOf(c.id) : actOf(c.id);
+const cardDef = c => c.type === 'lim' ? limOf(c.id) : (typeof stageAct === 'function' ? stageAct(actOf(c.id)) : actOf(c.id));
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hasCard = c => S.cards.includes(c);
 const hasCombo = (a, b) => hasCard(a) && hasCard(b);
@@ -451,6 +451,7 @@ const PHASES = {
       <div class="hand-head"><h2>이번 학기 손패</h2>
         <div class="energy" aria-label="에너지 ${left}">에너지 ${[...Array(en)].map((_, i) => `<i class="${i < left ? '' : 'off'}"></i>`).join('')}</div></div>
       <p class="muted hint">카드를 눌러 내요. 고르지 않은 카드 1장은 📌로 다음 학기에 가져갈 수 있어요.</p>
+      ${typeof handComboBox === 'function' ? handComboBox() : ''}
       <div class="hand">${S.hand.map(c => cardView(c, j)).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
       ${needM ? '<span class="muted" style="margin-right:12px">먼저 학기 미션을 골라요</span>' : ''}<button class="btn orange" data-a="planGo" ${chosen.length && !needM ? '' : 'disabled'}>학기 시작 ▶</button></div>`;
@@ -527,10 +528,11 @@ function cardView(c, j) {
   if (d.special === 'dreamBoost' || d.special === 'dreamBig') ef.unshift('🎯 꿈 능력치');
   if (d.special === 'topStat5') ef.unshift('⬆️ 가장 높은 능력치');
   if (d.budget) ef.push('💰 용돈 덜 쓰기');
+  if (d.dream) ef.unshift('🎯 꿈 능력치');
   const dreamy = j && d.st && (d.st[j.main] || d.st[j.sub]);
   const tag = c.kept ? '📌 남겨 둔 카드' : c.type === 'lim' ? d.tag : (c.dream ? '⭐ 꿈 카드' : '');
   const lvName = c.type === 'act' ? cardGrowName(c.id) : '';
-  const name = d.friend ? `${S.friends[c.friend].name}와(과) 놀기` : d.name;
+  const name = d.friend ? `${S.friends[c.friend].name}와(과) ${d.with || '놀기'}` : d.name;
   const bored = d.bore && S.lastActs.includes(c.id);
   return `<div class="hcard ${on ? 'on' : ''} ${d.rare ? 'rare' : ''} ${c.type === 'lim' && !d.rare ? 'lim' : ''} ${c.dream || dreamy ? 'dreamy' : ''}">
     <button class="hc-main" data-a="card" data-v="${c.k}">
@@ -636,6 +638,7 @@ function runPlan() {
     if (d.special === 'dreamBig') applyEff({ dream: 7 });
     if (d.special === 'topStat5') addStat(topStat(), 5);
     if (d.budget) S.budgetTurn = true;
+    if (d.dream) applyEff({ dream: d.dream });
     S.counts[c.id] = (S.counts[c.id] || 0) + 1;
     if (isAct) checkGrow(c.id, lvBefore);
     const ms = mainStatOf(d); if (ms) S.recent.push(ms);
@@ -663,6 +666,8 @@ function runPlan() {
   S.talentActs += talentActs;
   // 쉬는 시간
   if (!picked.some(c => cardDef(c).rest)) { addLife('happy', -4); note('😮‍💨 쉬는 시간이 없어서 조금 지쳤어요.'); }
+  if (typeof applyCombos === 'function') applyCombos(picked);
+  if (typeof startMoment === 'function' && startMoment(picked)) return;
   pickEvent();
 }
 
