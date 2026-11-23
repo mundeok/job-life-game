@@ -1,5 +1,7 @@
 // 성장기 이벤트 카드
 // cond(s): 나올 수 있는 조건, once: 한 판에 한 번만, w: 나올 가능성(가중치)
+// talk: 친구가 먼저 말을 거는 장면(친구 이름과 말풍선으로 보여 줌)
+// show: 선택지마다 얻는 것·잃는 것을 미리 보여 줌(얻고 잃는 선택 이벤트)
 // must: 조건이 맞으면 다른 이벤트보다 먼저 나옴(학년이 바뀌는 큰 장면용, once와 함께 쓴다)
 // 선택지 req: 고를 수 있는 조건(hide: true면 조건이 안 맞을 때 숨김)
 // 선택지 e: st(능력치) life(삶의 지표) friend(우정) flag discover(직업 도감 등록) energy(다음 학기 에너지)
@@ -626,6 +628,148 @@ const EVENTS = [
     choices: [
       { t: '친구마다 잘하는 점을 찾아 쪽지를 쓴다', e: { st: { care: 2, detail: 1 }, life: { social: 3 } }, msg: '쪽지를 받은 친구들 얼굴이 환해졌어요.' },
       { t: '나를 칭찬한 쪽지를 모아 둔다', e: { life: { happy: 4 } }, msg: '힘들 때 다시 꺼내 보기로 했어요.' },
+    ] },
+  // ---------- 얻고 잃는 선택 (show: true면 얻는 것·잃는 것이 보여요) ----------
+  { id: 'dBirthday', icon: '🎂', title: '내일이 시험인데 {friend}가 오늘 생일 파티에 오래요', w: 3, once: true, show: true,
+    cond: s => s.age >= 10,
+    choices: [
+      { t: '파티에 간다', e: { friend: 8, life: { happy: 3 }, st: { inquiry: -1 } }, msg: '{friend}가 정말 기뻐했어요. 시험은 조금 아쉬웠어요.' },
+      { t: '시험공부를 한다', e: { st: { inquiry: 3, detail: 1 }, friend: -4 }, msg: '시험은 잘 봤지만 {friend}가 조금 서운해했어요.' },
+      { t: '잠깐 들러 축하만 하고 온다', e: { friend: 3, st: { inquiry: 1 }, life: { health: -2 } }, msg: '둘 다 챙기느라 조금 피곤했어요.' },
+    ] },
+  { id: 'dPractice', icon: '🏃', title: '대회 연습 날과 가족 여행 날이 겹쳤어요', w: 3, once: true, show: true,
+    cond: s => s.age >= 9 && !!s.dream,
+    choices: [
+      { t: '연습에 간다', e: { dream: 4, life: { happy: -2, social: -1 } }, msg: '실력이 늘었지만 가족 사진에 내가 없었어요.' },
+      { t: '가족 여행을 간다', e: { life: { happy: 5, social: 2 } }, msg: '가족과 웃은 기억이 오래 남았어요.' },
+    ] },
+  { id: 'dScreen', icon: '📺', title: '보고 싶은 드라마 마지막 회와 수행평가 마감이 같은 날이에요', w: 3, once: true, show: true,
+    cond: s => s.age >= 13,
+    choices: [
+      { t: '드라마를 보고 밤에 급하게 한다', e: { life: { happy: 3, health: -3 }, st: { detail: -1 } }, msg: '재미있었지만 과제가 엉성해졌어요.' },
+      { t: '과제를 먼저 끝내고 다음 날 다시 보기로 본다', e: { st: { detail: 3 }, life: { happy: -1 } }, msg: '조금 참았더니 마음 편히 볼 수 있었어요.' },
+    ] },
+  { id: 'dLeader', icon: '📣', title: '반장과 축구부 주전을 동시에 하기엔 시간이 부족해요', w: 3, once: true, show: true,
+    cond: s => s.age >= 11 && s.stats.lead >= 25 && s.stats.body >= 25,
+    choices: [
+      { t: '반장 일에 집중한다', e: { st: { lead: 4, body: -1 } }, msg: '반 친구들의 이야기를 더 많이 들었어요.' },
+      { t: '축구부 주전을 택한다', e: { st: { body: 4, lead: -1 } }, msg: '경기에서 내 자리를 지켰어요.' },
+      { t: '둘 다 해 본다', e: { st: { lead: 2, body: 2 }, life: { health: -5, happy: -2 } }, msg: '둘 다 했지만 너무 지쳤어요.' },
+    ] },
+  { id: 'dMoneyGift', icon: '🎁', title: '모아 둔 돈으로 내 게임기를 살까, 동생 생일 선물을 살까?', w: 2, once: true, show: true,
+    cond: s => s.age >= 11 && s.wallet.cash >= 40000,
+    choices: [
+      { t: '나를 위해 산다', e: { life: { happy: 5, money: -15 } }, msg: '오래 갖고 싶던 걸 가졌어요.' },
+      { t: '동생 선물을 산다', e: { st: { care: 3 }, life: { happy: 2, money: -10 } }, msg: '동생이 선물을 꼭 안고 잤어요.' },
+      { t: '둘 다 참고 저축한다', e: { st: { detail: 2 }, life: { happy: -1 } }, msg: '통장 숫자를 보며 뿌듯했지만 조금 아쉬웠어요.' },
+    ] },
+  { id: 'dVolunteer', icon: '🤲', title: '주말 봉사활동과 친구들과의 놀이공원 약속이 겹쳤어요', w: 2, once: true, show: true,
+    cond: s => s.age >= 12,
+    choices: [
+      { t: '봉사활동에 간다', e: { st: { care: 4 }, life: { social: -2 } }, msg: '어르신들이 손을 꼭 잡아 주셨어요.' },
+      { t: '놀이공원에 간다', e: { life: { happy: 5, social: 3, money: -5 } }, msg: '친구들과 실컷 소리 지르며 놀았어요.' },
+    ] },
+  { id: 'dSleep', icon: '⏰', title: '아침 일찍 운동을 하면 좋다는데, 잠이 모자라요', w: 2, once: true, show: true,
+    cond: s => s.age >= 13,
+    choices: [
+      { t: '30분 일찍 일어나 운동한다', e: { st: { body: 3 }, life: { health: 2, happy: -2 } }, msg: '몸은 가벼워졌지만 아침마다 너무 졸렸어요.' },
+      { t: '푹 자는 걸 택한다', e: { life: { health: 3, happy: 1 } }, msg: '잠을 잘 자니 하루가 개운했어요.' },
+    ] },
+  { id: 'dGroupLead', icon: '🧩', title: '모둠 발표 준비, 내가 다 맡으면 빨리 끝나지만 친구들이 배울 기회가 없어요', w: 2, once: true, show: true,
+    cond: s => s.age >= 11,
+    choices: [
+      { t: '내가 빠르게 다 한다', e: { st: { detail: 3 }, life: { social: -2, health: -1 } }, msg: '발표는 깔끔했지만 친구들은 할 일이 없었어요.' },
+      { t: '역할을 나누고 기다려 준다', e: { st: { lead: 3, care: 1 }, life: { happy: -1 } }, msg: '시간은 걸렸지만 모두 한마디씩 발표했어요.' },
+    ] },
+  { id: 'dAcademy', icon: '🏫', title: '부모님이 학원을 하나 더 다녀 보래요. 대신 좋아하는 활동 시간이 줄어요', w: 3, once: true, show: true,
+    cond: s => s.age >= 12,
+    choices: [
+      { t: '학원을 다닌다', e: { st: { inquiry: 3, detail: 2 }, life: { happy: -4 } }, msg: '성적은 올랐지만 쉴 틈이 줄었어요.' },
+      { t: '지금 활동을 이어 가고 싶다고 말씀드린다', e: { st: { lead: 2 }, dream: 2, life: { happy: 2 } }, msg: '부모님이 내 생각을 들어 주셨어요.' },
+    ] },
+  { id: 'dSecret', icon: '🤫', title: '{friend}가 비밀을 말해 줬는데, 다른 친구가 꼬치꼬치 물어봐요', w: 2, once: true, show: true,
+    cond: s => s.age >= 11,
+    choices: [
+      { t: '끝까지 비밀을 지킨다', e: { friend: 8, life: { social: -1 } }, msg: '다른 친구는 조금 삐졌지만 {friend}와는 더 가까워졌어요.' },
+      { t: '살짝 힌트만 준다', e: { friend: -8, life: { social: 1 } }, msg: '{friend}가 알게 되어 많이 속상해했어요. 진심으로 사과했어요.' },
+    ] },
+  { id: 'dPartTime', icon: '🧾', title: '주말 아르바이트를 더 하면 돈이 모이지만, 시험이 다가와요', w: 2, once: true, show: true,
+    cond: s => s.age >= 16 && (s.seen.teenJob || 0) > 0,
+    choices: [
+      { t: '아르바이트를 더 한다', e: { life: { money: 20, health: -2 }, st: { inquiry: -1 } }, msg: '통장이 두둑해졌지만 공부할 시간이 줄었어요.' },
+      { t: '시험 때까지 쉰다', e: { st: { inquiry: 2, detail: 1 } }, msg: '시험에 집중할 수 있었어요.' },
+    ] },
+  { id: 'dDreamOrSafe', icon: '🧭', title: '꿈과 관련된 특별 캠프는 비싸고, 학교 방과후 수업은 무료예요', w: 2, once: true, show: true,
+    cond: s => s.age >= 14 && !!s.dream,
+    choices: [
+      { t: '모은 돈으로 캠프에 간다', req: s => s.wallet.cash >= 80000, reqText: '현금 8만 원 이상', e: { dream: 6, life: { money: -40, happy: 2 } }, msg: '꿈에 바로 닿아 있는 경험이었어요.' },
+      { t: '방과후 수업을 듣는다', e: { dream: 2, st: { detail: 1 } }, msg: '돈을 아끼면서도 조금씩 배웠어요.' },
+    ] },
+  // ---------- 친구가 먼저 말을 거는 장면 (talk: true면 친구 말풍선으로 보여요) ----------
+  { id: 'tMath', icon: '🙋', talk: true, title: '나 이번 수학 시험 완전 망했어… 집에 가서 뭐라고 하지?', w: 3, once: true,
+    cond: s => s.age >= 10,
+    choices: [
+      { t: '"나도 저번에 그랬어. 같이 틀린 거 다시 풀어 볼래?"', e: { friend: 8, st: { inquiry: 1, care: 1 } }, msg: '{friend}와 오답 노트를 같이 만들었어요.' },
+      { t: '"솔직하게 말씀드리고 다음 계획을 보여 드려 봐."', e: { friend: 5, st: { lead: 1 } }, msg: '{friend}가 용기를 내서 말씀드렸대요.' },
+      { t: '"시험 하나쯤 괜찮아! 떡볶이 먹으러 가자."', e: { friend: 4, life: { happy: 2 } }, msg: '{friend}가 웃음을 되찾았어요.' },
+    ] },
+  { id: 'tDream', icon: '💭', talk: true, title: '나 {friendDream}이(가) 되고 싶은데, 다들 그건 어렵다고만 해.', w: 3, once: true,
+    cond: s => s.age >= 11,
+    choices: [
+      { t: '"어려워도 네가 좋아하면 해 보는 거지! 내가 응원할게."', e: { friend: 8, st: { care: 2 } }, msg: '{friend}의 눈이 반짝였어요.' },
+      { t: '"그 일을 하는 사람을 같이 찾아보자."', e: { friend: 5, action: 'discoverFriendDream', st: { inquiry: 1 } }, msg: '{friendDream}이 되는 여러 길을 함께 알아봤어요.' },
+      { t: '"나도 내 꿈이 걱정돼. 우리 같이 고민해 보자."', e: { friend: 6, life: { social: 2 } }, msg: '서로의 꿈 이야기를 밤늦게까지 나눴어요.' },
+    ] },
+  { id: 'tLonely', icon: '😔', talk: true, title: '요즘 점심시간에 같이 다닐 친구가 없어서 좀 외로워.', w: 3, once: true,
+    cond: s => s.age >= 9 && s.age <= 15,
+    choices: [
+      { t: '"그럼 내일부터 나랑 같이 다니자!"', e: { friend: 10, life: { social: 2 } }, msg: '{friend}와 점심시간마다 운동장을 걸었어요.' },
+      { t: '"내 친구들이랑 다 같이 놀자. 소개해 줄게."', e: { friend: 6, st: { lead: 2 }, life: { social: 3 } }, msg: '{friend}에게 새 친구가 여러 명 생겼어요.' },
+    ] },
+  { id: 'tCopy', icon: '📝', talk: true, title: '숙제 못 했어… 네 거 좀 보여 주면 안 돼?', w: 3, once: true,
+    cond: s => s.age >= 10,
+    choices: [
+      { t: '"보여 주는 대신 쉬는 시간에 같이 풀자."', e: { friend: 4, st: { care: 2, inquiry: 1 } }, msg: '{friend}가 스스로 풀어서 뿌듯해했어요.' },
+      { t: '"이번만이야." 하고 보여 준다', e: { friend: 3, st: { detail: -1 } }, msg: '마음이 조금 불편했어요. 다음엔 다르게 하기로 했어요.' },
+      { t: '"그건 안 돼. 선생님께 솔직히 말씀드려 봐."', e: { friend: -2, st: { detail: 2 } }, msg: '{friend}가 잠깐 서운해했지만 나중에 고맙다고 했어요.' },
+    ] },
+  { id: 'tFamily', icon: '🏠', talk: true, title: '우리 집이 이사를 가게 될지도 몰라. 전학 가면 어떡하지…', w: 2, once: true,
+    cond: s => s.age >= 10 && s.age <= 15,
+    choices: [
+      { t: '"멀리 가도 우리 계속 연락하자. 약속!"', e: { friend: 8, life: { social: 1 } }, msg: '새끼손가락을 걸고 약속했어요. 다행히 이사는 가지 않게 됐어요.' },
+      { t: '"걱정되면 부모님께 네 마음을 말씀드려 봐."', e: { friend: 5, st: { care: 2 } }, msg: '{friend}가 부모님과 이야기하고 마음이 놓였대요.' },
+    ] },
+  { id: 'tCompare', icon: '📏', talk: true, title: '너는 잘하는 게 많아서 좋겠다. 나는 잘하는 게 하나도 없어.', w: 3, once: true,
+    cond: s => s.age >= 11,
+    choices: [
+      { t: '"너 친구들 얘기 정말 잘 들어 주잖아. 그것도 큰 재능이야."', e: { friend: 9, st: { care: 2 } }, msg: '{friend}가 처음 들어 본 말이라며 웃었어요.' },
+      { t: '"나도 못하는 거 많아. 같이 새로운 걸 해 볼래?"', e: { friend: 6, life: { happy: 2 } }, msg: '둘이 함께 처음 해 보는 취미를 시작했어요.' },
+    ] },
+  { id: 'tGameTime', icon: '🎮', talk: true, title: '오늘 밤에 같이 게임 하자! 새벽까지 하면 다음 단계 깰 수 있어.', w: 2, once: true,
+    cond: s => s.age >= 12,
+    choices: [
+      { t: '"한 시간만 하고 자자."', e: { friend: 3, life: { happy: 2 }, st: { detail: 1 } }, msg: '약속한 시간에 딱 끝내고 잤어요.' },
+      { t: '"좋아, 끝까지 가 보자!"', e: { friend: 6, life: { happy: 3, health: -5 } }, msg: '다음 단계를 깼지만 다음 날 수업 시간에 꾸벅꾸벅 졸았어요.' },
+      { t: '"주말 낮에 하자."', e: { friend: 2, life: { health: 1 } }, msg: '주말에 마음 편히 함께 했어요.' },
+    ] },
+  { id: 'tCrushAdvice', icon: '💌', talk: true, title: '나 고민이 있어. 다른 반 친구랑 친해지고 싶은데 말을 못 걸겠어.', w: 2, once: true,
+    cond: s => s.age >= 13,
+    choices: [
+      { t: '"좋아하는 게 뭔지 알아보고 그 얘기로 말 걸어 봐."', e: { friend: 6, st: { lead: 1, inquiry: 1 } }, msg: '{friend}가 같은 취미 이야기로 말을 걸었대요.' },
+      { t: '"내가 같이 가 줄게!"', e: { friend: 7, st: { lead: 2 } }, msg: '셋이 금방 친해졌어요.' },
+    ] },
+  { id: 'tGiveUp', icon: '🏳️', talk: true, title: '나 {friendDream} 꿈 포기할까 봐. 계속 떨어지니까 자신이 없어.', w: 3, once: true,
+    cond: s => s.age >= 15,
+    choices: [
+      { t: '"떨어진 것도 다 연습이야. 뭐가 부족했는지 같이 보자."', e: { friend: 8, st: { inquiry: 1, care: 1 } }, msg: '{friend}가 다시 도전하기로 했어요.' },
+      { t: '"비슷한 다른 길도 있을 거야. 같이 찾아볼래?"', e: { friend: 6, action: 'discoverFriendDream', st: { inquiry: 1 } }, msg: '꿈으로 가는 길이 하나만 있는 건 아니었어요.' },
+      { t: '"잠깐 쉬어도 괜찮아."', e: { friend: 5, life: { happy: 1 } }, msg: '{friend}가 마음이 한결 가벼워졌대요.' },
+    ] },
+  { id: 'tThanks', icon: '🌷', talk: true, title: '그때 네가 도와줘서 정말 고마웠어. 이제 내가 도와줄 차례야. 요즘 힘든 거 없어?', w: 6, once: true,
+    cond: s => s.age >= 14 && s.friends.some(f => !f.moved && f.score >= 70),
+    choices: [
+      { t: '요즘 고민을 털어놓는다', e: { friend: 6, life: { happy: 5, social: 2 } }, msg: '이야기를 들어 주는 친구가 있어서 든든했어요.' },
+      { t: '"나는 괜찮아. 대신 같이 맛있는 거 먹자!"', e: { friend: 4, life: { happy: 3 } }, msg: '둘이서 한참을 웃었어요.' },
     ] },
   // ---------- 돈 (기획서 12장) ----------
   { id: 'wantItem', icon: '🛍️', title: '{item}이(가) 너무 갖고 싶어요! 가격은 {price}이에요', w: 4, max: 4,

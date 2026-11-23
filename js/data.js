@@ -348,6 +348,7 @@ const TITLES = [
   { id: 'reunion', name: '다시 만난 인연', g: '일반', hint: '전학 간 친구와 다시 만남', proto: true },
   { id: 'peace', name: '화해의 달인', g: '일반', hint: '다툼 이벤트에서 모두 화해함', proto: true },
   { id: 'teacherRespect', name: '존경받는 스승', g: '희귀', hint: '제자가 마지막에 말을 남김' },
+  { id: 'missionPro', name: '미션 해결사', g: '일반', hint: '학기 미션을 12번 이룸', proto: true },
   { id: 'smile', name: '웃음 부자', g: '일반', hint: '행복 지표가 계속 높음', proto: true },
   { id: 'strong', name: '튼튼한 몸', g: '일반', hint: '건강 지표가 계속 높음', proto: true },
   { id: 'saver', name: '알뜰살뜰', g: '일반', hint: '19살까지 100만 원 넘게 모음', proto: true },

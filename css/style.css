@@ -370,3 +370,25 @@ h3 { font-size: 20px; }
 .money-bars .mb.total .bar b { background: var(--brand); }
 .money-bars .mb span:last-child { text-align: right; }
 @media (max-width: 560px) { .money-bars .mb { grid-template-columns: 1fr 90px; } .money-bars .bar { grid-column: 1 / -1; grid-row: 2; } }
+
+/* 학기 미션 */
+.mission { background: var(--accent-soft); border: 2px dashed var(--accent); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+.mission.on { border-style: solid; background: var(--panel); }
+.mission-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.mission-opts .choice { text-align: left; min-height: 0; padding: 12px 14px; }
+.mission-opts .choice small { display: block; color: var(--ink-soft); font-size: 14px; margin-top: 4px; }
+/* 얻는 것·잃는 것 */
+.event-card .choice small.gl, .choice .gl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 14px; }
+.choice .gl .up { color: var(--good); }
+.choice .gl .down { color: var(--bad); }
+/* 체험 장면 */
+.event-card .bubble { font-size: 20px; background: var(--brand-soft); border-radius: 18px; padding: 16px; margin: 0 auto 14px; max-width: 620px; }
+.pay { margin: 16px 0; font-size: 19px; }
+.pay.over b { color: var(--bad); }
+.jars { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.jar { border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: var(--panel); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.jar .ic { font-size: 30px; }
+.jar .amt { font-size: 20px; font-weight: 700; color: var(--brand); }
+.choice.right { border-color: var(--good); background: #e4f3ea; }
+.choice.wrong { border-color: var(--bad); background: #f8e3e0; }
+.choice:disabled { color: var(--ink); opacity: 1; }

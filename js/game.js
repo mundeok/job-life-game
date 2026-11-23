@@ -439,23 +439,25 @@ const PHASES = {
     const j = S.dream ? job(S.dream) : null;
     const lr = S.lastRep;
     const notes = [S.planNote, ...((lr && lr.notes) || [])].filter(Boolean);
+    const needM = !S.mission && (S.missionOpts || []).length;
     return `${notes.length ? `<div class="notes">${notes.map(n => `<div class="msg note">${fill(n)}</div>`).join('')}</div>` : ''}
+      ${missionBox()}
       <div class="hand-head"><h2>이번 학기 손패</h2>
         <div class="energy" aria-label="에너지 ${left}">에너지 ${[...Array(en)].map((_, i) => `<i class="${i < left ? '' : 'off'}"></i>`).join('')}</div></div>
       <p class="muted hint">카드를 눌러 내요. 고르지 않은 카드 1장은 📌로 다음 학기에 가져갈 수 있어요.</p>
       <div class="hand">${S.hand.map(c => cardView(c, j)).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
-      <button class="btn orange" data-a="planGo" ${chosen.length ? '' : 'disabled'}>학기 시작 ▶</button></div>`;
+      ${needM ? '<span class="muted" style="margin-right:12px">먼저 학기 미션을 골라요</span>' : ''}<button class="btn orange" data-a="planGo" ${chosen.length && !needM ? '' : 'disabled'}>학기 시작 ▶</button></div>`;
   },
   event() {
     const ev = curEvent();
     const isThought = S.cur.kind === 'thought';
     return `<div class="card event-card ${isThought ? 'thought' : ''}"><div class="ic">${ev.icon}</div>
-      ${isThought ? `<h2>💭 ${esc(S.name)}의 생각</h2><div class="bubble">${fill(ev.title)}</div>` : `<h2>${fill(ev.title)}</h2>`}
+      ${isThought ? `<h2>💭 ${esc(S.name)}의 생각</h2><div class="bubble">${fill(ev.title)}</div>` : ev.talk ? `<h2>💬 ${esc(fill('{friend}'))}이(가) 말을 걸어왔어요</h2><div class="bubble">"${fill(ev.title)}"</div><p class="muted">뭐라고 대답할까요?</p>` : `<h2>${fill(ev.title)}</h2>`}
       <div class="answer-list">${ev.choices.map((c, i) => {
         const ok = !c.req || c.req(S);
         if (!ok && c.hide) return '';
-        return `<button class="choice ${ok ? '' : 'locked'}" data-a="choose" data-v="${i}" ${ok ? '' : 'disabled'}>${fill(c.t)}${c.dice ? `<small>🎲 주사위 판정 · ${statIcon(c.dice.stat)}${statName(c.dice.stat)}</small>` : ''}${!ok ? `<small>🔒 ${c.reqText}</small>` : ''}</button>`;
+        return `<button class="choice ${ok ? '' : 'locked'}" data-a="choose" data-v="${i}" ${ok ? '' : 'disabled'}>${fill(c.t)}${c.dice ? `<small>🎲 주사위 판정 · ${statIcon(c.dice.stat)}${statName(c.dice.stat)}</small>` : ''}${!ok ? `<small>🔒 ${c.reqText}</small>` : ''}${ev.show && ok ? effPreview(c.e) : ''}</button>`;
       }).join('')}</div></div>`;
   },
   dice() {
@@ -595,6 +597,7 @@ function startTurn() {
   const age = ageOf(S.turn), sem = semOf(S.turn);
   S.planNote = S.life.health < 30 ? '❤️ 몸이 피곤해서 에너지가 1 줄었어요. 쉬는 카드를 내 보세요.' : (S.energyBonus > 0 ? `🔋 에너지가 ${S.energyBonus} 늘었어요!` : '');
   S.hand = deal(); S.kept = null;
+  S.mission = null; S.missionOpts = makeMissions();
   if (sem === 1) flash(schoolLabel(age), `${age}살`, semTag(age, sem));
   if (age === 10 && sem === 1 && !S.capsule) { S.phase = 'capsule'; UI.capsule = null; }
   else if (age === 11 && sem === 1 && !S.dream) { S.phase = 'dream'; S.cur = null; }
@@ -640,6 +643,7 @@ function runPlan() {
   // 남겨 둘 카드
   const keep = S.hand.find(c => c.k === UI.keep && !UI.plan.includes(c.k));
   S.kept = keep ? { type: keep.type, id: keep.id, friend: keep.friend, dream: keep.dream } : null;
+  S.lastPicked = picked.map(c => ({ type: c.type, id: c.id }));
   S.hand = null;
   S.energyBonus = 0;
   // 재능
@@ -655,6 +659,8 @@ function runPlan() {
 function pickEvent() {
   const age = ageOf(S.turn);
   S.cur = null;
+  const sc = SCENE_AT[S.turn];
+  if (sc && !S.seen['scene_' + sc]) { S.seen['scene_' + sc] = 1; return startScene(sc); }
   const pool = EVENTS.filter(e => {
     const n = S.seen[e.id] || 0;
     if (e.once && n) return false;
@@ -856,11 +862,12 @@ function setDream(id, why) {
   if (S.rep) S.rep.msgs.push(`🎯 ${job(id).name}이(가) 되겠다는 꿈이 생겼다.`);
 }
 
+function spendRate() { return S.budgetTurn ? Math.min(SPEND_RATE_BUDGET, S.spendRate || 1) : (S.spendRate || SPEND_RATE); }
 function endTurn() {
   const age = ageOf(S.turn);
   // 용돈: 한 학기(6개월) 용돈을 받고, 정해진 비율만큼은 간식·준비물로 저절로 쓴다
   const got = allowanceOf(age) * 6;
-  const used = Math.round(got * (S.budgetTurn ? SPEND_RATE_BUDGET : SPEND_RATE) / 1000) * 1000;
+  const used = Math.round(got * spendRate() / 1000) * 1000;
   S.wallet.received += got; S.wallet.spent += used;
   if (S.flags.autoSave) S.wallet.savings += got - used; else addCash(got - used);
   S.rep.stories.push(`💰 용돈 ${won(got)}을 받아 ${won(used)}을 썼다.${S.budgetTurn ? ' 용돈기입장 덕분에 덜 썼다.' : ''}${S.flags.autoSave ? ` 남은 ${won(got - used)}은 통장에 넣었다.` : ''}`);
@@ -895,6 +902,7 @@ function endTurn() {
     [0.2, 0.4, 0.6, 0.8].forEach((th, i) => { if (before < th && p >= th) note(`🎯 꿈 로드맵 ${i + 1}단계 "${job(S.dream).road[i]}" 달성!`); });
     S.lastProgress = p;
   }
+  checkMission();
   S.happySum += S.life.happy; S.healthSum += S.life.health;
   // 인생 피드에 이번 학기 이야기 쌓기
   const big = S.rep.notes.filter(n => /달성|새 성격 카드|조합|꿈이 바뀌|새 가족/.test(n)).map(n => fill(n));
@@ -1027,6 +1035,7 @@ function finish() {
   if (S.pet) give('petLover');
   if (B.quiz >= 10) give('quizKing');
   if (S.legend) give('lucky');
+  if ((S.missionsDone || 0) >= 12) give('missionPro');
   S.newTitles = got.filter(id => !B.titles[id]);
   S.titles = got;
   got.forEach(id => B.titles[id] = true); saveBook();
