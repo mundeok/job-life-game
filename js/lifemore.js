@@ -153,7 +153,7 @@ WK_EVENTS.push(
     { t: '은퇴 후 하고 싶은 일을 미리 배운다', e: { st: { inquiry: 2 }, skill: 1, life: { happy: 2 } }, msg: '주말마다 숲 해설가 교육을 들었다.' },
     { t: '지금 일을 끝까지 잘 마무리하는 데 집중한다', e: { perf: 2, mentor: 1 }, msg: '후배들에게 일을 하나씩 넘겨주었다.' }] },
   // 꿈과 다른 길을 걷는 사람에게 찾아오는 두 번째 기회
-  { id: 'wk_dreamCall', icon: '📮', w: 3, title: '어릴 적 꿈 {dreamJob}과(와) 가까운 일을 할 기회가 찾아왔어요', cond: () => S.dream && !S.wk.jobs.includes(S.dream) && wkAge() >= 30 && wkAge() <= 52, choices: [
+  { id: 'wk_dreamCall', icon: '📮', w: 3, title: '어릴 적 꿈 {dreamJob}과(와) 가까운 일을 할 기회가 찾아왔어요', cond: () => S.dream && !S.wk.jobs.includes(S.dream) && !tooLate(S.dream) && wkAge() >= 30 && wkAge() <= 52, choices: [
     { t: '지금이라도 꿈에 도전한다 (직업을 바꿔요)', e: { dreamGo: 1 }, msg: '' },
     { t: '지금 일 속에서 꿈을 이어 갈 방법을 찾는다', e: { st: { creative: 2 }, life: { happy: 4 } }, msg: '지금 일에 꿈을 한 조각 섞었다. 생각보다 잘 어울렸다.' },
     { t: '꿈은 취미로 간직한다', e: { life: { happy: 3 } }, msg: '주말마다 꿈과 가까운 일을 하며 즐거웠다.' }] },

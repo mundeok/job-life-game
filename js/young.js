@@ -195,7 +195,7 @@ function yaLabel() {
   const ty = yaYearType(), y = S.ya;
   if (!y.path) return '고등학교 졸업';
   if (ty === 'mil') return `군 복무 ${y.mil.years.indexOf(y.t) + 1}년 차`;
-  if (ty === 'work') return y.job === 'office' ? `회사 ${y.workYears + 1}년 차` : `${job(y.job).name} ${y.workYears + 1}년 차`;
+  if (ty === 'work') return y.job === 'office' ? `회사 ${y.workYears + 1}년 차` : `${job(y.job).name} · ${typeof WK_LEVELS !== 'undefined' && WK_LEVELS[y.job] ? WK_LEVELS[y.job][0] : '신입'} ${y.workYears + 1}년 차`;
   if (ty === 'prep') return '다시 도전 준비';
   if (ty === 'pro') return '프로 입단 준비';
   const studied = (y.studyYears || 0) + 1;
@@ -277,10 +277,18 @@ function yaDeal() {
   const pool = YA_CARDS.filter(c => ty === 'mil' ? (c.p || []).includes('mil') : (!c.p || c.p.includes(ty)));
   const own = shuffle(pool.filter(c => c.p)), common = shuffle(pool.filter(c => !c.p));
   y.hand = [...own.slice(0, 3), ...common].slice(0, 5).map(c => c.id);
+  // 꿈 직업에 들어간 뒤: 그 직업에서 실제로 하는 일 3장 + 신입 카드 + 생활 카드
+  if (ty === 'work' && y.job !== 'office' && typeof WK_TASKS !== 'undefined' && WK_TASKS[y.job]) {
+    y.hand = [...WK_TASKS[y.job].map((t, i) => `ytask:${i}`), 'y_rookie', ...shuffle(['y_save', 'y_run', 'y_home', 'y_trip', 'y_lang'])].slice(0, 6);
+  }
   if (ty === 'mil') y.hand = shuffle(pool).slice(0, 5).map(c => c.id);
   S.phase = 'yaPlan'; save(); render();
 }
-const yaCard = id => YA_CARDS.find(c => c.id === id);
+const yaCard = id => {
+  if (id.startsWith('ytask:')) { const t = WK_TASKS[S.ya.job][+id.slice(6)]; return { id, name: t[0], icon: t[1], st: t[2], dream: 1, story: t[4], task: true }; }
+  if (id === 'y_rookie') { const jn = job(S.ya.job).name; return { id, name: `${jn} 선배에게 배우기`, icon: '🧑‍🏫', st: { [job(S.ya.job).main]: 2, care: 1 }, life: { social: 2 }, story: `${jn} 선배가 신입 때 겪은 일과 요령을 알려 주었다.` }; }
+  return YA_CARDS.find(c => c.id === id);
+};
 function yaEnergy() { return S.life.health >= 75 ? 3 : 2; }
 function yaApply(d, scale = 1) {
   for (const k in d.st || {}) addStat(k, Math.round(d.st[k] * scale));
@@ -288,7 +296,7 @@ function yaApply(d, scale = 1) {
   if (d.dream) applyEff({ dream: Math.round(d.dream * scale) });
   if (d.cash) { addCash(d.cash); if (d.cash > 0) S.wallet.received += d.cash; else S.wallet.spent += -d.cash; }
   if (d.cost) { const c = Math.min(d.cost, S.wallet.cash); addCash(-c); S.wallet.spent += c; if (c < d.cost) { S.wallet.debt += d.cost - c; S.rep.stories.push(`💳 모자란 ${won(d.cost - c)}은 대출을 받았다.`); } }
-  if (d.save) { const c = Math.min(d.save, S.wallet.cash + 12000000); S.wallet.savings += c; S.flags.bank = true; }
+  if (d.save) { S.ya.pendingSave = (S.ya.pendingSave || 0) + d.save; S.flags.bank = true; }
   if (d.port && typeof portAdd === 'function') portAdd(d.port);
 }
 function yaFill(t) {
@@ -359,11 +367,17 @@ function yaEndYear() {
   else if (ty === 'prep') { const fee = 3000000; const pay = Math.min(fee, S.wallet.cash); addCash(-pay); S.wallet.spent += pay; if (fee > pay) S.wallet.debt += fee - pay; st.push(`📖 준비하는 데 학원비와 교재비 ${won(fee)}이 들었다.`); }
   else if (ty === 'mil') { S.wallet.savings += 5000000; S.flags.bank = true; st.push('🪖 군 월급 일부를 장병 적금에 넣었다. (+500만 원)'); }
   else if (ty === 'work' || ty === 'pro') {
-    const pay = ty === 'pro' ? 24000000 : y.job === 'office' ? 26000000 : 32000000, live = 15000000;
+    const pay = ty === 'pro' ? 24000000 : y.job === 'office' ? 26000000 : typeof WK_PAY !== 'undefined' && WK_PAY[y.job] ? Math.round(WK_PAY[y.job] * 10000 * 0.8 / 100000) * 100000 : 32000000, live = 15000000;
     y.workYears = (y.workYears || 0) + 1;
     addCash(pay - live); S.wallet.received += pay; S.wallet.spent += live;
     st.push(`💵 1년 월급 ${won(pay)}에서 생활비 ${won(live)}을 쓰고 ${won(pay - live)}을 모았다.`);
-    if (S.wallet.debt > 0) { const r = Math.min(S.wallet.debt, 3000000, S.wallet.cash); S.wallet.debt -= r; addCash(-r); st.push(`💳 학자금 대출을 ${won(r)} 갚았다. (남은 빚 ${won(S.wallet.debt)})`); }
+    if (y.pendingSave) { const v = Math.min(y.pendingSave, Math.max(0, S.wallet.cash)); addCash(-v); S.wallet.savings += v; y.pendingSave = 0; if (v) st.push(`🏦 월급에서 ${won(v)}을 청년 적금에 넣었다.`); }
+    if (S.wallet.debt > 0) {
+      const due = Math.min(S.wallet.debt, Math.max(5000000, Math.round(S.wallet.debt * 0.3 / 100000) * 100000));
+      const fc = Math.min(due, Math.max(0, S.wallet.cash)), fs = Math.min(due - fc, Math.max(0, S.wallet.savings));
+      addCash(-fc); S.wallet.savings -= fs; S.wallet.debt -= fc + fs;
+      st.push(`💳 학자금 대출을 ${won(fc + fs)} 갚았다. ${S.wallet.debt > 0 ? `(남은 빚 ${won(S.wallet.debt)})` : '🎉 학자금 대출을 다 갚았다!'}`);
+    }
   }
   addLife('health', -lifeDrop(S.life.health, 0));
   addLife('happy', -lifeDrop(S.life.happy, 1));
@@ -560,7 +574,7 @@ Object.assign(PHASES, {
     const y = S.ya, en = yaEnergy(), sel = UI.yaPick || [];
     return `<div class="card"><h2>${yaAge()}살 · ${yaLabel()}</h2><p class="muted">올해 할 일을 ${en}개 골라요.${en === 3 ? ' (건강해서 하나 더!)' : ''} 돈을 벌면 몸이 지치고, 쉬면 돈이 안 모여요.</p>
       <div class="choice-grid">${y.hand.map(id => { const d = yaCard(id), on = sel.includes(id);
-        return `<button class="choice ${on ? 'on' : ''}" data-a="yaPick" data-v="${id}"><span class="ic">${d.icon}</span>${d.name}<small style="display:block" class="muted">${yaEffChips(d)}</small></button>`; }).join('')}</div>
+        return `<button class="choice ${on ? 'on' : ''}" data-a="yaPick" data-v="${id}"><span class="ic">${d.icon}</span>${d.name}${d.task ? '<small style="display:block;color:var(--brand)">내 직업의 일</small>' : ''}<small style="display:block" class="muted">${yaEffChips(d)}</small></button>`; }).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn orange" data-a="yaPlanGo" ${sel.length ? '' : 'disabled'}>1년 보내기 ▶</button></div></div>`;
   },
   yaEvent() {

@@ -370,7 +370,7 @@ function walletCard() {
   const w = S.wallet, d = (S.lastRep && S.lastRep.cash) || 0;
   const g = S.goal, have = w.cash + w.savings;
   return `<div class="card wallet"><h3>💰 내 지갑</h3>
-    <div class="wrow"><span>현금 ${S.flags.bank ? '' : '(저금통)'}</span><b>${won(w.cash)}${d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${won(d)}</em>` : ''}</b></div>
+    <div class="wrow"><span>현금 ${S.flags.bank || S.ya ? '' : '(저금통)'}</span><b>${won(w.cash)}${d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${won(d)}</em>` : ''}</b></div>
     <div class="wrow"><span>통장</span><b>${S.flags.bank ? won(w.savings) : '아직 없음'}</b></div>
     ${S.wallet.house ? `<div class="wrow"><span>내 집</span><b>${won(S.wallet.house)}</b></div>` : ''}${S.econ && !S.wk && typeof econOf === 'function' ? `<div class="wrow"><span>용돈 사정</span><b title="${econOf().note}">${econOf().name}</b></div>` : ''}
     <div class="wrow"><span>빚</span><b>${w.debt ? won(w.debt) : '없음'}</b></div>
@@ -383,7 +383,8 @@ function sidePanel() {
   const combos = COMBOS.filter(c => hasCombo(c.a, c.b));
   const ld = (S.lastRep && S.lastRep.life) || {};
   let road = '';
-  if (S.dream) {
+  if (S.wk && typeof wkSideCard === 'function') road = wkSideCard();
+  else if (S.dream) {
     const j = job(S.dream), p = dreamProgress();
     road = `<div class="card dream-box"><h3>🎯 ${j.icon} ${j.name}</h3>
       <div class="muted" style="font-size:13px">필요: ${statIcon(j.main)}${statName(j.main)} ${mainNeed(j)} · ${statIcon(j.sub)}${statName(j.sub)} ${UNLOCK.sub}</div>
