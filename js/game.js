@@ -86,8 +86,10 @@ function won(n) {
   n = Math.round(n || 0);
   if (n === 0) return '0원';
   const neg = n < 0; n = Math.abs(n);
-  const man = Math.floor(n / 10000), rest = n % 10000;
-  let s = man ? `${man.toLocaleString('ko-KR')}만` : '';
+  const eok = Math.floor(n / 100000000), man = Math.floor(n % 100000000 / 10000), rest = n % 10000;
+  let s = eok ? `${eok.toLocaleString('ko-KR')}억` : '';
+  if (man) s += `${s ? ' ' : ''}${man.toLocaleString('ko-KR')}만`;
+  if (eok) return `${neg ? '-' : ''}${s} 원`;
   const ch = Math.floor(rest / 1000), r = rest % 1000;
   if (ch) s += `${s ? ' ' : ''}${ch}천`;
   if (r) s += `${s ? ' ' : ''}${r}`;
@@ -103,7 +105,7 @@ function addCash(v) {
   S.wallet.cash = Math.max(0, S.wallet.cash + v);
   if (S.rep) S.rep.cash = (S.rep.cash || 0) + v;
 }
-function netWorth() { return S.wallet.cash + S.wallet.savings - (S.wallet.debt || 0); }
+function netWorth() { return S.wallet.cash + S.wallet.savings + (S.wallet.house || 0) - (S.wallet.debt || 0); }
 function discover(id) {
   if (!id) return false;
   const isNew = !B.jobs[id];
@@ -244,13 +246,13 @@ function renderTitle() {
   <div class="screen"><div class="hero">
     <div class="logo">🌱</div>
     <h1>직업 인생게임</h1>
-    <p>한국의 어느 마을에서 태어나 19살까지 살아 보며<br>어떤 노력이 어떤 꿈으로 이어지는지 알아봐요.</p>
+    <p>한국의 어느 마을에서 태어나 한평생을 살아 보며<br>어떤 노력이 어떤 꿈과 직업으로 이어지는지 알아봐요.</p>
     <div class="btns">
       <button class="btn orange" data-a="start">🍼 새로 태어나기</button>
       ${has ? '<button class="btn" data-a="continue">▶ 이어 하기</button>' : ''}
       <button class="btn ghost" data-a="book">📖 도감 보기</button>
     </div>
-    <p class="muted" style="font-size:15px;margin-top:28px">성장기 시제품 · 진로 준비, 직업 생활, 은퇴 후 단계는 다음 시제품에서 이어져요</p>
+    <p class="muted" style="font-size:15px;margin-top:28px">유년기 → 성장기 → 진로 준비 → 직업 생활 → 은퇴 후까지 한평생</p>
   </div></div>`;
 }
 
@@ -370,7 +372,7 @@ function walletCard() {
   return `<div class="card wallet"><h3>💰 내 지갑</h3>
     <div class="wrow"><span>현금 ${S.flags.bank ? '' : '(저금통)'}</span><b>${won(w.cash)}${d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${won(d)}</em>` : ''}</b></div>
     <div class="wrow"><span>통장</span><b>${S.flags.bank ? won(w.savings) : '아직 없음'}</b></div>
-    ${S.econ && typeof econOf === 'function' ? `<div class="wrow"><span>용돈 사정</span><b title="${econOf().note}">${econOf().name}</b></div>` : ''}
+    ${S.wallet.house ? `<div class="wrow"><span>내 집</span><b>${won(S.wallet.house)}</b></div>` : ''}${S.econ && !S.wk && typeof econOf === 'function' ? `<div class="wrow"><span>용돈 사정</span><b title="${econOf().note}">${econOf().name}</b></div>` : ''}
     <div class="wrow"><span>빚</span><b>${w.debt ? won(w.debt) : '없음'}</b></div>
     <div class="wrow total"><span>모은 돈 (순자산)</span><b>${won(netWorth())}</b></div>
     ${g ? `<div class="goal"><small>🎯 저축 목표: ${g.icon} ${g.name} ${won(g.price)}</small><div class="progress"><b style="width:${Math.min(100, Math.round(have / g.price * 100))}%"></b></div></div>` : ''}
@@ -1080,7 +1082,7 @@ function finish() {
   if (S.fights > 0 && S.fightsOk >= S.fights) give('peace');
   if (S.happySum / TURNS >= 70) give('smile');
   if (S.healthSum / TURNS >= 67) give('strong');
-  if (netWorth() >= 1000000) give('saver');
+  if ((S.net19 != null ? S.net19 : netWorth()) >= 1000000) give('saver');
   if (S.flags.goalGetter) give('goalGetter');
   if (S.donations >= 3) give('giver');
   if (S.pet) give('petLover');
@@ -1088,6 +1090,7 @@ function finish() {
   if (S.legend) give('lucky');
   if ((S.missionsDone || 0) >= 12) give('missionPro');
   hiddenTitles(give);
+  if (typeof lifeTitles === 'function') lifeTitles(give);
   S.ending = pickEnding();
   B.done = (B.done || 0) + 1;
   S.newTitles = got.filter(id => !B.titles[id]);
@@ -1099,13 +1102,13 @@ function finish() {
 function moneyEndCard() {
   const w = S.wallet;
   const rows = [
-    ['받은 용돈', w.received], ['선물·상금으로 받은 돈', w.gifts], ['통장 이자', w.interest],
+    [S.wk ? '번 돈·받은 용돈' : '받은 용돈', w.received], ['선물·상금으로 받은 돈', w.gifts], ['통장 이자', w.interest],
     ['쓴 돈', w.spent], ['나눈 돈 (기부)', w.donated], ['모은 돈 (순자산)', netWorth()],
   ];
   const max = Math.max(1, ...rows.map(r => r[1]));
-  return `<div class="card"><h3>💰 나의 용돈 기록</h3>
+  return `<div class="card"><h3>💰 ${S.wk ? '나의 돈 기록' : '나의 용돈 기록'}</h3>
     <div class="money-bars">${rows.map(([n, v], i) => `<div class="mb ${i === 5 ? 'total' : ''}"><span>${n}</span><span class="bar"><b style="width:${Math.round(v / max * 100)}%"></b></span><span>${won(v)}</span></div>`).join('')}</div>
-    <p class="muted" style="font-size:14px">빚: ${w.debt ? won(w.debt) : '없음'}${S.purchases.length ? ` · 산 물건: ${S.purchases.join(', ')}` : ''}</p>
+    <p class="muted" style="font-size:14px">${w.house ? `내 집: ${won(w.house)} · ` : ''}빚: ${w.debt ? won(w.debt) : '없음'}${S.purchases.length ? ` · 산 물건: ${S.purchases.join(', ')}` : ''}</p>
     <p class="muted" style="font-size:14px">돈은 삶의 지표 중 하나일 뿐이에요. 어떻게 모으고, 쓰고, 나눴는지 돌아보세요.</p></div>`;
 }
 
@@ -1114,22 +1117,27 @@ function renderEnd() {
   const ready = dj && canDo(dj);
   const recs = JOBS.slice().sort((a, b) => (canDo(b) - canDo(a)) || (fit(b) - fit(a))).filter(j => j.id !== S.dream).slice(0, 3);
   const child = S.childDream && S.childDream !== 'none' ? job(S.childDream) : null;
+  const lastAge = S.rt && S.rt.lastAge ? S.rt.lastAge : 19;
+  const doneDream = S.wk && dj && S.wk.jobs.includes(dj.id);
   const friendLine = f => {
     const fj = job(f.dream);
+    if (lastAge >= 60) return f.score >= 70 ? `${f.name}(우정 ${f.score}): ${fj.name}의 꿈을 꾸던 친구와 평생 우정을 나눴어요.` : `${f.name}(우정 ${f.score}): 가끔 안부를 주고받으며 지냈어요.`;
     if (f.moved) return `${f.name}: 전학 간 뒤 ${fj.name}을(를) 꿈꾸며 지내고 있대요.`;
     return f.score >= 70 ? `${f.name}(우정 ${f.score}): ${fj.name}의 꿈을 향해 함께 졸업했어요. 앞으로도 단짝이에요!` : `${f.name}(우정 ${f.score}): ${fj.name}이(가) 되려고 준비 중이에요.`;
   };
   $app.innerHTML = `<div class="screen">
-    <div class="center"><h1>🎓 ${esc(S.name)}의 성장기 앨범</h1><p class="muted">0살부터 19살까지, 고등학교를 졸업했어요!</p></div>
+    <div class="center"><h1>📔 ${esc(S.name)}의 ${lastAge >= 60 ? "한평생" : "성장기 앨범"}</h1><p class="muted">${lastAge >= 60 ? `0살부터 ${lastAge}살까지, 한평생의 이야기예요.` : '0살부터 19살까지, 고등학교를 졸업했어요!'}</p></div>
     ${endingCard()}
+    ${typeof yaEndCard === 'function' ? yaEndCard() : ''}
+    ${typeof lifeEndCard === 'function' ? lifeEndCard() : ''}
     <div class="end-grid">
       <div class="card"><h3>🔷 능력치 변화</h3><div class="hex-wrap">${hexSvg(S.stats, S.startStats)}</div>
-        <p class="muted center" style="font-size:14px">주황 점선: 8살 · 초록: 19살</p></div>
+        <p class="muted center" style="font-size:14px">주황 점선: 8살 · 초록: ${lastAge >= 60 ? '마지막' : '19살'}</p></div>
       <div class="card"><h3>🎯 나의 꿈</h3>
-        ${dj ? `<p><b>${dj.icon} ${dj.name}</b></p>${ready ? '<p style="color:var(--good);font-weight:700">꿈에 도전할 준비가 됐어요! 🎉</p>' :
+        ${dj && S.wk ? `<p><b>${dj.icon} ${dj.name}</b></p><p style="font-weight:700;color:${doneDream ? 'var(--good)' : 'inherit'}">${doneDream ? '꿈을 이뤘어요! 🎉' : '다른 길을 걸었어요. 그 길에서도 많은 걸 이뤘어요.'}</p>` : dj ? `<p><b>${dj.icon} ${dj.name}</b></p>${ready ? '<p style="color:var(--good);font-weight:700">꿈에 도전할 준비가 됐어요! 🎉</p>' :
           `<p>아직 조금 더 준비가 필요해요. ${statName(dj.main)} ${S.stats[dj.main]}/${mainNeed(dj)}, ${statName(dj.sub)} ${S.stats[dj.sub]}/${UNLOCK.sub}</p><p class="muted">진로 준비 단계에서 더 노력하거나, 아래의 다른 길도 있어요.</p>`}` : '<p>아직 꿈을 정하지 않았어요.</p>'}
         ${dj && typeof careerEndList === 'function' ? careerEndList(dj) + hopeLine() : ''}
-        <h3 style="margin-top:12px">💡 너에게 잘 어울리는 직업</h3>
+        <h3 style="margin-top:12px">💡 ${S.wk ? '이런 직업도 잘 어울렸을 거예요' : '너에게 잘 어울리는 직업'}</h3>
         ${recs.map(j => `<div>${j.icon} ${j.name} ${canDo(j) ? '<span class="chip up">도전 가능</span>' : ''}</div>`).join('')}
         ${child ? `<p class="muted" style="margin-top:10px">어릴 적 꿈: ${child.icon} ${child.name}${dj && child.id === dj.id ? ' → 지금도 같은 꿈이에요!' : ''}</p>` : ''}</div>
       <div class="card"><h3>📜 나의 연표</h3><div class="timeline">${S.log.map(l => `<div><b>${l.age}살</b><span>${l.t}</span></div>`).join('')}</div></div>
@@ -1143,9 +1151,8 @@ function renderEnd() {
         ${S.talentFound ? `<p>${S.genius ? '💎' : '🌟'} 발견한 재능: ${statName(S.talent)}</p>` : `<p class="muted">숨은 재능(${statName(S.talent)})은 아직 발견하지 못했어요.</p>`}</div>
       <div class="card"><h3>🏅 이번 판 칭호</h3>${S.titles.length ? `<div class="title-list">${S.titles.map(id => { const t = TITLES.find(x => x.id === id); return `<div class="title-item got g-${t.g}"><b>${t.name}${S.newTitles.includes(id) ? ' 🆕' : ''}</b>${t.g} · ${t.hint}</div>`; }).join('')}</div>` : '<p class="muted">이번에는 칭호를 얻지 못했어요. 다른 방법으로 살아 보세요!</p>'}</div>
     </div>
-    <div class="card"><h3>📖 나의 인생 이야기</h3><div class="story-all">${S.feed.map(it => `<div class="entry"><div class="yr">${it.age}살${it.label ? ` · ${it.label}` : ''}</div>${it.lines.map(l => `<p>${l}</p>`).join('')}</div>`).join('')}</div></div>
-    <div class="card" style="margin-top:16px"><h3>🧐 돌아보기</h3><ol><li>내 성장기에서 가장 잘한 선택은 무엇인가요?</li><li>다시 태어난다면 무엇을 다르게 해 보고 싶나요?</li><li>내 꿈을 위해 앞으로 어떤 노력이 필요할까요?</li></ol>
-      <p class="muted">진로 준비(20~25살), 직업 생활, 은퇴 후 단계는 다음 시제품에서 이어져요.</p></div>
+    <details class="card"><summary><h3 style="display:inline">📖 나의 인생 이야기 (눌러서 펼치기)</h3></summary><div class="story-all">${S.feed.map(it => `<div class="entry"><div class="yr">${it.age}살${it.label ? ` · ${it.label}` : ''}</div>${it.lines.map(l => `<p>${l}</p>`).join('')}</div>`).join('')}</div></details>
+    <div class="card" style="margin-top:16px"><h3>🧐 돌아보기</h3><ol><li>내 인생에서 가장 잘한 선택은 무엇인가요? 몇 살 때였나요?</li><li>일을 하며 가장 힘들었던 순간에 무엇이 도움이 됐나요?</li><li>다시 태어난다면 무엇을 다르게 해 보고 싶나요?</li><li>진짜 나의 꿈을 위해 지금 6학년인 내가 할 수 있는 일은 무엇일까요?</li></ol></div>
     <div class="row" style="justify-content:center;margin-top:20px"><button class="btn ghost" data-a="book">📖 도감 보기</button><button class="btn orange" data-a="reborn">🔄 다시 태어나기</button></div>
   </div>`;
 }
@@ -1163,8 +1170,7 @@ function renderBook() {
   } else {
     const cnt = g => `${TITLES.filter(t => t.g === g && B.titles[t.id]).length}/${TITLES.filter(t => t.g === g).length}`;
     body = `<p>모은 칭호 ${got} / ${TITLES.length} · 일반 ${cnt('일반')} · 희귀 ${cnt('희귀')} · 전설 ${cnt('전설')} · 숨은 ${cnt('숨은')}</p>
-      <p class="muted" style="font-size:15px">⭐ 표시는 성장기 시제품에서 얻을 수 있는 칭호예요.</p>
-      <div class="title-list">${TITLES.map(t => B.titles[t.id] ? `<div class="title-item got g-${t.g}"><b>${t.name}</b>${t.g} · ${t.hint}</div>` : t.g === '숨은' ? '<div class="title-item"><b>??? ⭐</b>숨은 칭호 · 힌트 없음</div>' : `<div class="title-item"><b>???${t.proto ? ' ⭐' : ''}</b>${t.g} · 힌트: ${t.hint}</div>`).join('')}</div>${endingBook()}`;
+            <div class="title-list">${TITLES.map(t => B.titles[t.id] ? `<div class="title-item got g-${t.g}"><b>${t.name}</b>${t.g} · ${t.hint}</div>` : t.g === '숨은' ? '<div class="title-item"><b>???</b>숨은 칭호 · 힌트 없음</div>' : `<div class="title-item"><b>???</b>${t.g} · 힌트: ${t.hint}</div>`).join('')}</div>${endingBook()}`;
   }
   $app.innerHTML = `<div class="screen"><div class="row" style="justify-content:space-between"><h1>📖 도감</h1><button class="btn ghost small" data-a="bookClose">닫기</button></div>
     <div class="tabs"><button class="btn small ${tab === 'jobs' ? 'on' : ''}" data-a="bookTab" data-v="jobs">직업 도감</button><button class="btn small ${tab === 'titles' ? 'on' : ''}" data-a="bookTab" data-v="titles">칭호 도감</button></div>${body}</div>`;

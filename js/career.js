@@ -241,7 +241,10 @@ careerDeal = function () {
 };
 
 // ---------- 진로 포트폴리오 ----------
-function portAdd(t) { (S.portfolio = S.portfolio || []).push({ age: ageOf(Math.max(0, S.turn)), t }); }
+function portAdd(t) {
+  const age = S.rt && typeof rtAge === 'function' ? rtAge() : S.wk && typeof wkAge === 'function' ? wkAge() : S.ya && typeof yaAge === 'function' ? yaAge() : ageOf(Math.max(0, S.turn));
+  (S.portfolio = S.portfolio || []).push({ age, t });
+}
 const _oppUse1 = oppUse;
 oppUse = function (d) { _oppUse1(d); if (d.career) portAdd(`${d.icon} ${d.name}${d.explore ? '' : ` (${STAGE_TAG[d.s]})`}`); };
 // choose()가 부르는 함수: 선택지에 port가 있으면 포트폴리오에 남기고, 진로 동작을 처리한다
@@ -259,7 +262,7 @@ function portfolioCard() {
   const p = S.portfolio || [];
   return `<div class="card"><h3>📁 나의 진로 포트폴리오</h3>${p.length ? `<div class="timeline">${p.map(x => `<div><b>${x.age}살</b><span>${x.t}</span></div>`).join('')}</div>`
     : '<p class="muted">꿈 경험 카드나 방학 진로 체험을 하면 여기에 쌓여요.</p>'}
-    <p class="muted" style="font-size:14px;margin-top:8px">진로 준비 단계에서 면접이나 지원서를 쓸 때 이 기록이 도움이 돼요.</p></div>`;
+    <p class="muted" style="font-size:14px;margin-top:8px">${S.wk ? '경험이 쌓여 하나의 길이 됐어요. 어떤 경험이 가장 도움이 됐나요?' : '진로 준비 단계에서 면접이나 지원서를 쓸 때 이 기록이 도움이 돼요.'}</p></div>`;
 }
 
 // ---------- 방학 진로 체험 (이벤트처럼 꼭 나옴) ----------
