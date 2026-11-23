@@ -87,13 +87,14 @@ OPP.forEach(o => { o.opp = true; o.p = 0; o.when = () => false; if (!LIMITED.som
 function oppPool() {
   const age = ageOf(S.turn), sem = semOf(S.turn), used = S.oppUsed || {};
   return OPP.filter(o => age >= o.a[0] && age <= o.a[1] && (!o.m || o.m === sem) && !used[o.id]
-    && (!o.region || o.region === S.region) && (!o.family || o.family === S.family));
+    && (!o.region || o.region === S.region) && (!o.family || o.family === S.family)
+    && (typeof homeOk !== 'function' || homeOk(o)));
 }
 // deal()이 부르는 함수: 이번 학기 기회 카드 몇 장
 function oppDeal(room) {
   const pool = oppPool();
   // 지역·가족·학년 딱 맞는 카드를 조금 더 자주
-  const w = o => ((o.region || o.family ? 3 : 1) + (o.a[1] - o.a[0] <= 2 ? 1 : 0)) * (o.free && S.econ === 'tight' ? 3 : 1);
+  const w = o => ((o.place ? 4 : o.region || o.family || o.sido ? 3 : 1) + (o.a[1] - o.a[0] <= 2 ? 1 : 0)) * (o.free && S.econ === 'tight' ? 3 : 1);
   const out = [];
   while (out.length < Math.min(room, OPP_PER_TURN) && pool.length) {
     let sum = pool.reduce((a, o) => a + w(o), 0), r = Math.random() * sum, i = 0;

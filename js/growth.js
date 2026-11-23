@@ -137,7 +137,7 @@ function bonusSetupBody(st) {
   return `<div class="card"><h2>🔓 이번 판 보너스를 하나 골라요</h2>
     <p class="muted">지난 판들에서 모은 도감과 칭호 덕분에 열린 보너스예요.</p>
     <div class="choice-grid">${list.map(u => `<button class="choice ${st.bonus === u.id ? 'on' : ''}" data-a="bonusPick" data-v="${u.id}"><span class="ic">${u.icon}</span>${u.name}</button>`).join('')}</div>
-    ${st.bonus === 'pickRegion' ? `<h3 style="margin-top:14px">어디에서 태어날까요?</h3><div class="choice-grid">${REGIONS.map(r => `<button class="choice ${st.region === r.id ? 'on' : ''}" data-a="regionPick" data-v="${r.id}"><span class="ic">${r.icon}</span>${r.name}</button>`).join('')}</div>` : ''}
+    ${st.bonus === 'pickRegion' ? placePickBody(st) : ''}
     ${locked.length ? `<p class="muted" style="font-size:15px;margin-top:14px">아직 잠긴 보너스: ${locked.map(u => `${u.icon} ${u.name}(${u.need})`).join(' · ')}</p>` : ''}
     <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-a="bonusGo" ${st.bonus && (st.bonus !== 'pickRegion' || st.region) ? '' : 'disabled'}>태어나기</button></div></div>`;
 }
@@ -152,6 +152,5 @@ function applyBonus(setup) {
 
 Object.assign(ACTIONS, {
   bonusPick(v) { UI.setup.bonus = v; renderSetup(); },
-  regionPick(v) { UI.setup.region = v; renderSetup(); },
   bonusGo() { newGame(UI.setup); UI.screen = 'game'; render(); },
 });

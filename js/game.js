@@ -194,7 +194,8 @@ function activeFriends() { return S.friends.map((f, i) => i).filter(i => !S.frie
 function newGame(setup) {
   const talent = pick(STATS).id;
   const genius = Math.random() < 0.005; // 0.5%
-  const region = (setup.region && REGIONS.find(r => r.id === setup.region)) || pick(REGIONS);
+  const place = (typeof pickPlace === 'function') ? ((setup.region && placeOf(setup.region)) || pickPlace()) : null;
+  const region = place ? REGIONS.find(r => r.id === place.kind) : pick(REGIONS);
   const rare = Math.random() < 0.25;
   const fam = pick(FAMILIES.filter(f => !!f.rare === rare));
   const stats = {}; STATS.forEach(x => stats[x.id] = 8 + rnd(4));
@@ -206,7 +207,7 @@ function newGame(setup) {
   const friends = names.map(n => ({ name: n, dream: pick(JOBS).id, score: 40 + rnd(16) }));
   S = {
     v: 2, name: setup.name, gender: setup.gender, childDream: setup.childDream,
-    cards: setup.cards.slice(), startCards: setup.cards.length, region: region.id, family: fam.id,
+    cards: setup.cards.slice(), startCards: setup.cards.length, region: region.id, place, school: null, family: fam.id,
     talent, genius, talentFound: false, talentSleep: false, noTalentTurns: 0, talentActs: 0,
     stats, startStats: Object.assign({}, stats), life, friends, bf: null,
     turn: 0, energyBonus: 0, dream: null, dreamChanges: 0, dreamTurn: -1,
@@ -218,8 +219,9 @@ function newGame(setup) {
     goal: null, purchases: [], donations: 0, budgetTurn: false,
     rep: null, cur: null, phase: 'birth',
   };
-  S.log.push({ age: 0, t: `${region.icon} ${region.name}에서 태어남 · ${fam.name}` });
-  S.feed.push({ age: 0, sem: 0, label: '탄생', lines: [`${region.name}의 ${fam.name}에서 ${S.name}이(가) 태어났다.`, `${friends.map(f => f.name).join(', ')}와(과) 함께 자라게 됐다.`] });
+  const where = place ? placeFull() : region.name;
+  S.log.push({ age: 0, t: `${region.icon} ${where}에서 태어남 · ${fam.name}` });
+  S.feed.push({ age: 0, sem: 0, label: '탄생', lines: [`${where}의 ${fam.name}에서 ${S.name}이(가) 태어났다.`, `${friends.map(f => f.name).join(', ')}와(과) 함께 자라게 됐다.`] });
   if (genius) S.log.push({ age: 0, t: '💎 빛나는 재능을 가지고 태어남' });
   applyBonus(setup);
   if (typeof setupRealLife === 'function') setupRealLife();
@@ -288,7 +290,7 @@ function renderBirth() {
   $app.innerHTML = `<div class="screen center">
     <h1>👶 ${esc(S.name)}이(가) 태어났어요!</h1>
     <div class="reveal" style="text-align:left">
-      <div class="card"><div class="big-ic">${r.icon}</div><h3>태어난 곳: ${r.name}</h3><p class="muted">${r.desc}</p></div>
+      <div class="card"><div class="big-ic">${r.icon}</div><h3>태어난 곳: ${typeof placeFull === 'function' ? placeFull() : r.name}</h3><p class="muted">${r.icon} ${r.name} 동네 · ${r.desc}</p></div>
       <div class="card"><div class="big-ic">🏠</div><h3>${f.name}</h3><p class="muted">가족과 함께 자라며 첫 경험을 쌓아요.</p></div>
       <div class="card"><div class="big-ic">🃏</div><h3>나의 성격 카드</h3>
         <div class="chips">${S.cards.map(c => `<span class="chip">${CARDS[c].icon} ${CARDS[c].name}</span>`).join('')}</div>
@@ -328,13 +330,14 @@ function dreamProgress() {
 function hud() {
   const age = ageOf(Math.max(0, S.turn)), sem = semOf(Math.max(0, S.turn));
   const r = REGIONS.find(x => x.id === S.region);
-  const when = S.turn < 0 ? '탄생' : `${schoolLabel(age)} · ${sem}학기`;
+  const scN = S.turn >= 0 && typeof schoolNow === 'function' ? schoolNow(age) : null;
+  const when = S.turn < 0 ? '탄생' : scN ? `${shortSchool(scN)} ${schoolLabel(age).replace(/^\S+ /, '')} · ${sem}학기` : `${schoolLabel(age)} · ${sem}학기`;
   const dj = S.dream ? job(S.dream) : null, p = dreamProgress();
   if (S.phase === 'child') {
     const c = CHILDHOOD[S.childStep];
     return `<header class="hud">
     <div class="avatar">${c.icon}</div>
-    <div class="who"><small>${esc(S.name)} · ${r.icon} ${r.name}</small><b>${c.age}<span>살</span></b></div>
+    <div class="who"><small>${esc(S.name)} · ${r.icon} ${typeof placeShort === 'function' ? placeShort() : r.name}</small><b>${c.age}<span>살</span></b></div>
     <div class="when"><span>유년기 · ${c.label}</span><small>${S.childStep + 1} / ${CHILDHOOD.length} 장면</small></div>
     <div class="grow"></div>
     <div class="dream-mini"><small>🎯 꿈 카드는 11살에 받아요</small></div>
@@ -344,7 +347,7 @@ function hud() {
   }
   return `<header class="hud">
     <div class="avatar">${S.turn < 0 ? '👶' : avatar(age)}</div>
-    <div class="who"><small>${esc(S.name)} · ${r.icon} ${r.name}</small><b>${S.turn < 0 ? '0' : age}<span>살</span></b></div>
+    <div class="who"><small>${esc(S.name)} · ${r.icon} ${typeof placeShort === 'function' ? placeShort() : r.name}</small><b>${S.turn < 0 ? '0' : age}<span>살</span></b></div>
     <div class="when"><span>${when}</span>${S.turn >= 0 ? `<em>${semTag(age, sem)}</em>` : ''}<small>${Math.max(0, S.turn + 1)} / ${TURNS} 학기</small></div>
     <div class="grow"></div>
     ${dj ? `<div class="dream-mini"><small>🎯 꿈 · ${dj.icon} ${dj.name}</small><div class="progress"><b style="width:${Math.round(p * 100)}%"></b></div></div>` : '<div class="dream-mini"><small>🎯 꿈 카드는 11살에 받아요</small></div>'}
@@ -628,7 +631,8 @@ function startTurn() {
   S.planNote = S.life.health < 30 ? '❤️ 몸이 피곤해서 에너지가 1 줄었어요. 쉬는 카드를 내 보세요.' : (S.energyBonus > 0 ? `🔋 에너지가 ${S.energyBonus} 늘었어요!` : '');
   S.hand = deal(); S.kept = null;
   S.mission = null; S.lastPicked = []; S.missionOpts = makeMissions();
-  if (sem === 1) flash(schoolLabel(age), `${age}살`, semTag(age, sem));
+  const newSchool = sem === 1 && typeof enterSchool === 'function' ? enterSchool(age) : null;
+  if (sem === 1) flash(newSchool ? `${newSchool} 입학` : schoolLabel(age), `${age}살`, semTag(age, sem));
   if (age === 10 && sem === 1 && !S.capsule) { S.phase = 'capsule'; UI.capsule = null; }
   else if (age === 11 && sem === 1 && !S.dream) { S.phase = 'dream'; S.cur = null; }
   else S.phase = 'plan';

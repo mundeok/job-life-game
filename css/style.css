@@ -417,3 +417,5 @@ h3 { font-size: 20px; }
 .exp-list .exp { color: var(--ink-soft); margin-top: 3px; }
 .exp-list .exp.done { color: var(--ink); font-weight: 600; }
 .exp-list .exp small { color: var(--ink-soft); font-size: 12px; }
+.sido-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.sido-grid .choice { padding: 10px 8px; font-size: 16px; }
