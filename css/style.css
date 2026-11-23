@@ -409,3 +409,5 @@ h3 { font-size: 20px; }
 .combo-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; font-size: 15px; }
 .combo-box .combo { background: var(--panel); border: 1.5px dashed var(--accent); border-radius: 999px; padding: 4px 12px; }
 .combo-box .combo.on { border-style: solid; background: var(--accent-soft); font-weight: 700; }
+.hcard.opp .hc-main { border-color: #e0a85a; background: #fff8ec; }
+.hcard.opp .hc-tag { background: #c9782a; }

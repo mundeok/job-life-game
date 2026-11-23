@@ -523,24 +523,25 @@ function cardView(c, j) {
   const d = cardDef(c), on = (UI.plan || []).includes(c.k), kept = UI.keep === c.k;
   const scale = c.type === 'lim' ? 1 : ACT_SCALE;
   const ef = [...Object.keys(d.st || {}).map(k => `${statIcon(k)}+${Math.max(1, Math.round(d.st[k] * scale))}`),
-    ...Object.keys(d.life || {}).filter(k => d.life[k]).map(k => `${statIcon(k)}${d.life[k] > 0 ? '+' : ''}${d.life[k]}`)];
+    ...Object.keys(d.life || {}).filter(k => d.life[k]).map(k => k === 'money' ? `💰+${won(d.life[k] * LIFE_MONEY_WON)}` : `${statIcon(k)}${d.life[k] > 0 ? '+' : ''}${d.life[k]}`)];
+  if (d.cost) ef.unshift(`💸 ${won(d.cost)}`);
   if (d.special === 'jobTour') ef.unshift('📘 직업 체험');
   if (d.special === 'dreamBoost' || d.special === 'dreamBig') ef.unshift('🎯 꿈 능력치');
   if (d.special === 'topStat5') ef.unshift('⬆️ 가장 높은 능력치');
   if (d.budget) ef.push('💰 용돈 덜 쓰기');
   if (d.dream) ef.unshift('🎯 꿈 능력치');
   const dreamy = j && d.st && (d.st[j.main] || d.st[j.sub]);
-  const tag = c.kept ? '📌 남겨 둔 카드' : c.type === 'lim' ? d.tag : (c.dream ? '⭐ 꿈 카드' : '');
+  const tag = c.kept ? '📌 남겨 둔 카드' : c.type === 'lim' ? (d.opp ? `⏳ ${d.tag}` : d.tag) : (c.dream ? '⭐ 꿈 카드' : '');
   const lvName = c.type === 'act' ? cardGrowName(c.id) : '';
   const name = d.friend ? `${S.friends[c.friend].name}와(과) ${d.with || '놀기'}` : d.name;
   const bored = d.bore && S.lastActs.includes(c.id);
-  return `<div class="hcard ${on ? 'on' : ''} ${d.rare ? 'rare' : ''} ${c.type === 'lim' && !d.rare ? 'lim' : ''} ${c.dream || dreamy ? 'dreamy' : ''}">
+  return `<div class="hcard ${on ? 'on' : ''} ${d.rare ? 'rare' : ''} ${c.type === 'lim' && !d.rare ? 'lim' : ''} ${d.opp ? 'opp' : ''} ${c.dream || dreamy ? 'dreamy' : ''}">
     <button class="hc-main" data-a="card" data-v="${c.k}">
       ${tag ? `<span class="hc-tag">${tag}</span>` : ''}
       <span class="hc-ic">${d.icon}</span><span class="hc-nm">${name}</span>${lvName ? `<span class="hc-lv">Lv${cardLevel(c.id) + 1} ${lvName}</span>` : ''}<span class="hc-ef">${ef.join(' ')}</span>
-      ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}
+      ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}${d.opp && !on ? `<span class="hc-warn">${typeof oppCostOk === 'function' && !oppCostOk(d) ? '💰 현금이 모자라요' : '이번 학기만 · 한 번뿐'}</span>` : ''}
     </button>
-    ${!on ? `<button class="hc-pin ${kept ? 'on' : ''}" data-a="keep" data-v="${c.k}" aria-label="다음 학기로 남기기">📌</button>` : ''}
+    ${!on && !d.opp ? `<button class="hc-pin ${kept ? 'on' : ''}" data-a="keep" data-v="${c.k}" aria-label="다음 학기로 남기기">📌</button>` : ''}
   </div>`;
 }
 
@@ -573,22 +574,27 @@ function deal() {
     if (L.p >= 1) { for (let n = 0; n < (L.n || 1); n++) add({ type: 'lim', id: L.id }); }
     else if (extraLim < 2 && Math.random() < L.p) { add({ type: 'lim', id: L.id }); extraLim++; }
   }
+  if (typeof oppDeal === 'function') oppDeal(HAND - 2 - hand.length).forEach(add);
   const usable = ACTIVITIES.filter(a => (!a.minAge || age >= a.minAge) && (!a.needPet || S.pet));
   const actCard = a => { const c = { type: 'act', id: a.id }; if (a.friend) c.friend = pick(activeFriends()); return c; };
   // 꿈 카드 1장 보장
   if (S.dream && hand.length < HAND) {
     const j = job(S.dream);
-    const cands = usable.filter(a => a.st[j.main] && !hand.some(c => c.id === a.id));
+    const free = usable.filter(a => a.st[j.main] && !hand.some(c => c.id === a.id));
+    const cands = free.some(a => a.st[j.main] >= 2) ? free.filter(a => a.st[j.main] >= 2) : free;
     if (cands.length) { const c = actCard(pick(cands)); c.dream = true; add(c); }
   }
   // 나머지는 무작위 기본 카드 (쉬는 카드 1장은 꼭 들어가게)
   const rest = usable.filter(a => a.rest && !hand.some(c => c.id === a.id));
   if (!hand.some(c => (cardDef(c) || {}).rest) && rest.length && hand.length < HAND) add(actCard(pick(rest)));
-  for (const a of shuffle(usable)) {
+  const last = S.lastHand || [];
+  const order = shuffle(usable).sort((x, y) => (last.includes(x.id) ? 1 : 0) - (last.includes(y.id) ? 1 : 0));
+  for (const a of order) {
     if (hand.length >= HAND) break;
     if (hand.some(c => c.id === a.id)) continue;
     add(actCard(a));
   }
+  S.lastHand = hand.map(c => c.id);
   return hand;
 }
 
@@ -638,6 +644,7 @@ function runPlan() {
     if (d.special === 'dreamBig') applyEff({ dream: 7 });
     if (d.special === 'topStat5') addStat(topStat(), 5);
     if (d.budget) S.budgetTurn = true;
+    if (d.opp && typeof oppUse === 'function') oppUse(d);
     if (d.dream) applyEff({ dream: d.dream });
     S.counts[c.id] = (S.counts[c.id] || 0) + 1;
     if (isAct) checkGrow(c.id, lvBefore);
@@ -1189,6 +1196,7 @@ const ACTIONS = {
   card(v) {
     const p = UI.plan || (UI.plan = []), i = p.indexOf(v);
     if (i >= 0) p.splice(i, 1);
+    else if ((() => { const hc = S.hand.find(x => x.k === v), d = hc && cardDef(hc); return d && d.opp && typeof oppCostOk === 'function' && !oppCostOk(d); })()) toast('현금이 모자라서 이 카드는 낼 수 없어요');
     else if (p.length < energyNow()) { p.push(v); if (UI.keep === v) UI.keep = null; }
     else toast('에너지가 부족해요. 고른 카드를 하나 빼 보세요');
     refreshPlay();
