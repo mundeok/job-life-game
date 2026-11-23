@@ -414,8 +414,9 @@ function examInfo(kind) {
   if ((S.portfolio || []).length >= 10) { b += 1; parts.push('포트폴리오 1'); }
   if (!pathOk(y.path, jid)) { b -= 2; parts.push('다른 길로 도전 -2'); }
   if (y.tries) { b += 1; parts.push('다시 도전 1'); }
+  if (y.failNote) { b += 1; parts.push('실패 노트 1'); }
   if (y.alt) { b += 1; parts.push('비슷한 직업 1'); }
-  return { title: j.road[4], icon: j.icon, target: 7, bonus: b, parts, jid };
+  return { title: j.road[4], icon: j.icon, target: ['doctor', 'lawyer', 'athlete', 'gamer'].includes(jid) ? 9 : jid === 'office' ? 7 : 8, bonus: b, parts, jid };
 }
 function yaRollStart(kind) {
   S.ya.roll = { kind, r: null };
@@ -457,10 +458,11 @@ function yaRollDone() {
     portAdd(`🏅 ${info.title} 합격`);
     if (jid !== 'office') discover(jid);
     addLife('happy', 8);
+    if (typeof moment === 'function') moment(jid !== 'office' ? job(jid).icon : '💼', `${info.title} 합격!`, y.tries ? `${y.tries + 1}번째 도전 끝에 이뤘어요. 포기하지 않은 내가 자랑스러워요.` : `${yaAge()}살, 꿈의 문이 열렸어요.`);
     const fe = S.feed[S.feed.length - 1]; if (fe) fe.lines.push(`🏅 ${info.title}에 합격했다!`);
     return yaNextYear();
   }
-  y.tries = (y.tries || 0) + 1;
+  y.tries = (y.tries || 0) + 1; y.failStep = 0;
   const fe = S.feed[S.feed.length - 1]; if (fe) fe.lines.push(`😢 ${info.title}에 아쉽게 떨어졌다.`);
   S.phase = 'yaFail'; save(); render();
 }
@@ -507,7 +509,7 @@ Object.assign(PHASES, {
   yaValues() {
     const sel = S.ya.values;
     return `<div class="card event-card"><div class="ic">🧭</div><h2>고등학교를 졸업했어요! 일을 고를 때 무엇이 가장 중요한가요?</h2>
-      <p>2개를 골라요. 나중에 첫 직장을 정할 때 이 가치와 얼마나 맞는지 보여 줘요. 정답은 없어요.</p>
+      <p>2개를 골라요. 정답은 없어요.</p>
       <div class="choice-grid">${YA_VALUES.map(v => `<button class="choice ${sel.includes(v.id) ? 'on' : ''}" data-a="yaVal" data-v="${v.id}"><span class="ic">${v.icon}</span>${v.name}<small style="display:block" class="muted">${v.desc}</small></button>`).join('')}</div>
       <button class="btn orange" style="margin-top:16px" data-a="yaValGo" ${sel.length === 2 ? '' : 'disabled'}>이 가치로 정하기</button></div>`;
   },
@@ -544,7 +546,7 @@ Object.assign(PHASES, {
   yaMil() {
     const opts = MIL_SPECIAL;
     const athlete = S.dream === 'athlete' && S.stats.body >= 70;
-    return `<div class="card event-card"><div class="ic">🪖</div><h2>군 복무를 시작해요 (1년 6개월)</h2><p>대부분은 일반병으로 복무해요. 특기병은 관련 능력이 있으면 지원할 수 있지만 뽑히기 어려워요.</p>
+    return `<div class="card event-card"><div class="ic">🪖</div><h2>군 복무를 시작해요 (1년 6개월)</h2><p>대부분 일반병이에요. 특기병은 뽑히기 어려워요.</p>
       <div class="answer-list">
         <button class="choice" data-a="yaMilPick" data-v="normal">일반병으로 복무한다<small>체력·꼼꼼함·인간관계가 자라요</small></button>
         ${athlete ? '<button class="choice" data-a="yaMilPick" data-v="sangmu">국군체육부대(상무)에 지원한다<small>복무하면서 선수 생활을 이어 가요</small></button>' : ''}
@@ -577,13 +579,26 @@ Object.assign(PHASES, {
   },
   yaFail() {
     const y = S.ya, jid = y.examJob || S.dream, alts = jid && jid !== 'office' ? altJobs(jid) : [];
-    const canRetry = y.t < YA_YEARS - 1;
-    return `<div class="card event-card"><div class="ic">🌱</div><h2>실패가 아니라 다른 길을 찾는 순간이에요</h2>
-      <p>${jid && jid !== 'office' ? `${job(jid).road[4]}에 떨어졌어요. ` : ''}많은 사람이 두세 번 만에 붙거나, 비슷한 다른 일에서 꿈을 이뤄요.</p>
+    const canRetry = y.t < YA_YEARS - 1, jn = jid && jid !== 'office' ? job(jid).name : '회사';
+    const bf = S.bf != null && S.friends[S.bf] ? S.friends[S.bf] : S.friends.slice().sort((a, b) => b.score - a.score)[0];
+    if (!y.failStep) {
+      return `<div class="card event-card fail-scene"><div class="ic">📄</div><h2>${jid && jid !== 'office' ? job(jid).road[4] : '입사 시험'} 결과 발표 날</h2>
+        <p class="fail-line">합격자 명단을 한 줄 한 줄 내려 보았다.<br><b>내 이름은 없었다.</b></p>
+        ${bf ? `<div class="msg" style="text-align:left"><b>💬 ${bf.name}</b> "괜찮아. 네가 얼마나 열심히 했는지 내가 다 알아. 오늘은 떡볶이 먹자."</div>` : ''}
+        <div class="msg" style="text-align:left"><b>🏠 가족</b> "떨어진 게 끝이 아니야. ${y.tries >= 2 ? '세 번째 도전도, 다른 길도 다 응원해.' : '어떤 길을 고르든 우리는 네 편이야.'}"</div>
+        <p class="muted">그날 밤, 일기장을 펼쳤어요. 무엇을 쓸까요?</p>
+        <div class="answer-list">
+          <button class="choice" data-a="yaFailMood" data-v="cry">"너무 속상하다." 솔직한 마음을 그대로 쓴다<small>😊 마음이 조금 가벼워져요</small></button>
+          <button class="choice" data-a="yaFailMood" data-v="note">부족했던 점과 다음 계획을 적는다 (실패 노트)<small>🎲 다시 도전할 때 보너스 +1</small></button>
+          <button class="choice" data-a="yaFailMood" data-v="look">${jn}과(와) 비슷한 다른 일을 찾아 적어 본다<small>🔎 다른 길의 하루를 미리 볼 수 있어요</small></button></div></div>`;
+    }
+    const peek = id => { const d = JOB_DAY[id]; return d ? `<small>🪪 그 길의 하루: ${d[0][0]}</small>` : ''; };
+    return `<div class="card event-card"><div class="ic">🌱</div><h2>실패가 아니라 길을 고르는 순간이에요</h2>
+      <p>${jn}의 꿈은 사라지지 않아요. 다시 도전할 수도, 비슷한 일에서 꿈을 이룰 수도 있어요.</p>
       <div class="answer-list">
-        ${canRetry ? '<button class="choice" data-a="yaFailPick" data-v="retry">1년 더 준비해서 다시 도전한다<small>다음 해에 주사위 보너스 +1</small></button>' : '<button class="choice" data-a="yaFailPick" data-v="later">26살에 다시 도전하기로 계획을 세운다<small>진로 준비는 끝나도 꿈은 이어져요</small></button>'}
-        ${!y.alt ? alts.map(a => `<button class="choice" data-a="yaFailPick" data-v="alt:${a}">비슷한 직업 ${job(a).icon} ${job(a).name}에 도전한다<small>${job(a).road[4]} · 가치 맞음 ${starTxt(Math.min(3, Math.round(valMatch(a) / 2)))}</small></button>`).join('') : ''}
-        <button class="choice" data-a="yaFailPick" data-v="work">회사에 들어가 일하면서 길을 찾는다<small>월급을 받으며 다음 기회를 준비해요</small></button></div></div>`;
+        ${canRetry ? `<button class="choice" data-a="yaFailPick" data-v="retry">1년 더 준비해서 다시 도전한다<small>다음 해 주사위 보너스 +${y.failNote ? 2 : 1}${y.failNote ? ' (실패 노트 포함)' : ''}</small></button>` : '<button class="choice" data-a="yaFailPick" data-v="later">26살에 다시 도전하기로 계획을 세운다<small>진로 준비는 끝나도 꿈은 이어져요</small></button>'}
+        ${!y.alt ? alts.map(a => `<button class="choice" data-a="yaFailPick" data-v="alt:${a}">비슷한 직업 ${job(a).icon} ${job(a).name}에 도전한다<small>${job(a).road[4]} · 가치 맞음 ${starTxt(Math.min(3, Math.round(valMatch(a) / 2)))}</small>${y.failMood === 'look' ? peek(a) : ''}</button>`).join('') : ''}
+        <button class="choice" data-a="yaFailPick" data-v="work">회사에 들어가 일하면서 길을 찾는다<small>월급을 받으며 다음 기회를 준비해요. 꿈의 기회는 나중에도 찾아와요</small></button></div></div>`;
   },
   yaDayPick() {
     const ids = [S.dream, ...(S.dream ? altJobs(S.dream) : shuffle(JOBS).slice(0, 2).map(j => j.id))].filter(Boolean).slice(0, 3);
@@ -646,6 +661,13 @@ Object.assign(ACTIONS, {
   yaChoose(v) { yaChoose(+v); },
   yaRoll() { yaRoll(); },
   yaRollDone() { yaRollDone(); },
+  yaFailMood(v) {
+    const y = S.ya; y.failStep = 1; y.failMood = v;
+    if (v === 'cry') { addLife('happy', 4); S.rep.msgs.push('📔 일기장에 속상한 마음을 다 쏟아 냈다. 쓰고 나니 조금 가벼워졌다.'); }
+    if (v === 'note') { y.failNote = true; addStat('detail', 2); S.rep.msgs.push('📔 실패 노트를 썼다. 다음엔 무엇을 바꿀지 알 것 같다.'); }
+    if (v === 'look') { addStat('inquiry', 2); S.rep.msgs.push('📔 비슷한 일을 찾아 적어 보니 길이 하나가 아니었다.'); }
+    save(); refreshPlay();
+  },
   yaFailPick(v) {
     const y = S.ya;
     if (v === 'retry') { y.prep = !y.job; y.examT = y.t + 1; S.log.push({ age: yaAge(), t: '💪 다시 도전하기로 함' }); return yaNextYear(); }

@@ -426,3 +426,18 @@ h3 { font-size: 20px; }
 .tut p { flex: 1 1 260px; margin: 0; font-size: 16px; line-height: 1.5; color: #4a3b00; }
 .tut .tut-ic { font-size: 28px; }
 .tut-btns { display: flex; gap: 8px; }
+
+/* 큰 순간 축하 카드 */
+.moment { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(35, 48, 43, .6); animation: fadeIn .25s ease both; padding: 16px; }
+.moment-card { background: var(--panel); border-radius: 24px; padding: 28px 32px; text-align: center; max-width: 460px; width: 100%; box-shadow: var(--shadow); animation: pop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.moment-card .mic { font-size: 72px; line-height: 1; margin-bottom: 8px; animation: bounceIn .8s ease both; }
+.moment-card h2 { margin: 6px 0 8px; font-size: 26px; color: var(--brand); }
+.moment-card p { margin: 0 0 16px; font-size: 17px; }
+.moment .burst { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.moment .burst i { position: absolute; top: -40px; font-style: normal; font-size: 28px; animation: fall 1.6s ease-in forwards; }
+@keyframes fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(70vh) rotate(260deg); opacity: 0; } }
+@keyframes bounceIn { 0% { transform: scale(.3); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.fail-scene .fail-line { font-size: 19px; line-height: 1.7; animation: fadeIn 1.2s ease both; }
+.fail-scene .fail-line b { color: var(--bad); }
+@media (prefers-reduced-motion: reduce) { .moment, .moment-card, .moment-card .mic, .moment .burst i, .fail-scene .fail-line { animation: none; } }

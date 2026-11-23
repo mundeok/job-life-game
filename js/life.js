@@ -121,7 +121,7 @@ const WK_EVENTS = [
     { t: '휴가를 내고 푹 쉰다', e: { life: { health: 8, happy: 5 }, perf: -1 }, msg: '쉬고 오니 일이 다시 즐거워졌다.' },
     { t: '일을 나눠 달라고 팀장님께 말한다', e: { life: { health: 4 }, st: { lead: 1 } }, msg: '말하길 잘했다. 혼자 다 할 필요는 없었다.' },
     { t: '상담 센터에서 이야기를 나눈다', e: { life: { happy: 6 } }, msg: '마음이 한결 가벼워졌다.' }] },
-  { id: 'wk_meet', icon: '💞', w: 3, title: '소중한 사람을 만났어요', cond: () => !S.wk.partner && !S.wk.single && wkAge() >= 28 && wkAge() <= 40, choices: [
+  { id: 'wk_meet', icon: '💞', w: 5, title: '소중한 사람을 만났어요', cond: () => !S.wk.partner && !S.wk.single && wkAge() >= 28 && wkAge() <= 40, choices: [
     { t: '함께 가정을 꾸린다', e: { partner: 1, life: { happy: 6, social: 3 } }, msg: '소중한 사람과 가족이 되었다.' },
     { t: '지금은 내 꿈과 일에 집중한다', e: { single: 1, perf: 1, life: { happy: 2 } }, msg: '나만의 속도로 살기로 했다.' }] },
   { id: 'wk_child', icon: '👶', w: 3, title: '아이를 키울지, 키운다면 어떻게 돌볼지 함께 이야기해요', cond: () => S.wk.partner && !S.wk.kids && wkAge() >= 30 && wkAge() <= 44, choices: [
@@ -243,11 +243,13 @@ function wkPickEvent() {
   // 선수 은퇴 시기
   if (!w.athDone && ((w.job === 'athlete' && wkAge() >= 34) || (w.job === 'gamer' && wkAge() >= 30))) { w.athDone = true; w.ev = 'second'; S.phase = 'wkEvent'; save(); render(); return; }
   if (w.switchNow) { S.phase = 'wkSwitch'; save(); render(); return; }
-  const pool = WK_EVENTS.filter(e => !w.done.includes(e.id) || e.id === 'wk_hard' && w.done.filter(x => x === 'wk_hard').length < 2).filter(e => e.hard ? !!WK_HARD[w.job] && !w.paused : (!e.cond || e.cond()));
+  const jobLeft = () => (WK_JOB_EV[w.job] || []).map((x, i) => `${w.job}:${i}`).filter(k => !(w.jobEvDone || []).includes(k));
+  const pool = WK_EVENTS.filter(e => e.jobEv ? !w.paused && jobLeft().length > 0 : !w.done.includes(e.id)).filter(e => e.jobEv ? true : e.hard ? !!WK_HARD[w.job] && !w.paused : (!e.cond || e.cond()));
   if (!pool.length) return wkEndTurn();
   let sum = pool.reduce((a, e) => a + (e.w || 1), 0), r = Math.random() * sum, ev = pool[0];
   for (const e of pool) { r -= e.w || 1; if (r <= 0) { ev = e; break; } }
   w.ev = ev.id; w.evFriend = activeFriends().length ? pick(activeFriends()) : 0;
+  if (ev.jobEv) { w.jobEvKey = pick(jobLeft()); (w.jobEvDone = w.jobEvDone || []).push(w.jobEvKey); }
   S.phase = 'wkEvent'; save(); render();
 }
 function wkEventDef() {
@@ -256,13 +258,16 @@ function wkEventDef() {
     const opts = SECOND_CAREER[w.job];
     return { icon: '🏅', title: `${wjob(w.job).name} 생활을 마무리할 때가 왔어요. 두 번째 진로는?`, choices: opts.map(([id, nm]) => ({ t: `${nm}(으)로 새 출발한다`, e: { second: id, secondName: nm }, msg: `${nm}(으)로 두 번째 인생을 시작했다.` })) };
   }
+  if (w.ev === 'wk_job') { const [jid, i] = w.jobEvKey.split(':'), x = WK_JOB_EV[jid][+i]; return { id: 'wk_job', icon: x[0], title: x[1], choices: x[2].map(([t, e, msg]) => ({ t, e, msg })) }; }
   if (w.ev === 'wk_hard') { const h = WK_HARD[w.job]; return { icon: '😓', title: h[0], choices: h[1].map(([t, e]) => ({ t, e, msg: '어려움을 이겨 내는 방법을 하나 더 알게 됐다.' })) }; }
   return WK_EVENTS.find(e => e.id === w.ev);
 }
 function wkFill(t) {
   const w = S.wk, fr = S.friends[w.evFriend];
   return fill(String(t).replace(/\{friend\}/g, fr ? fr.name : '친구').replace(/\{fjob\}/g, fr ? job(fr.dream).name : '좋아하는 일')
-    .replace(/\{school\}/g, (S.school && S.school.e) || '초등학교'));
+    .replace(/\{school\}/g, (S.school && S.school.e) || '초등학교')
+    .replace(/\{dreamJob\}/g, S.dream ? job(S.dream).name : '꿈').replace(/\{childDream\}/g, S.childDream && S.childDream !== 'none' ? job(S.childDream).name : '꿈')
+    .replace(/\{place\}/g, typeof placeShort === 'function' ? placeShort() : '우리 동네'));
 }
 function wkChoose(i) {
   const w = S.wk, ev = wkEventDef(), c = ev.choices[i], e = c.e || {};
@@ -271,9 +276,9 @@ function wkChoose(i) {
   wkApply(e, msgs);
   if (e.friend && S.friends[w.evFriend]) addFriend(w.evFriend, e.friend);
   if (c.cash) { addCash(c.cash); S.wallet.spent += -c.cash; }
-  if (e.partner) { w.partner = true; S.log.push({ age: wkAge(), t: '💞 소중한 사람과 가족이 됨' }); }
+  if (e.partner) { w.partner = true; S.log.push({ age: wkAge(), t: '💞 소중한 사람과 가족이 됨' }); moment('💞', '소중한 사람과 가족이 되었어요', `${wkAge()}살의 봄`); }
   if (e.single) { w.single = true; S.log.push({ age: wkAge(), t: '🌿 나만의 속도로 살기로 함' }); }
-  if (e.kids) { w.kids = true; S.log.push({ age: wkAge(), t: '👶 가족이 늘었어요' }); }
+  if (e.kids) { w.kids = true; S.log.push({ age: wkAge(), t: '👶 가족이 늘었어요' }); moment('👶', '가족이 늘었어요!', '작은 손이 내 손가락을 꼭 잡았어요.'); }
   if (e.leave) { w.leaveNow = true; w.leaveTurn = w.t; w.backDue = true; }
   if (e.share) w.shared = true;
   if (e.pause) { w.paused = true; w.pauseTurn = w.t; }
@@ -284,6 +289,13 @@ function wkChoose(i) {
   if (e.newJob) { const hj = pick(HIDDEN_JOBS); B.jobs[hj.id] = true; saveBook(); msgs.push(`📘 숨은 직업 "${hj.name}"을(를) 알게 됐다.`); }
   if (e.move) { w.moved = (w.moved || 0) + 1; w.payBonus = (w.payBonus || 0) + 0.15; S.log.push({ age: wkAge(), t: '📨 더 좋은 조건으로 이직' }); }
   if (e.switchJob) w.switchNow = true;
+  if (e.dreamGo) {
+    const old = w.job; wkSetJob(S.dream); w.retrain = true; if (wkAge() >= 50) w.dreamLate = true;
+    msgs.push(`🌠 ${wjob(old).name}을(를) 내려놓고 어릴 적 꿈 ${job(S.dream).name}에 다시 도전했다. 2년 동안 새로 배운다.`);
+    S.log.push({ age: wkAge(), t: `🌠 꿈 ${job(S.dream).name}(으)로 다시 도전` });
+    if (typeof portAdd === 'function') portAdd(`🌠 꿈 ${job(S.dream).name}에 다시 도전`);
+    moment(job(S.dream).icon, `꿈을 향해 다시 출발!`, `${wkAge()}살, ${job(S.dream).name}의 길을 걷기 시작해요. 늦은 때란 없어요.`);
+  }
   if (e.second) { const old = w.job; wkSetJob(e.second); w.secondName = e.secondName; w.level = 1; S.log.push({ age: wkAge(), t: `🏅 ${wjob(old).name} 은퇴 → ${e.secondName}` }); }
   if (e.house === 'buy') {
     const price = 400000000, have = Math.min(S.wallet.cash + S.wallet.savings, price * 0.4);
@@ -341,13 +353,13 @@ function wkEndTurn() {
   // 승진
   if (!w.paused && w.level < 3 && w.perf >= WK_PERF[w.level] && S.stats[wjob(w.job).main] >= WK_NEED[w.level]) {
     w.perf -= WK_PERF[w.level]; w.level++; const nm = wkLevelName();
-    S.rep.notes.push(`🎉 ${nm}(으)로 승진했어요!`); st.push(`🎉 ${nm}(으)로 승진했다.`);
+    S.rep.notes.push(`🎉 ${nm}(으)로 승진했어요!`); moment(wjob(w.job).icon, `${nm}(으)로 승진!`, `${wkAge()}살, 쌓아 온 노력이 인정받았어요.`); st.push(`🎉 ${nm}(으)로 승진했다.`);
     S.log.push({ age: wkAge(), t: `🎉 ${nm}` }); if (typeof portAdd === 'function') portAdd(`🎉 ${wjob(w.job).name} · ${nm}(으)로 승진`);
-    if (w.job === 'politician' && w.level === 3) S.flags.president = true;
+    if (w.job === 'politician' && w.level === 3) { S.flags.president = true; moment('🇰🇷', '대통령이 되었어요', '국민 모두를 위한 약속을 지켜 나가요.'); }
     if (w.level === 3) w.top = true;
     if (w.job === 'athlete' && w.level === 2) {
       S.flags.olympic = true;
-      if (Math.random() < 0.3) { S.flags.gold = true; st.push('🥇 올림픽에 나가 금메달을 땄다! 온 나라가 함께 기뻐했다.'); S.log.push({ age: wkAge(), t: '🥇 올림픽 금메달' }); }
+      if (Math.random() < 0.3) { S.flags.gold = true; moment('🥇', '올림픽 금메달!', '시상대 맨 위에서 애국가를 들었어요.'); st.push('🥇 올림픽에 나가 금메달을 땄다! 온 나라가 함께 기뻐했다.'); S.log.push({ age: wkAge(), t: '🥇 올림픽 금메달' }); }
       else st.push('🏟️ 국가대표로 올림픽에 나갔다. 메달은 못 땄지만 평생 잊지 못할 경험이었다.');
     }
   } else if (!w.paused && w.level < 3 && w.perf >= WK_PERF[w.level]) st.push(`📌 승진하려면 ${statName(wjob(w.job).main)}이(가) ${WK_NEED[w.level]} 이상이어야 해요. 일하며 능력을 더 키워 보세요.`);
@@ -531,14 +543,14 @@ function lifeChips(d) {
 Object.assign(PHASES, {
   wkStart() {
     const opts = [S.dream, ...(S.dream ? altJobs(S.dream) : [])].filter(Boolean);
-    return `<div class="card event-card"><div class="ic">🌱</div><h2>26살, 다시 한번 일을 찾아요</h2><p>진로 준비 때 이루지 못한 일에 다시 도전하거나, 할 수 있는 일부터 시작해요.</p>
+    return `<div class="card event-card"><div class="ic">🌱</div><h2>26살, 다시 한번 일을 찾아요</h2><p>다시 도전할까요, 할 수 있는 일부터 시작할까요?</p>
       <div class="answer-list">${opts.map(id => `<button class="choice" data-a="wkFirst" data-v="${id}">${job(id).icon} ${job(id).name}에 도전한다<small>${job(id).road[4]} · 🎲 ${statName(job(id).main)} 판정</small></button>`).join('')}
         <button class="choice" data-a="wkFirst" data-v="office">회사에 들어가 일을 시작한다<small>회사원으로 일하며 기회를 찾아요</small></button></div></div>`;
   },
   wkRoll() {
     const R = S.wk.roll, j = job(R.job), b = Math.floor(S.stats[j.main] / 25) + 1 + (canDo(j) ? 1 : 0);
     return `<div class="card event-card"><div class="ic">${j.icon}</div><h2>${j.road[4]}</h2><div class="dice">${R.r ? ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][R.r - 1] : '🎲'}</div>
-      ${R.r ? `<div class="dice-math">🎲 ${R.r} + 보너스 ${b} = <b>${R.r + b}</b> (목표 6 이상)</div><h2>${R.r + b >= 6 ? '🎉 합격!' : '이번에도 아쉬워요. 회사에 다니며 다음 기회를 노려요'}</h2><button class="btn orange" data-a="wkRollDone">계속</button>`
+      ${R.r ? `<div class="dice-math">🎲 ${R.r} + 보너스 ${b} = <b>${R.r + b}</b> (목표 7 이상)</div><h2>${R.r + b >= 7 ? '🎉 합격!' : '이번에도 아쉬워요. 회사에 다니며 다음 기회를 노려요'}</h2><button class="btn orange" data-a="wkRollDone">계속</button>`
         : `<p class="muted">보너스 ${b} (다시 도전 1 포함)</p><button class="btn orange" data-a="wkRoll">🎲 주사위 굴리기</button>`}</div>`;
   },
   wkPlan() {
@@ -556,7 +568,7 @@ Object.assign(PHASES, {
   },
   wkSwitch() {
     const opts = wkSwitchOpts();
-    return `<div class="card event-card"><div class="ic">🔀</div><h2>어떤 직업으로 바꿔 볼까요?</h2><p>직업을 바꾸면 2년 동안 새로 배우고, 직급은 처음부터 시작해요. 그래도 지금까지의 경험은 사라지지 않아요.</p>
+    return `<div class="card event-card"><div class="ic">🔀</div><h2>어떤 직업으로 바꿔 볼까요?</h2><p>직급은 처음부터지만, 쌓은 경험은 그대로예요.</p>
       <div class="answer-list">${opts.map(id => `<button class="choice" data-a="wkSwitch" data-v="${id}">${job(id).icon} ${job(id).name}${id === S.dream ? ' (어릴 때 꿈!)' : ''}<small>${canDo(job(id)) ? '지금 능력으로 도전할 수 있어요' : '조금 더 배워야 해요'}</small></button>`).join('')}
         <button class="choice" data-a="wkSwitch" data-v="stay">지금 일을 계속한다</button></div></div>`;
   },
@@ -590,7 +602,7 @@ Object.assign(ACTIONS, {
   wkFirst(v) { if (v === 'office') { wkSetJob('office', true); return wkStartTurn(); } S.wk.roll = { job: v, r: null }; S.phase = 'wkRoll'; save(); render(); },
   wkRoll() { const R = S.wk.roll; if (!R.r) { R.r = rnd(6) + 1; save(); refreshPlay(); } },
   wkRollDone() {
-    const R = S.wk.roll, j = job(R.job), b = Math.floor(S.stats[j.main] / 25) + 1 + (canDo(j) ? 1 : 0), win = R.r + b >= 6;
+    const R = S.wk.roll, j = job(R.job), b = Math.floor(S.stats[j.main] / 25) + 1 + (canDo(j) ? 1 : 0), win = R.r + b >= 7;
     S.wk.roll = null;
     if (win) { wkSetJob(R.job, true); S.log.push({ age: 26, t: `🏅 ${j.road[4]} 합격 · ${j.name}` }); S.flags.comeback = true; if (typeof portAdd === 'function') portAdd(`🏅 ${j.road[4]} 합격`); }
     else { wkSetJob('office', true); S.log.push({ age: 26, t: '💼 회사에 들어가 일을 시작함' }); }

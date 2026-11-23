@@ -300,7 +300,7 @@ function renderBirth() {
       <div class="card"><div class="big-ic">👫</div><h3>함께 자랄 친구들</h3>
         ${S.friends.map(fr => `<div>${fr.name} <span class="muted">· 꿈: ${job(fr.dream).name}</span></div>`).join('')}</div>
     </div>
-    ${S.genius ? `<div class="card" style="border:3px solid var(--legend);background:#fff6dc;margin-bottom:16px"><h2>💎 빛나는 재능!</h2><p>아주 드물게(0.5%) 특별한 재능을 가지고 태어났어요. 어떤 재능인지는 살면서 알게 돼요. 하지만 재능도 쓰지 않으면 잠들어요!</p></div>` : ''}
+    ${S.genius ? `<div class="card" style="border:3px solid var(--legend);background:#fff6dc;margin-bottom:16px"><h2>💎 빛나는 재능!</h2><p>0.5% 확률의 특별한 재능! 쓰지 않으면 잠들어요.</p></div>` : ''}
     <p class="muted">숨은 재능이 하나 있어요. 어떤 재능인지는 살면서 발견하게 돼요.</p>
     <button class="btn orange" data-a="birthLuck">🎁 탄생 행운 카드 뽑기</button>
   </div>`;
@@ -426,7 +426,7 @@ const PHASES = {
       return `<div class="card event-card"><div class="ic">${c.icon}</div><h2>${c.age}살 · ${c.label}</h2><p>${fill(c.scene)}</p>
         <div class="choice-grid" style="text-align:center">${S.childOpts.map(i => { const pl = c.plays[i];
           return `<button class="choice" data-a="childPlay" data-v="${i}"><span class="ic">${pl.icon}</span>${pl.name}<small class="muted" style="display:block;font-size:14px">${Object.keys(pl.st).map(k => `${statIcon(k)}${statName(k)}`).join(' ')}</small></button>`; }).join('')}</div>
-        <p class="muted" style="font-size:15px;margin-top:12px">좋아한 놀이에 따라 처음 능력치가 조금씩 달라져요. 숨은 재능과 맞으면 힌트가 나와요!</p></div>`;
+        <p class="muted" style="font-size:15px;margin-top:12px">고른 놀이로 능력치가 자라요. 재능과 맞으면 힌트가 나와요!</p></div>`;
     }
     const got = S.rep.stories.map(t => `<div class="msg">${t}</div>`).join('');
     if (S.childJobs) {
@@ -500,7 +500,7 @@ const PHASES = {
     }
     return `<div class="card event-card"><h2>${fill(S.cur.choiceText)}</h2>
       <div class="dice ${r && !r.done ? 'roll' : ''}" id="die">${r ? dieFace(r.show || r.roll) : '🎲'}</div>
-      <p class="muted">능력치가 높을수록 주사위에 보너스가 붙어요. 노력할수록 운의 비중이 줄어요!</p>${res}</div>`;
+      <p class="muted">노력할수록 보너스가 커지고 운의 비중이 줄어요!</p>${res}</div>`;
   },
   jobexp() {
     const ids = S.cur.jobs;
@@ -1135,7 +1135,7 @@ function renderEnd() {
         <p class="muted center" style="font-size:14px">주황 점선: 8살 · 초록: ${lastAge >= 60 ? '마지막' : '19살'}</p></div>
       <div class="card"><h3>🎯 나의 꿈</h3>
         ${dj && S.wk ? `<p><b>${dj.icon} ${dj.name}</b></p><p style="font-weight:700;color:${doneDream ? 'var(--good)' : 'inherit'}">${doneDream ? '꿈을 이뤘어요! 🎉' : '다른 길을 걸었어요. 그 길에서도 많은 걸 이뤘어요.'}</p>` : dj ? `<p><b>${dj.icon} ${dj.name}</b></p>${ready ? '<p style="color:var(--good);font-weight:700">꿈에 도전할 준비가 됐어요! 🎉</p>' :
-          `<p>아직 조금 더 준비가 필요해요. ${statName(dj.main)} ${S.stats[dj.main]}/${mainNeed(dj)}, ${statName(dj.sub)} ${S.stats[dj.sub]}/${UNLOCK.sub}</p><p class="muted">진로 준비 단계에서 더 노력하거나, 아래의 다른 길도 있어요.</p>`}` : '<p>아직 꿈을 정하지 않았어요.</p>'}
+          `<p>아직 조금 더 준비가 필요해요. ${statName(dj.main)} ${S.stats[dj.main]}/${mainNeed(dj)}, ${statName(dj.sub)} ${S.stats[dj.sub]}/${UNLOCK.sub}</p><p class="muted">더 노력하거나, 아래의 다른 길도 있어요.</p>`}` : '<p>아직 꿈을 정하지 않았어요.</p>'}
         ${dj && typeof careerEndList === 'function' ? careerEndList(dj) + hopeLine() : ''}
         <h3 style="margin-top:12px">💡 ${S.wk ? '이런 직업도 잘 어울렸을 거예요' : '너에게 잘 어울리는 직업'}</h3>
         ${recs.map(j => `<div>${j.icon} ${j.name} ${canDo(j) ? '<span class="chip up">도전 가능</span>' : ''}</div>`).join('')}
