@@ -406,3 +406,70 @@ const WANT_ITEMS = [
   { name: '좋아하는 가수 콘서트 표', icon: '🎤', price: 110000, minAge: 14, maxAge: 19 },
   { name: '태블릿', icon: '📱', price: 500000, minAge: 13, maxAge: 19 },
 ];
+
+// ---------- 유년기 (0~7살, 2년 = 1턴, 4턴) ----------
+// 턴마다 좋아한 놀이 3개(아래 6개 중 무작위) 중 1개, 가족 이야기 1개를 골라요.
+// 숨은 재능과 같은 능력치의 놀이를 고르면 재능 힌트가 나와요.
+const CHILD_HINT = {
+  body: '몸을 움직일 때 눈이 반짝반짝했대요.', inquiry: '"왜?"라는 질문이 끝이 없었대요.',
+  creative: '무언가를 만들어 낼 때 제일 신나 했대요.', care: '다른 사람을 챙길 때 얼굴이 환해졌대요.',
+  lead: '친구들 앞에 서면 목소리가 커졌대요.', detail: '작은 것도 하나하나 정성껏 했대요.',
+};
+const CHILDHOOD = [
+  { age: '0~1', label: '아기', icon: '👶', scene: '세상에 나온 지 얼마 안 된 아기예요. 무엇을 보면 제일 좋아했을까요?',
+    plays: [
+      { name: '딸랑이 흔들기', icon: '🪇', st: { body: 2, creative: 1 }, story: '딸랑이 소리에 맞춰 팔다리를 버둥버둥했다.' },
+      { name: '모빌 바라보기', icon: '🎠', st: { inquiry: 2, detail: 1 }, story: '빙글빙글 도는 모빌을 한참 동안 바라봤다.' },
+      { name: '자장가 듣기', icon: '🎶', st: { creative: 2, care: 1 }, story: '자장가를 들으면 방긋 웃으며 잠들었다.' },
+      { name: '까꿍 놀이', icon: '🙈', st: { care: 2, lead: 1 }, story: '까꿍 놀이를 하면 까르르 웃음이 터졌다.' },
+      { name: '옹알이로 대답하기', icon: '🗨️', st: { lead: 2, care: 1 }, story: '누가 말을 걸면 옹알옹알 길게 대답했다.' },
+      { name: '손가락 하나씩 꼭 잡기', icon: '🤏', st: { detail: 2, body: 1 }, story: '작은 손으로 어른 손가락을 하나씩 꼭 잡았다.' },
+    ],
+    moments: { title: '아기 {name}에게 첫 번째 큰일이 생겼어요', choices: [
+      { t: '첫걸음마를 뗐다', e: { st: { body: 1 }, life: { health: 2 } }, msg: '아장아장 세 걸음을 걷고 엉덩방아를 찧었다. 가족 모두 박수를 쳤다.', log: '👣 첫걸음마' },
+      { t: '첫 말을 했다', e: { st: { lead: 1 }, life: { happy: 2 } }, msg: '처음 한 말은 "맘마"였다. 가족 모두 깜짝 놀랐다.', log: '🗨️ 첫 말' },
+      { t: '첫 돌잔치를 했다', e: { life: { social: 2, happy: 1 } }, msg: '돌잡이 상 앞에서 한참 고민하다 하나를 꼭 쥐었다.', log: '🎂 첫 돌잔치' },
+    ] } },
+  { age: '2~3', label: '걸음마', icon: '🧸', scene: '이제 혼자 걷고 말도 제법 해요. 어떤 놀이를 제일 좋아했을까요?',
+    plays: [
+      { name: '공 굴리고 쫓아가기', icon: '⚽', st: { body: 3 }, story: '공을 굴리고 쫓아가느라 하루 종일 뛰어다녔다.' },
+      { name: '"이건 뭐야?" 묻기', icon: '❓', st: { inquiry: 3 }, story: '눈에 보이는 건 전부 "이건 뭐야?" 하고 물었다.' },
+      { name: '크레파스로 벽에 낙서하기', icon: '🖍️', st: { creative: 3 }, story: '크레파스로 벽에 커다란 해를 그려서 조금 혼났다.' },
+      { name: '인형 밥 먹여 주기', icon: '🧸', st: { care: 3 }, story: '인형에게 숟가락으로 밥을 먹여 주며 "맛있지?" 했다.' },
+      { name: '"내가 할래!" 혼자 하기', icon: '✊', st: { lead: 2, body: 1 }, story: '신발 신기도 숟가락질도 "내가 할래!" 하고 혼자 했다.' },
+      { name: '장난감 색깔별로 줄 세우기', icon: '🟥', st: { detail: 3 }, story: '장난감 자동차를 색깔별로 반듯하게 줄 세웠다.' },
+    ],
+    moments: { title: '세 살 {name}의 하루', choices: [
+      { t: '동네 놀이터에서 첫 친구를 사귀었다', e: { life: { social: 3 } }, msg: '모래 놀이를 하다가 처음 만난 아이와 삽을 나눠 썼다.' },
+      { t: '가족과 처음 동물원에 갔다', e: { st: { inquiry: 1 }, life: { happy: 2 } }, msg: '기린 목이 얼마나 긴지 손을 쭉 뻗어 흉내 냈다.' },
+      { t: '혼자 쉬를 가렸다', e: { st: { detail: 1 }, life: { happy: 1, health: 1 } }, msg: '스스로 화장실에 가서 칭찬 스티커를 받았다.' },
+    ] } },
+  { age: '4~5', label: '어린이집', icon: '🎨', scene: '어린이집에 다니기 시작했어요. 자유 놀이 시간에 어디로 달려갔을까요?',
+    plays: [
+      { name: '블록으로 높이 쌓기', icon: '🧱', st: { body: 2, detail: 1 }, story: '블록을 내 키만큼 높이 쌓고 와르르 무너뜨렸다.' },
+      { name: '그림책 읽어 달라고 하기', icon: '📖', st: { inquiry: 2, creative: 1 }, story: '좋아하는 그림책을 열 번도 넘게 읽어 달라고 했다.' },
+      { name: '노래하며 춤추기', icon: '💃', st: { creative: 2, body: 1 }, story: '노래만 나오면 엉덩이를 흔들며 춤을 췄다.' },
+      { name: '소꿉놀이로 요리해 주기', icon: '🍳', st: { care: 2, creative: 1 }, story: '소꿉놀이 요리를 만들어 선생님께 "드세요" 했다.' },
+      { name: '친구들과 역할 놀이 대장하기', icon: '👑', st: { lead: 3 }, story: '역할 놀이를 할 때마다 "너는 의사, 나는 선장!" 하고 정해 줬다.' },
+      { name: '퍼즐 끝까지 맞추기', icon: '🧩', st: { detail: 2, inquiry: 1 }, story: '50조각 퍼즐을 혼자 끝까지 맞췄다.' },
+    ],
+    moments: { title: '어린이집에서 생긴 일', choices: [
+      { t: '울지 않고 혼자 들어갔다', e: { st: { lead: 1 }, life: { happy: 1 } }, msg: '처음엔 눈물이 났지만 곧 선생님 손을 잡고 들어갔다.' },
+      { t: '친구가 우는 걸 보고 안아 줬다', e: { st: { care: 1 }, life: { social: 2 } }, msg: '우는 친구에게 내 인형을 빌려줬다.' },
+      { t: '텃밭에서 방울토마토를 땄다', e: { st: { inquiry: 1 }, life: { health: 2 } }, msg: '내가 딴 토마토는 더 달았다.' },
+    ] } },
+  { age: '6~7', label: '유치원', icon: '🎒', scene: '곧 초등학생이 돼요! 유치원에서 제일 좋아한 시간은 언제였을까요?',
+    plays: [
+      { name: '바깥 놀이 시간 달리기', icon: '🏃', st: { body: 3 }, story: '바깥 놀이 시간이면 제일 먼저 뛰어나갔다.' },
+      { name: '돋보기로 개미 관찰', icon: '🔍', st: { inquiry: 3 }, story: '돋보기로 개미가 줄지어 가는 길을 따라갔다.' },
+      { name: '찰흙으로 동물 만들기', icon: '🦕', st: { creative: 3 }, story: '찰흙으로 공룡 가족을 만들어 전시했다.' },
+      { name: '동생반 친구 챙기기', icon: '🤝', st: { care: 3 }, story: '동생반 아이들 신발을 신겨 주는 형님이 됐다.' },
+      { name: '발표회 사회 보기', icon: '🎤', st: { lead: 3 }, story: '재롱 잔치에서 마이크를 잡고 사회를 봤다.' },
+      { name: '한글 또박또박 써 보기', icon: '✏️', st: { detail: 3 }, story: '내 이름을 처음으로 또박또박 써서 냉장고에 붙였다.' },
+    ],
+    moments: { title: '유치원 졸업식 날이에요. 선생님이 "커서 뭐가 되고 싶니?" 물어보셨어요', choices: [
+      { t: '처음 생각한 꿈을 그대로 말한다', e: { life: { happy: 2 } }, msg: '졸업 앨범에 꿈을 크게 적었다.', keepDream: true },
+      { t: '요즘 좋아하는 놀이와 어울리는 꿈을 말한다', e: { life: { happy: 2 } }, msg: '좋아하는 놀이를 떠올리니 새로운 꿈이 생겼다.', newDream: true },
+      { t: '"아직 모르겠어요. 다 해 보고 싶어요!"', e: { st: { inquiry: 1 }, life: { happy: 2 } }, msg: '선생님이 그 마음이 제일 멋지다고 하셨다.', noDream: true },
+    ] } },
+];

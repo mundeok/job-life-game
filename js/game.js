@@ -206,7 +206,7 @@ function newGame(setup) {
     rep: null, cur: null, phase: 'birth',
   };
   S.log.push({ age: 8, t: `${region.icon} ${region.name}에서 태어남 · ${fam.name}` });
-  S.feed.push({ age: 8, sem: 0, label: '탄생', lines: [`${region.name}의 ${fam.name}에서 ${S.name}이(가) 태어났다.`, `${friends.map(f => f.name).join(', ')}와(과) 함께 자라게 됐다.`] });
+  S.feed.push({ age: 0, sem: 0, label: '탄생', lines: [`${region.name}의 ${fam.name}에서 ${S.name}이(가) 태어났다.`, `${friends.map(f => f.name).join(', ')}와(과) 함께 자라게 됐다.`] });
   if (genius) S.log.push({ age: 8, t: '💎 빛나는 재능을 가지고 태어남' });
   B.plays++; saveBook();
   save();
@@ -227,7 +227,7 @@ function renderTitle() {
   <div class="screen"><div class="hero">
     <div class="logo">🌱</div>
     <h1>직업 인생게임</h1>
-    <p>한국의 어느 마을에서 태어나 8살부터 19살까지 살아 보며<br>어떤 노력이 어떤 꿈으로 이어지는지 알아봐요.</p>
+    <p>한국의 어느 마을에서 태어나 19살까지 살아 보며<br>어떤 노력이 어떤 꿈으로 이어지는지 알아봐요.</p>
     <div class="btns">
       <button class="btn orange" data-a="start">🍼 새로 태어나기</button>
       ${has ? '<button class="btn" data-a="continue">▶ 이어 하기</button>' : ''}
@@ -313,6 +313,18 @@ function hud() {
   const r = REGIONS.find(x => x.id === S.region);
   const when = S.turn < 0 ? '탄생' : `${schoolLabel(age)} · ${sem}학기`;
   const dj = S.dream ? job(S.dream) : null, p = dreamProgress();
+  if (S.phase === 'child') {
+    const c = CHILDHOOD[S.childStep];
+    return `<header class="hud">
+    <div class="avatar">${c.icon}</div>
+    <div class="who"><small>${esc(S.name)} · ${r.icon} ${r.name}</small><b>${c.age}<span>살</span></b></div>
+    <div class="when"><span>유년기 · ${c.label}</span><small>${S.childStep + 1} / ${CHILDHOOD.length} 장면</small></div>
+    <div class="grow"></div>
+    <div class="dream-mini"><small>🎯 꿈 카드는 11살에 받아요</small></div>
+    <button class="btn small hud-btn" data-a="book" aria-label="도감">📖</button>
+    <button class="btn small hud-btn" data-a="home" aria-label="처음으로">🏠</button>
+  </header>`;
+  }
   return `<header class="hud">
     <div class="avatar">${S.turn < 0 ? '👶' : avatar(age)}</div>
     <div class="who"><small>${esc(S.name)} · ${r.icon} ${r.name}</small><b>${S.turn < 0 ? '0' : age}<span>살</span></b></div>
@@ -385,6 +397,23 @@ function renderGame() {
 
 // ---------- 단계별 화면 ----------
 const PHASES = {
+  child() {
+    const c = CHILDHOOD[S.childStep];
+    if (S.childPlay == null) {
+      return `<div class="card event-card"><div class="ic">${c.icon}</div><h2>${c.age}살 · ${c.label}</h2><p>${fill(c.scene)}</p>
+        <div class="choice-grid" style="text-align:center">${S.childOpts.map(i => { const pl = c.plays[i];
+          return `<button class="choice" data-a="childPlay" data-v="${i}"><span class="ic">${pl.icon}</span>${pl.name}<small class="muted" style="display:block;font-size:14px">${Object.keys(pl.st).map(k => `${statIcon(k)}${statName(k)}`).join(' ')}</small></button>`; }).join('')}</div>
+        <p class="muted" style="font-size:15px;margin-top:12px">좋아한 놀이에 따라 처음 능력치가 조금씩 달라져요. 숨은 재능과 맞으면 힌트가 나와요!</p></div>`;
+    }
+    const got = S.rep.stories.map(t => `<div class="msg">${t}</div>`).join('');
+    if (S.childJobs) {
+      return `<div class="card event-card"><div class="ic">🎈</div><h2>좋아하는 놀이와 어울리는 꿈이에요</h2>${got}
+        <div class="choice-grid" style="text-align:center">${S.childJobs.map(id => `<button class="choice" data-a="childDreamPick" data-v="${id}"><span class="ic">${job(id).icon}</span>${job(id).name}</button>`).join('')}</div></div>`;
+    }
+    const m = c.moments;
+    return `<div class="card event-card"><div class="ic">${c.icon}</div>${got}<h2>${fill(m.title)}</h2>
+      <div class="answer-list">${m.choices.map((ch, i) => `<button class="choice" data-a="childMoment" data-v="${i}">${fill(ch.t)}</button>`).join('')}</div></div>`;
+  },
   capsule() {
     const c = UI.capsule || (UI.capsule = { job: null, text: '' });
     return `<div class="card event-card"><div class="ic">💌</div><h2>타임캡슐: 미래의 나에게 편지 쓰기</h2>
@@ -883,6 +912,59 @@ function advance() {
   startTurn();
 }
 
+// ---------- 유년기 (0~7살, 4장면) ----------
+function startChild(step) {
+  S.childStep = step; S.childPlay = null; S.childJobs = null;
+  S.childOpts = shuffle(CHILDHOOD[step].plays.map((_, i) => i)).slice(0, 3);
+  S.childPlays = S.childPlays || [];
+  S.rep = newRep();
+  const c = CHILDHOOD[step];
+  flash('유년기', `${c.age}살`, c.label);
+  S.phase = 'child'; save(); render();
+}
+function childPlay(i) {
+  if (S.childPlay != null) return;
+  const c = CHILDHOOD[S.childStep], pl = c.plays[i];
+  S.childPlay = i;
+  for (const k in pl.st) addStat(k, pl.st[k]);
+  const main = mainStatOf(pl);
+  S.childPlays.push({ name: pl.name, icon: pl.icon, stat: main });
+  S.rep.stories.push(`${pl.icon} ${pl.story}`);
+  if (main === S.talent) { S.talentActs++; S.rep.stories.push(`🌟 가족들 말로는 ${CHILD_HINT[main]}`); }
+  save(); refreshPlay();
+}
+function childTopStat() {
+  const cnt = {}; S.childPlays.forEach(p => cnt[p.stat] = (cnt[p.stat] || 0) + 1);
+  return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || S.stats[b] - S.stats[a])[0] || topStat();
+}
+function childMoment(i) {
+  const c = CHILDHOOD[S.childStep], m = c.moments.choices[i];
+  applyEff(m.e);
+  if (m.log) S.log.push({ age: parseInt(c.age, 10) + 1, t: m.log });
+  if (m.newDream) {
+    const st = childTopStat();
+    S.childJobs = shuffle(JOBS.filter(j => j.main === st)).slice(0, 3).map(j => j.id);
+    S.rep.msgs.push(fill(m.msg)); save(); refreshPlay(); return;
+  }
+  S.rep.msgs.push(fill(m.msg));
+  if (m.noDream) S.childDream = 'none';
+  childNext();
+}
+function childDreamPick(id) {
+  S.childDream = id; discover(id);
+  S.rep.msgs.push(`🎈 "${job(id).name}이(가) 될 거예요!" 하고 크게 말했다.`);
+  childNext();
+}
+function childNext() {
+  const c = CHILDHOOD[S.childStep];
+  S.feed.push({ age: c.age, label: c.label, lines: [...S.rep.stories, ...S.rep.msgs, ...S.rep.notes] });
+  UI.freshFeed = true;
+  if (S.childStep + 1 < CHILDHOOD.length) return startChild(S.childStep + 1);
+  S.log.push({ age: 7, t: `🧸 어릴 때 좋아한 놀이: ${S.childPlays.map(p => p.name).join(', ')}` });
+  S.log.push({ age: 7, t: '🎓 유치원 졸업' });
+  S.phase = 'plan'; S.turn = 0; startTurn();
+}
+
 // ---------- 행운 카드 ----------
 function startLuck(label) {
   S.cur = { label, result: null, turn: S.turn };
@@ -912,7 +994,7 @@ function drawLuck(ticket) {
 function luckDone() {
   const isBirth = S.cur.turn === -1;
   S.cur = null;
-  if (isBirth) { S.turn = 0; startTurn(); return; }
+  if (isBirth) { startChild(0); return; }
   advance();
 }
 
@@ -1050,6 +1132,9 @@ const ACTIONS = {
     newGame(st); UI.screen = 'game'; render();
   },
   birthLuck() { S.turn = -1; startLuck('탄생'); },
+  childPlay(v) { childPlay(+v); },
+  childMoment(v) { childMoment(+v); },
+  childDreamPick(v) { childDreamPick(v); },
   luckDraw(v) { drawLuck(v === 'ticket'); },
   luckDone() { luckDone(); },
   capJob(v) { const c = UI.capsule; c.text = (document.getElementById('capText') || {}).value || c.text; c.job = v; refreshPlay(); },
