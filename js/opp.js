@@ -93,7 +93,7 @@ function oppPool() {
 function oppDeal(room) {
   const pool = oppPool();
   // 지역·가족·학년 딱 맞는 카드를 조금 더 자주
-  const w = o => (o.region || o.family ? 3 : 1) + (o.a[1] - o.a[0] <= 2 ? 1 : 0);
+  const w = o => ((o.region || o.family ? 3 : 1) + (o.a[1] - o.a[0] <= 2 ? 1 : 0)) * (o.free && S.econ === 'tight' ? 3 : 1);
   const out = [];
   while (out.length < Math.min(room, OPP_PER_TURN) && pool.length) {
     let sum = pool.reduce((a, o) => a + w(o), 0), r = Math.random() * sum, i = 0;
@@ -104,6 +104,8 @@ function oppDeal(room) {
 }
 function oppUse(d) {
   (S.oppUsed = S.oppUsed || {})[d.id] = 1;
-  if (d.cost && S.wallet.cash >= d.cost) { addCash(-d.cost); S.wallet.spent += d.cost; S.rep.stories.push(`💸 ${d.name}에 ${won(d.cost)}을 냈다.`); }
+  const c = costOf(d);
+  if (c && S.wallet.cash >= c) { addCash(-c); S.wallet.spent += c; S.rep.stories.push(`💸 ${d.name}에 ${won(c)}을 냈다.${c < d.cost ? ' (부모님이 절반을 보태 주셨다)' : ''}`); }
 }
-function oppCostOk(d) { return !d.cost || S.wallet.cash >= d.cost; }
+function costOf(d) { return typeof oppCost === 'function' ? oppCost(d) : (d.cost || 0); }
+function oppCostOk(d) { return !d.cost || S.wallet.cash >= costOf(d); }

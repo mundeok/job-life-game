@@ -5,7 +5,8 @@ const SAVE_KEY = 'jlg_save_v3';
 const BOOK_KEY = 'jlg_book_v1';
 const TURNS = 24;
 const HAND = 6;          // 학기마다 받는 활동 카드 수
-const ACT_SCALE = 0.65;   // 기본 활동 효과 배율
+const ACT_SCALE = 0.62;   // 기본 활동·꿈 경험 카드 효과 배율
+const OPP_SCALE = 0.7;    // 기회 카드 효과 배율
 const LUCK_AT = { 11: '초등학교 졸업', 17: '중학교 졸업', 23: '고등학교 졸업' }; // 이 턴이 끝나면 행운 카드
 
 const $app = document.getElementById('app');
@@ -66,6 +67,9 @@ function fill(text, ctx) {
     .replace(/\{friend\}/g, f ? f.name : '친구')
     .replace(/\{friendDream\}/g, f ? job(f.dream).name : '')
     .replace(/\{dream\}/g, S.dream ? job(S.dream).name : '꿈')
+    .replace(/\{hope\}/g, S.parentHope ? job(S.parentHope).name : '')
+    .replace(/\{talent\}/g, S.talent ? statName(S.talent) : '')
+    .replace(/\{alt\}/g, () => { const a = typeof altJob === 'function' && altJob(); return a ? a.name : ''; })
     .replace(/\{pet\}/g, S.pet || '반려동물')
     .replace(/\{job\}/g, ctx.job ? job(ctx.job).name : '')
     .replace(/\{item\}/g, S.cur && S.cur.item ? `${S.cur.itemIcon} ${S.cur.item}` : '')
@@ -86,7 +90,11 @@ function won(n) {
   if (r) s += `${s ? ' ' : ''}${r}`;
   return `${neg ? '-' : ''}${s} 원`;
 }
-function allowanceOf(age) { return (ALLOWANCE.find(a => age <= a.maxAge) || ALLOWANCE[ALLOWANCE.length - 1]).monthly; }
+function allowanceOf(age) {
+  const m = (ALLOWANCE.find(a => age <= a.maxAge) || ALLOWANCE[ALLOWANCE.length - 1]).monthly;
+  const k = typeof econOf === 'function' ? econOf().mult : 1;
+  return Math.round(m * k / 1000) * 1000;
+}
 function addCash(v) {
   if (!v) return;
   S.wallet.cash = Math.max(0, S.wallet.cash + v);
@@ -211,6 +219,7 @@ function newGame(setup) {
   S.feed.push({ age: 0, sem: 0, label: '탄생', lines: [`${region.name}의 ${fam.name}에서 ${S.name}이(가) 태어났다.`, `${friends.map(f => f.name).join(', ')}와(과) 함께 자라게 됐다.`] });
   if (genius) S.log.push({ age: 0, t: '💎 빛나는 재능을 가지고 태어남' });
   applyBonus(setup);
+  if (typeof setupRealLife === 'function') setupRealLife();
   B.plays++; saveBook();
   save();
 }
@@ -310,7 +319,7 @@ function hexSvg(cur, start) {
 function dreamProgress() {
   if (!S.dream) return 0;
   const j = job(S.dream);
-  return Math.min(1, S.stats[j.main] / UNLOCK.main) * 0.6 + Math.min(1, S.stats[j.sub] / UNLOCK.sub) * 0.4;
+  return Math.min(1, S.stats[j.main] / mainNeed(j)) * 0.6 + Math.min(1, S.stats[j.sub] / UNLOCK.sub) * 0.4;
 }
 
 function hud() {
@@ -355,6 +364,7 @@ function walletCard() {
   return `<div class="card wallet"><h3>💰 내 지갑</h3>
     <div class="wrow"><span>현금 ${S.flags.bank ? '' : '(저금통)'}</span><b>${won(w.cash)}${d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${won(d)}</em>` : ''}</b></div>
     <div class="wrow"><span>통장</span><b>${S.flags.bank ? won(w.savings) : '아직 없음'}</b></div>
+    ${S.econ && typeof econOf === 'function' ? `<div class="wrow"><span>용돈 사정</span><b title="${econOf().note}">${econOf().name}</b></div>` : ''}
     <div class="wrow"><span>빚</span><b>${w.debt ? won(w.debt) : '없음'}</b></div>
     <div class="wrow total"><span>모은 돈 (순자산)</span><b>${won(netWorth())}</b></div>
     ${g ? `<div class="goal"><small>🎯 저축 목표: ${g.icon} ${g.name} ${won(g.price)}</small><div class="progress"><b style="width:${Math.min(100, Math.round(have / g.price * 100))}%"></b></div></div>` : ''}
@@ -368,11 +378,11 @@ function sidePanel() {
   if (S.dream) {
     const j = job(S.dream), p = dreamProgress();
     road = `<div class="card dream-box"><h3>🎯 ${j.icon} ${j.name}</h3>
-      <div class="muted" style="font-size:13px">필요: ${statIcon(j.main)}${statName(j.main)} ${UNLOCK.main} · ${statIcon(j.sub)}${statName(j.sub)} ${UNLOCK.sub}</div>
+      <div class="muted" style="font-size:13px">필요: ${statIcon(j.main)}${statName(j.main)} ${mainNeed(j)} · ${statIcon(j.sub)}${statName(j.sub)} ${UNLOCK.sub}</div>
       <div class="road">${j.road.map((r, i) => {
         const later = i === 4, done = !later && p >= (i + 1) * 0.2;
         return `<div class="st ${done ? 'done' : ''} ${later ? 'later' : ''}"><i>${done ? '✓' : i + 1}</i>${r}</div>`;
-      }).join('')}</div></div>`;
+      }).join('')}</div>${typeof careerBox === 'function' ? careerBox(j) : ''}${typeof hopeLine === 'function' ? hopeLine() : ''}</div>`;
   }
   return `<aside class="side">
     <div class="card"><div class="hex-wrap">${hexSvg(S.stats)}</div></div>
@@ -430,7 +440,7 @@ const PHASES = {
   },
   dream() {
     const sel = UI.dreamSel;
-    const reason = S.cur && S.cur.reason ? `<p>${S.cur.reason}</p>` : `<p>11살이 된 ${esc(S.name)}에게 <b>꿈 카드</b>가 생겼어요! 되고 싶은 직업을 골라요. 꿈은 살면서 언제든 바뀔 수 있어요.</p>`;
+    const reason = (S.cur && S.cur.reason ? `<p>${S.cur.reason}</p>` : `<p>11살이 된 ${esc(S.name)}에게 <b>꿈 카드</b>가 생겼어요! 되고 싶은 직업을 골라요. 꿈은 살면서 언제든 바뀔 수 있어요.</p>`) + (typeof hopeLine === 'function' && !S.dream ? hopeLine() : '');
     return `<div class="card"><h2>🎯 꿈 카드</h2>${reason}
       ${sel ? jobDetail(job(sel)) : '<p class="muted">직업을 누르면 하는 일과 필요한 능력이 여기에 보여요.</p>'}
       ${jobPicker(sel)}
@@ -521,25 +531,25 @@ const PHASES = {
 
 function cardView(c, j) {
   const d = cardDef(c), on = (UI.plan || []).includes(c.k), kept = UI.keep === c.k;
-  const scale = c.type === 'lim' ? 1 : ACT_SCALE;
+  const scale = c.type === 'act' || d.career ? ACT_SCALE : d.opp ? OPP_SCALE : 1;
   const ef = [...Object.keys(d.st || {}).map(k => `${statIcon(k)}+${Math.max(1, Math.round(d.st[k] * scale))}`),
     ...Object.keys(d.life || {}).filter(k => d.life[k]).map(k => k === 'money' ? `💰+${won(d.life[k] * LIFE_MONEY_WON)}` : `${statIcon(k)}${d.life[k] > 0 ? '+' : ''}${d.life[k]}`)];
-  if (d.cost) ef.unshift(`💸 ${won(d.cost)}`);
+  if (d.cost) ef.unshift(`💸 ${won(typeof costOf === 'function' ? costOf(d) : d.cost)}`);
   if (d.special === 'jobTour') ef.unshift('📘 직업 체험');
   if (d.special === 'dreamBoost' || d.special === 'dreamBig') ef.unshift('🎯 꿈 능력치');
   if (d.special === 'topStat5') ef.unshift('⬆️ 가장 높은 능력치');
   if (d.budget) ef.push('💰 용돈 덜 쓰기');
   if (d.dream) ef.unshift('🎯 꿈 능력치');
   const dreamy = j && d.st && (d.st[j.main] || d.st[j.sub]);
-  const tag = c.kept ? '📌 남겨 둔 카드' : c.type === 'lim' ? (d.opp ? `⏳ ${d.tag}` : d.tag) : (c.dream ? '⭐ 꿈 카드' : '');
+  const tag = c.kept ? '📌 남겨 둔 카드' : c.type === 'lim' ? (d.career ? `🎯 ${d.tag}` : d.opp ? `⏳ ${d.tag}` : d.tag) : (c.dream ? '⭐ 꿈 카드' : '');
   const lvName = c.type === 'act' ? cardGrowName(c.id) : '';
   const name = d.friend ? `${S.friends[c.friend].name}와(과) ${d.with || '놀기'}` : d.name;
   const bored = d.bore && S.lastActs.includes(c.id);
-  return `<div class="hcard ${on ? 'on' : ''} ${d.rare ? 'rare' : ''} ${c.type === 'lim' && !d.rare ? 'lim' : ''} ${d.opp ? 'opp' : ''} ${c.dream || dreamy ? 'dreamy' : ''}">
+  return `<div class="hcard ${on ? 'on' : ''} ${d.rare ? 'rare' : ''} ${c.type === 'lim' && !d.rare ? 'lim' : ''} ${d.opp ? 'opp' : ''} ${d.career ? 'career' : ''} ${c.dream || dreamy ? 'dreamy' : ''}">
     <button class="hc-main" data-a="card" data-v="${c.k}">
       ${tag ? `<span class="hc-tag">${tag}</span>` : ''}
       <span class="hc-ic">${d.icon}</span><span class="hc-nm">${name}</span>${lvName ? `<span class="hc-lv">Lv${cardLevel(c.id) + 1} ${lvName}</span>` : ''}<span class="hc-ef">${ef.join(' ')}</span>
-      ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}${d.opp && !on ? `<span class="hc-warn">${typeof oppCostOk === 'function' && !oppCostOk(d) ? '💰 현금이 모자라요' : '이번 학기만 · 한 번뿐'}</span>` : ''}
+      ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}${d.opp && !on ? `<span class="hc-warn">${typeof oppCostOk === 'function' && !oppCostOk(d) ? '💰 현금이 모자라요' : (d.career ? (d.explore ? '새 직업을 알게 돼요' : '꿈 로드맵에 ✅로 쌓여요') : '이번 학기만 · 한 번뿐')}</span>` : ''}
     </button>
     ${!on && !d.opp ? `<button class="hc-pin ${kept ? 'on' : ''}" data-a="keep" data-v="${c.k}" aria-label="다음 학기로 남기기">📌</button>` : ''}
   </div>`;
@@ -554,7 +564,7 @@ function jobPicker(sel) {
 }
 function jobDetail(j) {
   return `<div class="card job-detail"><h3>${j.icon} ${j.name}</h3><p>${j.desc}</p>
-    <div class="need"><span class="chip">주 능력치 ${statIcon(j.main)} ${statName(j.main)} ${UNLOCK.main}</span><span class="chip">보조 ${statIcon(j.sub)} ${statName(j.sub)} ${UNLOCK.sub}</span></div>
+    <div class="need"><span class="chip">주 능력치 ${statIcon(j.main)} ${statName(j.main)} ${S ? mainNeed(j) : UNLOCK.main}</span><span class="chip">보조 ${statIcon(j.sub)} ${statName(j.sub)} ${UNLOCK.sub}</span></div>
     <p class="muted">보람: ${j.good} · 고충: ${j.hard}</p>
     <div class="muted" style="font-size:15px">꿈 로드맵: ${j.road.map((r, i) => `${i + 1}. ${r}`).join(' → ')}</div></div>`;
 }
@@ -574,7 +584,9 @@ function deal() {
     if (L.p >= 1) { for (let n = 0; n < (L.n || 1); n++) add({ type: 'lim', id: L.id }); }
     else if (extraLim < 2 && Math.random() < L.p) { add({ type: 'lim', id: L.id }); extraLim++; }
   }
-  if (typeof oppDeal === 'function') oppDeal(HAND - 2 - hand.length).forEach(add);
+  const cc = typeof careerDeal === 'function' ? careerDeal() : [];
+  cc.forEach(add);
+  if (typeof oppDeal === 'function') oppDeal(Math.min(OPP_PER_TURN - cc.length, HAND - 2 - hand.length)).forEach(add);
   const usable = ACTIVITIES.filter(a => (!a.minAge || age >= a.minAge) && (!a.needPet || S.pet));
   const actCard = a => { const c = { type: 'act', id: a.id }; if (a.friend) c.friend = pick(activeFriends()); return c; };
   // 꿈 카드 1장 보장
@@ -630,7 +642,7 @@ function runPlan() {
   picked.forEach(c => {
     const d = cardDef(c), isAct = c.type === 'act';
     const ctx = { friend: c.friend };
-    let extra = isAct ? ACT_SCALE : 1;
+    let extra = isAct || d.career ? ACT_SCALE : d.opp ? OPP_SCALE : 1;
     if (isAct && hasCard('gritty') && S.lastActs.includes(c.id)) extra *= 1.2;
     const lvBefore = isAct ? cardLevel(c.id) : 0;
     if (isAct) extra *= GROW_MULT[lvBefore];
@@ -760,6 +772,7 @@ function thoughtEvent() {
 function choose(i) {
   const ev = curEvent(), c = ev.choices[i];
   S.cur.choiceText = c.t;
+  (S.picks = S.picks || {})[ev.id + ':' + i] = 1;
   if (c.e && c.e.flag === 'fightOk') S.fightsOk++;
   if (c.dice) { S.cur.dice = c.dice; S.phase = 'dice'; UI.roll = null; save(); render(); return; }
   applyEff(c.e, S.cur);
@@ -771,6 +784,8 @@ function choose(i) {
   if (act === 'adoptPet') { S.pet = pick(['콩이', '보리', '두부', '초코', '하루']); note(`🐶 ${S.pet}이(가) 새 가족이 됐어요! 이제 산책 카드가 나와요.`); S.log.push({ age: ageOf(S.turn), t: `🐶 반려동물 ${S.pet} 입양` }); discover('vet'); }
   if (act === 'discoverFriendDream') discover(S.friends[S.cur.friend].dream);
   if (act === 'interestTest') interestTest();
+  if (act === 'discoverHope' && S.parentHope) discover(S.parentHope);
+  if (act === 'discoverAlt' && typeof altJob === 'function' && altJob()) discover(altJob().id);
   moneyAction(act);
   if (act === 'suggestDream') { S.cur = { reason: `${job(c.sug).name}에 대해 알아봤어요. 꿈을 바꿔 볼까요? 지금 꿈을 유지해도 괜찮아요.`, optional: true }; UI.dreamSel = c.sug; S.phase = 'dream'; S.afterDream = 'end'; save(); render(); return; }
   endTurn();
@@ -1032,7 +1047,8 @@ function luckDone() {
 }
 
 // ---------- 엔딩 ----------
-function canDo(j) { return S.stats[j.main] >= UNLOCK.main && S.stats[j.sub] >= UNLOCK.sub; }
+function canDo(j) { return S.stats[j.main] >= mainNeed(j) && S.stats[j.sub] >= UNLOCK.sub; }
+function mainNeed(j) { return typeof needMain === 'function' && S ? needMain(j) : UNLOCK.main; }
 function fit(j) { return S.stats[j.main] + S.stats[j.sub] * 0.6; }
 function finish() {
   S.turn = TURNS - 1;
@@ -1101,7 +1117,8 @@ function renderEnd() {
         <p class="muted center" style="font-size:14px">주황 점선: 8살 · 초록: 19살</p></div>
       <div class="card"><h3>🎯 나의 꿈</h3>
         ${dj ? `<p><b>${dj.icon} ${dj.name}</b></p>${ready ? '<p style="color:var(--good);font-weight:700">꿈에 도전할 준비가 됐어요! 🎉</p>' :
-          `<p>아직 조금 더 준비가 필요해요. ${statName(dj.main)} ${S.stats[dj.main]}/${UNLOCK.main}, ${statName(dj.sub)} ${S.stats[dj.sub]}/${UNLOCK.sub}</p><p class="muted">진로 준비 단계에서 더 노력하거나, 아래의 다른 길도 있어요.</p>`}` : '<p>아직 꿈을 정하지 않았어요.</p>'}
+          `<p>아직 조금 더 준비가 필요해요. ${statName(dj.main)} ${S.stats[dj.main]}/${mainNeed(dj)}, ${statName(dj.sub)} ${S.stats[dj.sub]}/${UNLOCK.sub}</p><p class="muted">진로 준비 단계에서 더 노력하거나, 아래의 다른 길도 있어요.</p>`}` : '<p>아직 꿈을 정하지 않았어요.</p>'}
+        ${dj && typeof careerEndList === 'function' ? careerEndList(dj) + hopeLine() : ''}
         <h3 style="margin-top:12px">💡 너에게 잘 어울리는 직업</h3>
         ${recs.map(j => `<div>${j.icon} ${j.name} ${canDo(j) ? '<span class="chip up">도전 가능</span>' : ''}</div>`).join('')}
         ${child ? `<p class="muted" style="margin-top:10px">어릴 적 꿈: ${child.icon} ${child.name}${dj && child.id === dj.id ? ' → 지금도 같은 꿈이에요!' : ''}</p>` : ''}</div>

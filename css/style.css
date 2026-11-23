@@ -411,3 +411,9 @@ h3 { font-size: 20px; }
 .combo-box .combo.on { border-style: solid; background: var(--accent-soft); font-weight: 700; }
 .hcard.opp .hc-main { border-color: #e0a85a; background: #fff8ec; }
 .hcard.opp .hc-tag { background: #c9782a; }
+.hcard.career .hc-main { border-color: var(--accent); background: var(--accent-soft); }
+.hcard.career .hc-tag { background: var(--accent); }
+.exp-list { margin-top: 10px; font-size: 14px; }
+.exp-list .exp { color: var(--ink-soft); margin-top: 3px; }
+.exp-list .exp.done { color: var(--ink); font-weight: 600; }
+.exp-list .exp small { color: var(--ink-soft); font-size: 12px; }
