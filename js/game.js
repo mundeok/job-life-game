@@ -119,8 +119,8 @@ function mult(stat) {
   if (S.life.happy < 30) m *= 0.8;
   return m;
 }
-// 높을수록 천천히 오른다: 0~39 그대로, 40~69는 70%, 70~84는 40%, 85 이상은 25%
-function slow(v) { return v < 40 ? 1 : v < 70 ? 0.7 : v < 85 ? 0.4 : 0.25; }
+// 높을수록 천천히 오른다: 0~39 그대로, 40~69는 70%, 70~84는 40%, 85 이상은 20%
+function slow(v) { return v < 40 ? 1 : v < 70 ? 0.7 : v < 85 ? 0.4 : 0.2; }
 // 삶의 지표도 높을수록 덜 오른다: 0~59 그대로, 60~74는 70%, 75~89는 40%, 90 이상은 20%
 function lifeSlow(v) { return v < 60 ? 1 : v < 75 ? 0.7 : v < 90 ? 0.4 : 0.2; }
 // 학기마다 지표가 조금씩 줄어든다. 높을수록 더 줄어서 늘 꽉 차 있지는 않는다.
@@ -155,7 +155,9 @@ function addLife(k, v) {
 function addFriend(i, v) {
   const f = S.friends[i]; if (!f || !v) return;
   if (v > 0 && hasCard('warm')) v = Math.round(v * 1.3);
+  const before = f.score;
   f.score = clamp(f.score + v);
+  if (S.rep) friendStageNote(f, before);
 }
 function applyEff(e, ctx = {}) {
   if (!e) return;
@@ -166,7 +168,7 @@ function applyEff(e, ctx = {}) {
   else if (e.dream) addStat(topStat(), e.dream);
   if (e.talent) addStat(S.talent, e.talent);
   if (e.energy) S.energyBonus += e.energy;
-  if (e.flag) S.flags[e.flag] = true;
+  if (e.flag) { S.flags[e.flag] = true; (S.flagAt = S.flagAt || {})[e.flag] = S.turn; if (ctx.friend != null) (S.flagFriend = S.flagFriend || {})[e.flag] = ctx.friend; }
   if (e.unflag) delete S.flags[e.unflag];
   if (e.discover) discover(e.discover);
 }
@@ -181,7 +183,7 @@ function activeFriends() { return S.friends.map((f, i) => i).filter(i => !S.frie
 function newGame(setup) {
   const talent = pick(STATS).id;
   const genius = Math.random() < 0.005; // 0.5%
-  const region = pick(REGIONS);
+  const region = (setup.region && REGIONS.find(r => r.id === setup.region)) || pick(REGIONS);
   const rare = Math.random() < 0.25;
   const fam = pick(FAMILIES.filter(f => !!f.rare === rare));
   const stats = {}; STATS.forEach(x => stats[x.id] = 8 + rnd(4));
@@ -205,9 +207,10 @@ function newGame(setup) {
     goal: null, purchases: [], donations: 0, budgetTurn: false,
     rep: null, cur: null, phase: 'birth',
   };
-  S.log.push({ age: 8, t: `${region.icon} ${region.name}에서 태어남 · ${fam.name}` });
+  S.log.push({ age: 0, t: `${region.icon} ${region.name}에서 태어남 · ${fam.name}` });
   S.feed.push({ age: 0, sem: 0, label: '탄생', lines: [`${region.name}의 ${fam.name}에서 ${S.name}이(가) 태어났다.`, `${friends.map(f => f.name).join(', ')}와(과) 함께 자라게 됐다.`] });
-  if (genius) S.log.push({ age: 8, t: '💎 빛나는 재능을 가지고 태어남' });
+  if (genius) S.log.push({ age: 0, t: '💎 빛나는 재능을 가지고 태어남' });
+  applyBonus(setup);
   B.plays++; saveBook();
   save();
 }
@@ -240,7 +243,7 @@ function renderTitle() {
 // 설정: 이름·성별 → 어릴 적 꿈 → 질문 5개 → 탄생
 function renderSetup() {
   const st = UI.setup;
-  const dots = `<div class="step-dots">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= st.step ? 'on' : ''}"></i>`).join('')}</div>`;
+  const dots = `<div class="step-dots">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="${st.step === 'bonus' || i <= st.step ? 'on' : ''}"></i>`).join('')}</div>`;
   let body = '';
   if (st.step === 0) {
     body = `<div class="card"><h2>나는 누구일까요?</h2>
@@ -257,6 +260,8 @@ function renderSetup() {
         <button class="choice ${st.childDream === 'none' ? 'on' : ''}" data-a="childDream" data-v="none"><span class="ic">❓</span>아직 몰라요</button>
       </div>
       <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-a="setupNext" ${st.childDream ? '' : 'disabled'}>다음</button></div></div>`;
+  } else if (st.step === 'bonus') {
+    body = bonusSetupBody(st);
   } else {
     const qi = st.step - 2, q = QUESTIONS[qi];
     body = `<div class="card"><p class="muted">"나는 이런 아이" 질문 ${qi + 1} / ${QUESTIONS.length}</p><h2>${q.q}</h2>
@@ -382,7 +387,7 @@ function sidePanel() {
       ${combos.map(c => `<span class="chip combo" title="${c.desc}">${c.icon} ${c.name}</span>`).join('')}
     </div>${S.talentFound ? `<div style="margin-top:8px;font-size:15px">${S.genius ? '💎' : '🌟'} 재능: ${statName(S.talent)}${S.talentSleep ? ' (잠드는 중)' : ''}</div>` : ''}
     ${S.pet ? `<div style="margin-top:4px;font-size:15px">🐶 반려동물 ${esc(S.pet)}</div>` : ''}</div>
-    <div class="card"><h3>친구 (우정)</h3>${S.friends.map((f, i) => `<div class="friend"><span>${f.name}${i === S.bf ? ' 🤞' : ''}${f.moved ? ' ✉️' : ''}</span><span class="hearts">${'♥'.repeat(Math.max(1, Math.ceil(f.score / 20)))} ${f.score}</span></div>`).join('')}</div>
+    <div class="card"><h3>친구 (우정)</h3>${S.friends.map((f, i) => `<div class="friend"><span>${f.name}${i === S.bf ? ' 🤞' : ''}${f.moved ? ' ✉️' : ''}</span><span class="hearts"><small class="stage">${friendStage(f.score).icon} ${friendStage(f.score).name}</small> ${f.score}</span></div>`).join('')}</div>
   </aside>`;
 }
 
@@ -441,6 +446,7 @@ const PHASES = {
     const notes = [S.planNote, ...((lr && lr.notes) || [])].filter(Boolean);
     const needM = !S.mission && (S.missionOpts || []).length;
     return `${notes.length ? `<div class="notes">${notes.map(n => `<div class="msg note">${fill(n)}</div>`).join('')}</div>` : ''}
+      ${calendarBox()}
       ${missionBox()}
       <div class="hand-head"><h2>이번 학기 손패</h2>
         <div class="energy" aria-label="에너지 ${left}">에너지 ${[...Array(en)].map((_, i) => `<i class="${i < left ? '' : 'off'}"></i>`).join('')}</div></div>
@@ -452,7 +458,7 @@ const PHASES = {
   event() {
     const ev = curEvent();
     const isThought = S.cur.kind === 'thought';
-    return `<div class="card event-card ${isThought ? 'thought' : ''}"><div class="ic">${ev.icon}</div>
+    return `<div class="card event-card ${isThought ? 'thought' : ''}">${ev.back ? '<div class="back-tag">🔁 예전에 한 선택이 돌아왔어요</div>' : ''}<div class="ic">${ev.icon}</div>
       ${isThought ? `<h2>💭 ${esc(S.name)}의 생각</h2><div class="bubble">${fill(ev.title)}</div>` : ev.talk ? `<h2>💬 ${esc(fill('{friend}'))}이(가) 말을 걸어왔어요</h2><div class="bubble">"${fill(ev.title)}"</div><p class="muted">뭐라고 대답할까요?</p>` : `<h2>${fill(ev.title)}</h2>`}
       <div class="answer-list">${ev.choices.map((c, i) => {
         const ok = !c.req || c.req(S);
@@ -523,12 +529,13 @@ function cardView(c, j) {
   if (d.budget) ef.push('💰 용돈 덜 쓰기');
   const dreamy = j && d.st && (d.st[j.main] || d.st[j.sub]);
   const tag = c.kept ? '📌 남겨 둔 카드' : c.type === 'lim' ? d.tag : (c.dream ? '⭐ 꿈 카드' : '');
+  const lvName = c.type === 'act' ? cardGrowName(c.id) : '';
   const name = d.friend ? `${S.friends[c.friend].name}와(과) 놀기` : d.name;
   const bored = d.bore && S.lastActs.includes(c.id);
   return `<div class="hcard ${on ? 'on' : ''} ${d.rare ? 'rare' : ''} ${c.type === 'lim' && !d.rare ? 'lim' : ''} ${c.dream || dreamy ? 'dreamy' : ''}">
     <button class="hc-main" data-a="card" data-v="${c.k}">
       ${tag ? `<span class="hc-tag">${tag}</span>` : ''}
-      <span class="hc-ic">${d.icon}</span><span class="hc-nm">${name}</span><span class="hc-ef">${ef.join(' ')}</span>
+      <span class="hc-ic">${d.icon}</span><span class="hc-nm">${name}</span>${lvName ? `<span class="hc-lv">Lv${cardLevel(c.id) + 1} ${lvName}</span>` : ''}<span class="hc-ef">${ef.join(' ')}</span>
       ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}
     </button>
     ${!on ? `<button class="hc-pin ${kept ? 'on' : ''}" data-a="keep" data-v="${c.k}" aria-label="다음 학기로 남기기">📌</button>` : ''}
@@ -617,6 +624,8 @@ function runPlan() {
     const ctx = { friend: c.friend };
     let extra = isAct ? ACT_SCALE : 1;
     if (isAct && hasCard('gritty') && S.lastActs.includes(c.id)) extra *= 1.2;
+    const lvBefore = isAct ? cardLevel(c.id) : 0;
+    if (isAct) extra *= GROW_MULT[lvBefore];
     for (const k in d.st || {}) addStat(k, d.st[k], extra);
     const bored = d.bore && S.lastActs.includes(c.id);
     for (const k in d.life || {}) addLife(k, bored && d.life[k] > 0 ? Math.ceil(d.life[k] / 2) : d.life[k]);
@@ -628,6 +637,7 @@ function runPlan() {
     if (d.special === 'topStat5') addStat(topStat(), 5);
     if (d.budget) S.budgetTurn = true;
     S.counts[c.id] = (S.counts[c.id] || 0) + 1;
+    if (isAct) checkGrow(c.id, lvBefore);
     const ms = mainStatOf(d); if (ms) S.recent.push(ms);
     if (isAct) actIds.push(c.id);
     S.rep.stories.push(`${d.icon} ${fill(pick(d.story || [d.name]), ctx)}`);
@@ -678,7 +688,9 @@ function pickEvent() {
   let sum = from.reduce((a, e) => a + e.w, 0), r = Math.random() * sum, ev = from[0];
   for (const e of from) { r -= e.w; if (r <= 0) { ev = e; break; } }
   let friend;
-  if (ev.useMoved) friend = S.friends.findIndex(f => f.moved);
+  if (ev.back) S.backSeen = (S.backSeen || 0) + 1;
+  if (ev.flagFriend && S.flagFriend && S.flagFriend[ev.flagFriend] != null && !S.friends[S.flagFriend[ev.flagFriend]].moved) friend = S.flagFriend[ev.flagFriend];
+  else if (ev.useMoved) friend = S.friends.findIndex(f => f.moved);
   else if (ev.useBf && S.bf != null && !S.friends[S.bf].moved) friend = S.bf;
   else friend = pick(activeFriends());
   if (friend == null || friend < 0) friend = 0;
@@ -905,7 +917,7 @@ function endTurn() {
   checkMission();
   S.happySum += S.life.happy; S.healthSum += S.life.health;
   // 인생 피드에 이번 학기 이야기 쌓기
-  const big = S.rep.notes.filter(n => /달성|새 성격 카드|조합|꿈이 바뀌|새 가족/.test(n)).map(n => fill(n));
+  const big = S.rep.notes.filter(n => /달성|새 성격 카드|조합|꿈이 바뀌|새 가족|자랐어요|단짝이|친한 친구이/.test(n)).map(n => fill(n));
   S.feed.push({ age, sem: semOf(S.turn), label: `${semOf(S.turn)}학기`, lines: [...S.rep.stories, ...S.rep.msgs, ...big] });
   S.feed = S.feed.slice(-60);
   S.lastRep = { st: S.rep.st, life: S.rep.life, cash: S.rep.cash || 0, notes: S.rep.notes.filter(n => !big.includes(fill(n))) };
@@ -1002,6 +1014,7 @@ function drawLuck(ticket) {
 function luckDone() {
   const isBirth = S.cur.turn === -1;
   S.cur = null;
+  if (isBirth && S.birthLuck2) { S.birthLuck2 = false; S.turn = -1; startLuck('탄생 보너스'); return; }
   if (isBirth) { startChild(0); return; }
   advance();
 }
@@ -1036,6 +1049,9 @@ function finish() {
   if (B.quiz >= 10) give('quizKing');
   if (S.legend) give('lucky');
   if ((S.missionsDone || 0) >= 12) give('missionPro');
+  hiddenTitles(give);
+  S.ending = pickEnding();
+  B.done = (B.done || 0) + 1;
   S.newTitles = got.filter(id => !B.titles[id]);
   S.titles = got;
   got.forEach(id => B.titles[id] = true); saveBook();
@@ -1066,7 +1082,8 @@ function renderEnd() {
     return f.score >= 70 ? `${f.name}(우정 ${f.score}): ${fj.name}의 꿈을 향해 함께 졸업했어요. 앞으로도 단짝이에요!` : `${f.name}(우정 ${f.score}): ${fj.name}이(가) 되려고 준비 중이에요.`;
   };
   $app.innerHTML = `<div class="screen">
-    <div class="center"><h1>🎓 ${esc(S.name)}의 성장기 앨범</h1><p class="muted">8살부터 19살까지, 고등학교를 졸업했어요!</p></div>
+    <div class="center"><h1>🎓 ${esc(S.name)}의 성장기 앨범</h1><p class="muted">0살부터 19살까지, 고등학교를 졸업했어요!</p></div>
+    ${endingCard()}
     <div class="end-grid">
       <div class="card"><h3>🔷 능력치 변화</h3><div class="hex-wrap">${hexSvg(S.stats, S.startStats)}</div>
         <p class="muted center" style="font-size:14px">주황 점선: 8살 · 초록: 19살</p></div>
@@ -1105,9 +1122,9 @@ function renderBook() {
       <h3 style="margin-top:16px">숨은 직업</h3><div class="job-list">${HIDDEN_JOBS.map(j => B.jobs[j.id] ? `<div class="job"><div class="ic">${j.icon}</div><div class="nm">${j.name}</div><div class="muted" style="font-size:12px">${j.desc}</div></div>` : `<div class="job unknown"><div class="ic">❔</div><div class="nm">???</div></div>`).join('')}</div>`;
   } else {
     const cnt = g => `${TITLES.filter(t => t.g === g && B.titles[t.id]).length}/${TITLES.filter(t => t.g === g).length}`;
-    body = `<p>모은 칭호 ${got} / ${TITLES.length} · 일반 ${cnt('일반')} · 희귀 ${cnt('희귀')} · 전설 ${cnt('전설')}</p>
+    body = `<p>모은 칭호 ${got} / ${TITLES.length} · 일반 ${cnt('일반')} · 희귀 ${cnt('희귀')} · 전설 ${cnt('전설')} · 숨은 ${cnt('숨은')}</p>
       <p class="muted" style="font-size:15px">⭐ 표시는 성장기 시제품에서 얻을 수 있는 칭호예요.</p>
-      <div class="title-list">${TITLES.map(t => B.titles[t.id] ? `<div class="title-item got g-${t.g}"><b>${t.name}</b>${t.g} · ${t.hint}</div>` : `<div class="title-item"><b>???${t.proto ? ' ⭐' : ''}</b>${t.g} · 힌트: ${t.hint}</div>`).join('')}</div>`;
+      <div class="title-list">${TITLES.map(t => B.titles[t.id] ? `<div class="title-item got g-${t.g}"><b>${t.name}</b>${t.g} · ${t.hint}</div>` : t.g === '숨은' ? '<div class="title-item"><b>??? ⭐</b>숨은 칭호 · 힌트 없음</div>' : `<div class="title-item"><b>???${t.proto ? ' ⭐' : ''}</b>${t.g} · 힌트: ${t.hint}</div>`).join('')}</div>${endingBook()}`;
   }
   $app.innerHTML = `<div class="screen"><div class="row" style="justify-content:space-between"><h1>📖 도감</h1><button class="btn ghost small" data-a="bookClose">닫기</button></div>
     <div class="tabs"><button class="btn small ${tab === 'jobs' ? 'on' : ''}" data-a="bookTab" data-v="jobs">직업 도감</button><button class="btn small ${tab === 'titles' ? 'on' : ''}" data-a="bookTab" data-v="titles">칭호 도감</button></div>${body}</div>`;
@@ -1138,6 +1155,7 @@ const ACTIONS = {
     if (st.step - 2 < QUESTIONS.length - 1) { st.step++; return renderSetup(); }
     const ranked = Object.keys(st.tally).sort((a, b) => (st.tally[b] - st.tally[a]) || (Math.random() - 0.5));
     st.cards = ranked.slice(0, 2);
+    if (unlockedList().length) { st.step = 'bonus'; return renderSetup(); }
     newGame(st); UI.screen = 'game'; render();
   },
   birthLuck() { S.turn = -1; startLuck('탄생'); },

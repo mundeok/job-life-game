@@ -218,7 +218,7 @@ function sceneDone() {
     const extra = items.filter(x => !x.need);
     const lines = [`🏪 문구점 심부름: ${items.map(x => x.name).join(', ')}을(를) 사고 ${won(left)}이 남았다.`];
     const eff = { st: {}, life: {} };
-    if (!missing.length) { eff.st.detail = 3; lines.push('📝 준비물을 하나도 빠뜨리지 않았다!'); }
+    if (!missing.length) { eff.flag = 'shopPerfect'; eff.st.detail = 3; lines.push('📝 준비물을 하나도 빠뜨리지 않았다!'); }
     else { eff.st.detail = 1; lines.push(`😅 ${missing.map(x => x.name).join(', ')}을(를) 빠뜨려서 다시 다녀왔다. 다음엔 목록을 적어 가기로 했다.`); }
     if (extra.length) { eff.life.happy = 2; lines.push(`${extra[0].icon} 남는 돈으로 ${extra.map(x => x.name).join(', ')}을(를) 샀다.`); }
     else { eff.st.care = 1; lines.push('🪙 남은 돈은 부모님께 그대로 돌려드렸다. 믿음직하다는 칭찬을 들었다.'); }
@@ -227,6 +227,7 @@ function sceneDone() {
   if (sc.id === 'budget') {
     const j = sc.jars, eff = { st: { detail: 2 }, life: {} }, lines = [`📒 한 달 용돈 계획: 간식 ${won(j.snack)}, 학용품 ${won(j.school)}, 저축 ${won(j.save)}, 나눔 ${won(j.share)}`];
     const shareRate = j.save / BUDGET_TOTAL;
+    if (j.save >= 10000 && j.school >= 5000 && j.snack > 0) eff.flag = 'budgetSaver';
     S.spendRate = clamp(Math.round((0.75 - shareRate * 0.6) * 100) / 100, 0.5, 0.75);
     lines.push(j.save >= 10000 ? `🐷 계획대로 모으기로 했다. 이제 학기마다 용돈의 ${Math.round((1 - S.spendRate) * 100)}%가 남는다.` : '🐷 저축이 적어서 모이는 돈도 적을 것 같다. 그래도 계획을 세운 건 처음이다.');
     if (j.school < 5000) { eff.life.happy = -2; lines.push('📐 학용품 칸이 모자라서 준비물을 살 때 곤란했다.'); }
@@ -248,6 +249,7 @@ function sceneDone() {
     const lines = [`🎙️ 면접 연습: 3개 질문 중 ${good}개에 좋은 대답을 골랐다.`,
       good === 3 ? '👍 경험과 이유를 함께 말하면 진심이 전해진다는 걸 알았다.' : '📝 내 경험을 넣어 대답하는 연습을 더 해 보기로 했다.'];
     if (good >= 2) S.flags.interviewReady = true;
+    if (good === 3) S.flags.interview3 = true;
     return sceneFinish(lines, { st: { lead: 1 + good, detail: 1 } }, '🎙️ 첫 면접 연습');
   }
 }

@@ -1,5 +1,6 @@
 // 성장기 이벤트 카드
 // cond(s): 나올 수 있는 조건, once: 한 판에 한 번만, w: 나올 가능성(가중치)
+// back: 예전 선택이 돌아온 이벤트(flagAt으로 몇 학기 뒤인지 봄), flagFriend: 그 선택 때의 친구가 다시 나옴
 // talk: 친구가 먼저 말을 거는 장면(친구 이름과 말풍선으로 보여 줌)
 // show: 선택지마다 얻는 것·잃는 것을 미리 보여 줌(얻고 잃는 선택 이벤트)
 // must: 조건이 맞으면 다른 이벤트보다 먼저 나옴(학년이 바뀌는 큰 장면용, once와 함께 쓴다)
@@ -276,7 +277,7 @@ const EVENTS = [
   { id: 'bugHunt', icon: '🐞', title: '학교 화단에서 처음 보는 곤충을 발견했어요', w: 3, once: true,
     cond: s => s.age <= 10,
     choices: [
-      { t: '도감에서 이름을 찾아본다', e: { st: { inquiry: 3 }, discover: 'biologist' }, msg: '무당벌레 종류만 수십 가지라는 걸 알았어요.' },
+      { t: '도감에서 이름을 찾아본다', e: { flag: 'bugLover', st: { inquiry: 3 }, discover: 'biologist' }, msg: '무당벌레 종류만 수십 가지라는 걸 알았어요.' },
       { t: '그림으로 그려 둔다', e: { st: { creative: 2, detail: 1 } }, msg: '관찰 그림이 교실 게시판에 붙었어요.' },
       { t: '살던 곳에 그대로 둔다', e: { st: { care: 2 } }, msg: '곤충도 자기 집이 있으니까요.' },
     ] },
@@ -297,7 +298,7 @@ const EVENTS = [
   { id: 'newKid', icon: '🙋', title: '우리 반에 전학생이 왔어요', w: 3, once: true,
     cond: s => s.age >= 8 && s.age <= 14,
     choices: [
-      { t: '먼저 다가가 학교를 안내해 준다', e: { st: { care: 3 }, life: { social: 3 } }, msg: '전학생이 고맙다며 웃었어요.' },
+      { t: '먼저 다가가 학교를 안내해 준다', e: { flag: 'welcomer', st: { care: 3 }, life: { social: 3 } }, msg: '전학생이 고맙다며 웃었어요.' },
       { t: '쉬는 시간에 같이 놀자고 한다', e: { life: { social: 2, happy: 2 } }, msg: '금방 친해졌어요.' },
       { t: '조금 지켜본다', e: { st: { detail: 1 } }, msg: '며칠 뒤 자연스럽게 인사를 나눴어요.' },
     ] },
@@ -413,8 +414,8 @@ const EVENTS = [
   { id: 'grandpaPhone', icon: '☎️', title: '할아버지가 스마트폰 쓰는 법을 물어보세요', w: 2, once: true,
     cond: s => s.age >= 10,
     choices: [
-      { t: '천천히 여러 번 알려 드린다', e: { st: { care: 3, lead: 1 } }, msg: '할아버지가 처음으로 영상 통화를 거셨어요.' },
-      { t: '쉬운 사용 설명서를 만들어 드린다', e: { st: { detail: 2, creative: 2 } }, msg: '할아버지가 설명서를 냉장고에 붙여 두셨어요.' },
+      { t: '천천히 여러 번 알려 드린다', e: { flag: 'grandpaTech', st: { care: 3, lead: 1 } }, msg: '할아버지가 처음으로 영상 통화를 거셨어요.' },
+      { t: '쉬운 사용 설명서를 만들어 드린다', e: { flag: 'grandpaTech', st: { detail: 2, creative: 2 } }, msg: '할아버지가 설명서를 냉장고에 붙여 두셨어요.' },
     ] },
   { id: 'fleaMarket', icon: '🧺', title: '학교 알뜰 시장이 열려요', w: 3, max: 2,
     cond: s => s.age >= 9 && s.age <= 15,
@@ -426,7 +427,7 @@ const EVENTS = [
   { id: 'lendMoney', icon: '🪙', title: '친구가 간식 사 먹을 돈을 빌려 달래요', w: 2, once: true,
     cond: s => s.age >= 10,
     choices: [
-      { t: '조금 빌려주고 언제 갚을지 정한다', e: { st: { detail: 2 }, friend: 3 }, msg: '친구가 약속한 날 정확히 갚았어요.' },
+      { t: '조금 빌려주고 언제 갚을지 정한다', e: { flag: 'lender', st: { detail: 2 }, friend: 3 }, msg: '친구가 약속한 날 정확히 갚았어요.' },
       { t: '돈 대신 내 간식을 나눠 준다', e: { st: { care: 2 }, friend: 4 }, msg: '같이 나눠 먹으니 더 맛있었어요.' },
       { t: '돈 거래는 안 한다고 말한다', e: { st: { detail: 1 } }, msg: '친구도 이해해 줬어요.' },
     ] },
@@ -515,7 +516,7 @@ const EVENTS = [
   { id: 'teenJob', icon: '🍪', title: '동네 빵집에서 주말 전단지 돌릴 사람을 구해요', w: 2, once: true,
     cond: s => s.age >= 15,
     choices: [
-      { t: '부모님 허락을 받고 해 본다', e: { st: { body: 2, detail: 1 }, life: { money: 15, health: -1 } }, msg: '내 힘으로 번 첫 돈이에요! 일하는 게 쉽지 않다는 것도 알았어요.' },
+      { t: '부모님 허락을 받고 해 본다', e: { flag: 'firstJob', st: { body: 2, detail: 1 }, life: { money: 15, health: -1 } }, msg: '내 힘으로 번 첫 돈이에요! 일하는 게 쉽지 않다는 것도 알았어요.' },
       { t: '공부와 운동에 집중한다', e: { st: { inquiry: 1, body: 1 } }, msg: '지금 할 일에 집중하기로 했어요.' },
     ] },
   { id: 'secondHand', icon: '📲', title: '작아진 옷과 신발을 중고로 팔아 볼까요?', w: 2, once: true,
@@ -539,7 +540,7 @@ const EVENTS = [
   { id: 'helpNeighbor', icon: '🏘️', title: '혼자 사시는 이웃 할머니가 무거운 짐을 옮기고 계세요', w: 2,
     cond: s => s.age >= 11,
     choices: [
-      { t: '집 앞까지 들어 드린다', e: { st: { care: 3, body: 1 } }, msg: '할머니가 고맙다며 귤을 주셨어요.' },
+      { t: '집 앞까지 들어 드린다', e: { flag: 'neighborHelp', st: { care: 3, body: 1 } }, msg: '할머니가 고맙다며 귤을 주셨어요.' },
       { t: '경비 아저씨께 도움을 부탁한다', e: { st: { lead: 1, care: 1 } }, msg: '함께 옮기니 금방이었어요.' },
     ] },
   // ---------- 고등학생 (17~19살) ----------
@@ -633,7 +634,7 @@ const EVENTS = [
   { id: 'dBirthday', icon: '🎂', title: '내일이 시험인데 {friend}가 오늘 생일 파티에 오래요', w: 3, once: true, show: true,
     cond: s => s.age >= 10,
     choices: [
-      { t: '파티에 간다', e: { friend: 8, life: { happy: 3 }, st: { inquiry: -1 } }, msg: '{friend}가 정말 기뻐했어요. 시험은 조금 아쉬웠어요.' },
+      { t: '파티에 간다', e: { flag: 'partyGo', friend: 8, life: { happy: 3 }, st: { inquiry: -1 } }, msg: '{friend}가 정말 기뻐했어요. 시험은 조금 아쉬웠어요.' },
       { t: '시험공부를 한다', e: { st: { inquiry: 3, detail: 1 }, friend: -4 }, msg: '시험은 잘 봤지만 {friend}가 조금 서운해했어요.' },
       { t: '잠깐 들러 축하만 하고 온다', e: { friend: 3, st: { inquiry: 1 }, life: { health: -2 } }, msg: '둘 다 챙기느라 조금 피곤했어요.' },
     ] },
@@ -729,9 +730,9 @@ const EVENTS = [
   { id: 'tCopy', icon: '📝', talk: true, title: '숙제 못 했어… 네 거 좀 보여 주면 안 돼?', w: 3, once: true,
     cond: s => s.age >= 10,
     choices: [
-      { t: '"보여 주는 대신 쉬는 시간에 같이 풀자."', e: { friend: 4, st: { care: 2, inquiry: 1 } }, msg: '{friend}가 스스로 풀어서 뿌듯해했어요.' },
+      { t: '"보여 주는 대신 쉬는 시간에 같이 풀자."', e: { flag: 'studyBuddy', friend: 4, st: { care: 2, inquiry: 1 } }, msg: '{friend}가 스스로 풀어서 뿌듯해했어요.' },
       { t: '"이번만이야." 하고 보여 준다', e: { friend: 3, st: { detail: -1 } }, msg: '마음이 조금 불편했어요. 다음엔 다르게 하기로 했어요.' },
-      { t: '"그건 안 돼. 선생님께 솔직히 말씀드려 봐."', e: { friend: -2, st: { detail: 2 } }, msg: '{friend}가 잠깐 서운해했지만 나중에 고맙다고 했어요.' },
+      { t: '"그건 안 돼. 선생님께 솔직히 말씀드려 봐."', e: { flag: 'honest', friend: -2, st: { detail: 2 } }, msg: '{friend}가 잠깐 서운해했지만 나중에 고맙다고 했어요.' },
     ] },
   { id: 'tFamily', icon: '🏠', talk: true, title: '우리 집이 이사를 가게 될지도 몰라. 전학 가면 어떡하지…', w: 2, once: true,
     cond: s => s.age >= 10 && s.age <= 15,
@@ -770,6 +771,59 @@ const EVENTS = [
     choices: [
       { t: '요즘 고민을 털어놓는다', e: { friend: 6, life: { happy: 5, social: 2 } }, msg: '이야기를 들어 주는 친구가 있어서 든든했어요.' },
       { t: '"나는 괜찮아. 대신 같이 맛있는 거 먹자!"', e: { friend: 4, life: { happy: 3 } }, msg: '둘이서 한참을 웃었어요.' },
+    ] },
+  // ---------- 돌아오는 선택 (back: true, 예전 선택의 flag가 몇 학기 뒤에 이어져요) ----------
+  { id: 'cbWelcomer', icon: '🙋', back: true, title: '예전에 학교를 안내해 줬던 전학생이 반장이 됐어요. 나를 부반장으로 추천하고 싶대요!', w: 25, once: true,
+    cond: s => s.flags.welcomer && s.turn - s.flagAt.welcomer >= 4,
+    choices: [
+      { t: '고맙다고 하고 맡는다', e: { st: { lead: 4 }, life: { social: 2 } }, msg: '"그때 네가 먼저 말 걸어 줘서 정말 고마웠어." 그 말이 오래 남았어요.' },
+      { t: '다른 친구를 추천한다', e: { st: { care: 2 }, life: { social: 3 } }, msg: '반 친구들이 더 많이 함께하게 됐어요.' },
+    ] },
+  { id: 'cbStudyBuddy', icon: '📚', back: true, flagFriend: 'studyBuddy', title: '예전에 숙제를 같이 풀어 줬던 {friend}가 이번엔 내 시험공부를 도와주겠대요', w: 25, once: true,
+    cond: s => s.flags.studyBuddy && s.turn - s.flagAt.studyBuddy >= 3,
+    choices: [
+      { t: '같이 공부한다', e: { st: { inquiry: 3 }, friend: 6 }, msg: '{friend}가 정리한 노트가 정말 알아보기 쉬웠어요.' },
+      { t: '서로 문제를 내 주며 공부한다', e: { st: { inquiry: 2, lead: 1 }, friend: 5, life: { happy: 2 } }, msg: '공부가 놀이처럼 재미있었어요.' },
+    ] },
+  { id: 'cbHonest', icon: '🏅', back: true, title: '선생님이 "그때 숙제를 보여 주지 않고 솔직하게 말한 거 멋졌어" 하시며 학급 도우미를 맡겨 주셨어요', w: 25, once: true,
+    cond: s => s.flags.honest && s.turn - s.flagAt.honest >= 3,
+    choices: [
+      { t: '책임감 있게 맡는다', e: { st: { detail: 3, lead: 2 } }, msg: '믿어 주시는 만큼 더 열심히 했어요.' },
+    ] },
+  { id: 'cbNeighbor', icon: '👵', back: true, title: '짐을 들어 드렸던 이웃 할머니가 손주의 일터 구경을 시켜 주신대요', w: 25, once: true,
+    cond: s => s.flags.neighborHelp && s.turn - s.flagAt.neighborHelp >= 3 && s.age <= 18,
+    choices: [{ t: '어떤 일터인지 골라 본다', e: { st: { care: 1 } }, action: 'jobExp' }] },
+  { id: 'cbBug', icon: '🐞', back: true, title: '어릴 때 곤충 이름을 찾아보던 걸 기억한 과학 선생님이 생물 탐구반에 들어오래요', w: 25, once: true,
+    cond: s => s.flags.bugLover && s.age >= 13,
+    choices: [
+      { t: '들어간다', e: { st: { inquiry: 4 }, discover: 'biologist' }, msg: '현미경으로 본 곤충 날개가 무지개처럼 빛났어요.' },
+      { t: '지금 하는 활동을 이어 간다', e: { st: { detail: 1 } }, msg: '그래도 곤충 도감은 아직 책장에 있어요.' },
+    ] },
+  { id: 'cbReference', icon: '📜', back: true, title: '예전에 일했던 빵집 사장님이 성실했다며 추천서를 써 주셨어요', w: 25, once: true,
+    cond: s => s.flags.firstJob && s.age >= 17,
+    choices: [
+      { t: '감사 인사를 드리러 간다', e: { st: { care: 2, lead: 2 }, flag: 'reference' }, msg: '사장님이 갓 구운 빵을 한 봉지 챙겨 주셨어요.' },
+    ] },
+  { id: 'cbParty', icon: '🎈', back: true, flagFriend: 'partyGo', title: '예전에 생일 파티에 와 줬던 일을 {friend}가 아직도 고마워한대요. 내가 힘들어 보인다며 찾아왔어요', w: 25, once: true,
+    cond: s => s.flags.partyGo && s.turn - s.flagAt.partyGo >= 4,
+    choices: [
+      { t: '고민을 털어놓는다', e: { life: { happy: 5 }, friend: 6 }, msg: '친구가 곁에 있다는 게 큰 힘이 됐어요.' },
+    ] },
+  { id: 'cbLender', icon: '🍩', back: true, title: '돈을 빌려 갔던 친구가 약속한 날 갚으며, 고맙다고 간식을 사 줬어요', w: 25, once: true,
+    cond: s => s.flags.lender && s.turn - s.flagAt.lender >= 2,
+    choices: [
+      { t: '같이 맛있게 먹는다', e: { life: { social: 3, happy: 2 } }, msg: '약속을 정하고 지키니 서로 더 믿게 됐어요.' },
+    ] },
+  { id: 'cbShop', icon: '🧾', back: true, title: '심부름을 꼼꼼히 하던 걸 아신 선생님이 학급 회계를 맡아 달래요', w: 25, once: true,
+    cond: s => s.flags.shopPerfect && s.age >= 11,
+    choices: [
+      { t: '맡는다', e: { st: { detail: 4 } }, msg: '학급비를 한 원도 틀리지 않고 정리했어요.' },
+      { t: '친구와 함께 맡는다', e: { st: { detail: 2, care: 2 }, life: { social: 2 } }, msg: '둘이 하니 실수도 줄고 재미있었어요.' },
+    ] },
+  { id: 'cbGrandpa', icon: '📱', back: true, title: '스마트폰 쓰는 법을 배우신 할아버지가 처음으로 나에게 응원 문자를 보내셨어요', w: 25, once: true,
+    cond: s => s.flags.grandpaTech && s.turn - s.flagAt.grandpaTech >= 3,
+    choices: [
+      { t: '긴 답장을 보낸다', e: { st: { care: 2 }, life: { happy: 4 } }, msg: '할아버지가 이모티콘까지 보내 주셨어요!' },
     ] },
   // ---------- 돈 (기획서 12장) ----------
   { id: 'wantItem', icon: '🛍️', title: '{item}이(가) 너무 갖고 싶어요! 가격은 {price}이에요', w: 4, max: 4,
