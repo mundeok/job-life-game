@@ -228,3 +228,92 @@ const REAL_EVENTS = [
     ] },
 ];
 REAL_EVENTS.forEach(e => { if (!EVENTS.some(x => x.id === e.id)) EVENTS.push(e); });
+
+// ---------- 자유학기제: 꿈 경험 카드를 더 ----------
+const _careerDeal1 = careerDeal;
+careerDeal = function () {
+  const out = _careerDeal1();
+  if (S.turn >= 0 && ageOf(S.turn) === 14 && out.length) {
+    const more = _careerDeal1().filter(c => !out.some(o => o.id === c.id));
+    if (more.length) out.push(more[0]);
+  }
+  return out;
+};
+
+// ---------- 진로 포트폴리오 ----------
+function portAdd(t) { (S.portfolio = S.portfolio || []).push({ age: ageOf(Math.max(0, S.turn)), t }); }
+const _oppUse1 = oppUse;
+oppUse = function (d) { _oppUse1(d); if (d.career) portAdd(`${d.icon} ${d.name}${d.explore ? '' : ` (${STAGE_TAG[d.s]})`}`); };
+// choose()가 부르는 함수: 선택지에 port가 있으면 포트폴리오에 남기고, 진로 동작을 처리한다
+function careerAction(act, c) {
+  if (c.port) portAdd(fill(c.port));
+  if (act === 'vacExp' && c.card) {
+    const d = limOf(c.card);
+    (S.oppUsed = S.oppUsed || {})[d.id] = 1;
+    if (d.explore) { const jj = pick(JOBS.filter(x => !B.jobs[x.id]).concat(JOBS)); discover(jj.id); S.rep.msgs.push(`🔎 ${jj.icon} ${jj.name}이라는 직업을 알게 됐다.`); portAdd(`${d.icon} ${d.name} → ${jj.name} 알게 됨`); }
+    else portAdd(`${d.icon} ${d.name} (방학 진로 체험)`);
+  }
+  if (act === 'counselRec' && c.rec) discover(c.rec);
+}
+function portfolioCard() {
+  const p = S.portfolio || [];
+  return `<div class="card"><h3>📁 나의 진로 포트폴리오</h3>${p.length ? `<div class="timeline">${p.map(x => `<div><b>${x.age}살</b><span>${x.t}</span></div>`).join('')}</div>`
+    : '<p class="muted">꿈 경험 카드나 방학 진로 체험을 하면 여기에 쌓여요.</p>'}
+    <p class="muted" style="font-size:14px;margin-top:8px">진로 준비 단계에서 면접이나 지원서를 쓸 때 이 기록이 도움이 돼요.</p></div>`;
+}
+
+// ---------- 방학 진로 체험 (이벤트처럼 꼭 나옴) ----------
+// turn 5: 10살 겨울방학, 10: 13살 여름방학, 19: 17살 겨울방학
+const VAC_TURNS = { 5: '겨울방학', 10: '여름방학', 19: '겨울방학' };
+function vacOpts() {
+  const st = STAGE_ORDER[stageOf(ageOf(S.turn))], used = S.oppUsed || {};
+  const scaleSt = st0 => { const o = {}; for (const k in st0) o[k] = Math.max(1, Math.round(st0[k] * ACT_SCALE * 1.3)); return o; };
+  const toChoice = d => ({ t: `${d.icon} ${d.name}`, card: d.id, action: 'vacExp', e: { st: scaleSt(d.st), life: { happy: 2 } }, msg: fill(d.story[0].replace('{job}', '여러 직업')) });
+  const mine = S.dream ? CAREER_CARDS[S.dream].filter(c => !used[c.id] && STAGE_ORDER[c.s] <= st) : [];
+  const now = mine.filter(c => STAGE_ORDER[c.s] === st);
+  const dreamPick = shuffle(now.length >= 2 ? now : mine).slice(0, 2);
+  const ex = shuffle(EXPLORE_CARDS.filter(c => !used[c.id] && STAGE_ORDER[c.s] <= st)).slice(0, 3 - dreamPick.length);
+  return [...dreamPick, ...ex].map(toChoice).concat([{ t: '🏖️ 이번 방학은 가족과 푹 쉰다', e: { life: { happy: 4, health: 3 } }, msg: '방학 동안 푹 쉬고 나니 다시 힘이 났다.' }]);
+}
+const CAREER_EVENTS = [
+  { id: 'vacation', icon: '🏕️', title: '{vac}이에요! 방학 동안 어떤 진로 체험을 해 볼까요?', w: 1, once: false, must: true, extra: true, show: true,
+    cond: s => !!VAC_TURNS[s.turn] && !(s.vacDone || {})[s.turn],
+    get choices() {
+      if (typeof S === 'undefined' || !S || !S.cur || S.cur.id !== 'vacation') return [];
+      if (!S.cur.vacOpts) { S.cur.vacOpts = vacOpts(); (S.vacDone = S.vacDone || {})[S.turn] = 1; }
+      return S.cur.vacOpts;
+    } },
+  { id: 'roleModel', icon: '🌟', title: '{dream}(으)로 일하는 분을 직접 만날 기회가 생겼어요!', w: 8, once: true,
+    cond: s => s.age >= 13 && !!s.dream,
+    choices: [
+      { t: '질문 다섯 개를 준비해 인터뷰한다', e: { dream: 3, st: { lead: 1 } }, port: '🌟 롤모델 인터뷰: {dream}', msg: '"이 일을 하며 가장 보람찬 순간"을 들었다. 내 꿈이 더 또렷해졌다.' },
+      { t: '하루 동안 따라다니며 일하는 모습을 본다', e: { dream: 2, st: { detail: 2 } }, port: '🌟 롤모델 하루 따라다니기: {dream}', msg: '생각보다 준비할 게 많은 일이었다. 그래도 더 해 보고 싶어졌다.' },
+      { t: '"어릴 때 무엇을 했나요?"만 꼭 물어본다', e: { dream: 2, st: { inquiry: 1 } }, port: '🌟 롤모델에게 들은 조언: {dream}', msg: '롤모델도 처음엔 잘 몰랐대요. 여러 가지를 해 본 게 도움이 됐대요.' },
+      { t: '수줍어서 멀리서 강연만 듣는다', e: { dream: 1, life: { happy: 1 } }, msg: '다음에는 꼭 질문해 보기로 했다.' },
+    ] },
+  { id: 'counselYear', icon: '🧭', title: '{grade} 진로 상담 시간이에요. 선생님이 지금까지의 기록을 함께 보셨어요.<br><small class="muted" style="font-size:17px;font-weight:500">📋 {counsel}</small>', w: 1, must: true, extra: true,
+    cond: s => !!COUNSEL_TURNS[s.turn] && !(s.counselDone || {})[s.turn],
+    get choices() {
+      if (typeof S === 'undefined' || !S || !S.cur || S.cur.id !== 'counselYear') return [];
+      if (!S.cur.cOpts) { S.cur.cOpts = counselOpts(); (S.counselDone = S.counselDone || {})[S.turn] = 1; }
+      return S.cur.cOpts;
+    } },
+];
+const COUNSEL_TURNS = { 11: '6학년', 16: '중학교 3학년', 20: '고등학교 2학년' };
+function topFit() { return JOBS.slice().sort((a, b) => (S.stats[b.main] * 2 + S.stats[b.sub]) - (S.stats[a.main] * 2 + S.stats[a.sub])); }
+function counselText() {
+  const top = STATS.map(x => x.id).sort((a, b) => S.stats[b] - S.stats[a]).slice(0, 2).map(statName).join('·');
+  if (!S.dream) return `잘하는 것: ${top} · 아직 꿈을 정하지 않았어요. 잘 어울리는 직업: ${topFit().slice(0, 2).map(j => j.name).join(', ')}`;
+  const j = job(S.dream), n = careerDone(j.id).length, gap = Math.max(0, mainNeed(j) - S.stats[j.main]);
+  return `꿈: ${j.name} · 잘하는 것: ${top} · 꿈 경험 ${n}개 · ${gap ? `${statName(j.main)}을(를) ${gap} 더 올리면 도전할 수 있어요` : '능력치는 도전할 만큼 됐어요'}`;
+}
+function counselOpts() {
+  const fit = topFit().filter(j => j.id !== S.dream)[0];
+  const o = [];
+  if (S.dream) o.push({ t: '지금 꿈으로 다음 학기 계획을 세운다', e: { dream: 2, st: { detail: 1 } }, port: `🧭 ${COUNSEL_TURNS[S.turn]} 진로 상담: ${job(S.dream).name} 계획 세움`, msg: '선생님과 다음 학기에 할 꿈 경험을 정했다.' });
+  o.push({ t: `잘 어울린다는 ${fit.name}도 알아본다`, action: 'counselRec', rec: fit.id, e: { st: { inquiry: 1 } }, port: `🧭 ${COUNSEL_TURNS[S.turn]} 진로 상담: ${fit.name} 알아봄`, msg: `${fit.name}이(가) 하는 일을 알아봤다. 선택지가 하나 더 생겼다.` });
+  o.push({ t: S.dream ? '꿈을 바꿀지 다시 생각해 본다' : '꿈 카드를 다시 골라 본다', action: 'suggestDream', sug: fit.id, e: {}, msg: '' });
+  o.push({ t: '진로 검사를 받아 본다', action: 'interestTest', e: {}, port: `🧭 ${COUNSEL_TURNS[S.turn]} 진로 검사`, msg: '' });
+  return o;
+}
+CAREER_EVENTS.forEach(e => { if (!EVENTS.some(x => x.id === e.id)) EVENTS.push(e); });

@@ -67,6 +67,9 @@ function fill(text, ctx) {
     .replace(/\{friend\}/g, f ? f.name : '친구')
     .replace(/\{friendDream\}/g, f ? job(f.dream).name : '')
     .replace(/\{dream\}/g, S.dream ? job(S.dream).name : '꿈')
+    .replace(/\{vac\}/g, () => (typeof VAC_TURNS !== 'undefined' && VAC_TURNS[S.turn]) || '방학')
+    .replace(/\{grade\}/g, () => (typeof COUNSEL_TURNS !== 'undefined' && COUNSEL_TURNS[S.turn]) || '')
+    .replace(/\{counsel\}/g, () => typeof counselText === 'function' ? counselText() : '')
     .replace(/\{hope\}/g, S.parentHope ? job(S.parentHope).name : '')
     .replace(/\{talent\}/g, S.talent ? statName(S.talent) : '')
     .replace(/\{alt\}/g, () => { const a = typeof altJob === 'function' && altJob(); return a ? a.name : ''; })
@@ -786,8 +789,10 @@ function choose(i) {
   if (act === 'interestTest') interestTest();
   if (act === 'discoverHope' && S.parentHope) discover(S.parentHope);
   if (act === 'discoverAlt' && typeof altJob === 'function' && altJob()) discover(altJob().id);
+  if (typeof careerAction === 'function') careerAction(act, c);
   moneyAction(act);
   if (act === 'suggestDream') { S.cur = { reason: `${job(c.sug).name}에 대해 알아봤어요. 꿈을 바꿔 볼까요? 지금 꿈을 유지해도 괜찮아요.`, optional: true }; UI.dreamSel = c.sug; S.phase = 'dream'; S.afterDream = 'end'; save(); render(); return; }
+  if (ev.extra) return pickEvent(); // 방학 체험·진로 상담 뒤에는 평소 이벤트가 한 번 더 나온다
   endTurn();
 }
 
@@ -1127,6 +1132,7 @@ function renderEnd() {
         <p class="muted">${dj && S.capsule.job === dj.id ? '10살 때의 꿈을 지금도 이어 가고 있어요!' : '그때와 지금의 꿈을 비교해 보세요.'}</p>` : '<p class="muted">타임캡슐이 없어요.</p>'}
         <h3 style="margin-top:12px">👫 친구들은 어떻게 지낼까?</h3>${S.friends.map(f => `<div style="font-size:15px">${friendLine(f)}</div>`).join('')}</div>
       ${moneyEndCard()}
+      ${typeof portfolioCard === 'function' ? portfolioCard() : ''}
       <div class="card"><h3>😊 삶의 지표</h3>${LIFE.filter(l => l.id !== 'money').map(l => `<div>${l.icon} ${l.name}: ${S.life[l.id]}</div>`).join('')}
         <h3 style="margin-top:12px">🃏 성격 카드</h3><div class="chips">${S.cards.map(c => `<span class="chip">${CARDS[c].icon} ${CARDS[c].name}</span>`).join('')}</div>
         ${S.talentFound ? `<p>${S.genius ? '💎' : '🌟'} 발견한 재능: ${statName(S.talent)}</p>` : `<p class="muted">숨은 재능(${statName(S.talent)})은 아직 발견하지 못했어요.</p>`}</div>
