@@ -626,9 +626,6 @@ function runPlan() {
 function pickEvent() {
   const age = ageOf(S.turn);
   S.cur = null;
-  if (!S.talentFound && S.talentActs >= 3 && Math.random() < 0.5) return setEvent(talentEvent());
-  const th = thoughtEvent();
-  if (th) return setEvent(th);
   const pool = EVENTS.filter(e => {
     const n = S.seen[e.id] || 0;
     if (e.once && n) return false;
@@ -636,8 +633,15 @@ function pickEvent() {
     if (e.id === S.lastEvent) return false;
     try { return e.cond(Object.assign({ age }, S)); } catch (err) { return false; }
   });
-  let sum = pool.reduce((a, e) => a + e.w, 0), r = Math.random() * sum, ev = pool[0];
-  for (const e of pool) { r -= e.w; if (r <= 0) { ev = e; break; } }
+  const must = pool.filter(e => e.must);
+  if (!must.length) {
+    if (!S.talentFound && S.talentActs >= 3 && Math.random() < 0.5) return setEvent(talentEvent());
+    const th = thoughtEvent();
+    if (th) return setEvent(th);
+  }
+  const from = must.length ? must : pool;
+  let sum = from.reduce((a, e) => a + e.w, 0), r = Math.random() * sum, ev = from[0];
+  for (const e of from) { r -= e.w; if (r <= 0) { ev = e; break; } }
   let friend;
   if (ev.useMoved) friend = S.friends.findIndex(f => f.moved);
   else if (ev.useBf && S.bf != null && !S.friends[S.bf].moved) friend = S.bf;
