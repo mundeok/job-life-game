@@ -64,9 +64,9 @@ function enterSchool(age) {
   let key = null, slot = 0;
   if (age === 8) { key = 'e'; slot = 0; }
   else if (age === 14) { key = 'm'; slot = 1; }
-  else if (age === 17) { key = 'h'; slot = S.flags.hsSkill ? 3 : S.flags.hsArt ? 4 : 2; }
+  else if (age === 17) { key = 'h'; slot = S.flags.hsSkill ? 3 : 2; }
   else return null;
-  if (!S.school[key]) S.school[key] = pickSchool(slot);
+  if (!S.school[key]) S.school[key] = (key === 'h' && specialKind() && pickSpecial(specialKind())) || pickSchool(slot);
   const n = S.school[key]; if (!n) return null;
   S.schoolIn = S.schoolIn || {};
   if (S.schoolIn[key]) return null;
@@ -172,3 +172,69 @@ function homeOk(o) {
   if (o.place) return o.place === `${S.place.sido} ${S.place.name}`;
   return o.sido === S.place.sido;
 }
+
+// ---------- 특목고·자사고 (시·도 단위) ----------
+const HS_KIND = { hsSci: 'sci', hsLang: 'lang', hsArt: 'art', hsAuto: 'auto' };
+const HS_NAME = { sci: '과학고·영재학교', lang: '외국어고·국제고', art: '예술고·체육고', auto: '자율형 사립고' };
+function specialKind() { for (const f in HS_KIND) if (S.flags[f]) return HS_KIND[f]; return null; }
+function specialList(sd, kind) {
+  const raw = (SCHOOL_SPECIAL[sd] || {})[kind] || '';
+  return raw ? raw.split(',').map(n => n[0] === '!' ? n.slice(1) : n + '고등학교') : [];
+}
+function pickSpecial(kind) {
+  if (!S.place) return null;
+  let list = specialList(S.place.sido, kind), away = false;
+  if (!list.length) { list = SIDO.flatMap(x => specialList(x.id, kind)); away = true; }
+  if (!list.length) return null;
+  const n = pick(list);
+  if (away) S.schoolAway = true; // 다른 시·도 기숙사 학교
+  return n;
+}
+// 입학 시험 결과 (고등학교 고르기 주사위)
+function admission(d, win) {
+  const kind = HS_KIND[d.passFlag];
+  if (win) {
+    S.flags[d.passFlag] = true;
+    if (S.dream && (d.dreamJobs || []).includes(S.dream)) {
+      applyEff({ dream: 5 }, {});
+      S.rep.msgs.push(`🎯 ${HS_NAME[kind]}은(는) ${job(S.dream).name} 꿈과 잘 이어지는 학교라 꿈에 한 걸음 다가갔다.`);
+    }
+    if (typeof portAdd === 'function') portAdd(`🏫 ${HS_NAME[kind]} 합격`);
+  } else {
+    S.flags.hsGeneral = true;
+    S.rep.msgs.push('🏫 집 가까운 일반고에 가기로 했다. 어느 학교에서든 꿈은 이어 갈 수 있다.');
+  }
+}
+
+// ---------- 특목고·자사고 이야기 ----------
+const HS_EVENTS = [
+  { id: 'hsSciRE', icon: '🧪', title: '과학고 연구 시간! 1년 동안 할 연구 주제를 정해요', w: 20, once: true,
+    cond: s => s.flags.hsSci && s.age >= 17,
+    choices: [
+      { t: '동네 하천의 물벼룩 수를 계절마다 세어 본다', e: { st: { inquiry: 3, detail: 1 } }, msg: '공책 한 권이 관찰 기록으로 꽉 찼어요.', port: '🧪 하천 생물 연구 보고서' },
+      { t: '직접 만든 센서로 교실 미세먼지를 잰다', e: { st: { inquiry: 2, body: 1, creative: 1 } }, msg: '센서가 고장 나서 세 번이나 다시 만들었어요.', port: '🧪 미세먼지 센서 만들기 연구' },
+      { t: '선배가 하던 연구를 이어받아 함께 한다', e: { st: { care: 2, detail: 2 }, life: { social: 2 } }, msg: '선배와 밤늦게까지 실험 결과를 정리했어요.' },
+    ] },
+  { id: 'hsLangUN', icon: '🌐', title: '모의 유엔 대회에서 한 나라의 대표를 맡았어요', w: 20, once: true,
+    cond: s => s.flags.hsLang && s.age >= 17,
+    choices: [
+      { t: '영어 연설문을 쓰고 거울 앞에서 연습한다', e: { st: { lead: 3, detail: 1 } }, msg: '떨렸지만 연설을 끝까지 해냈어요.', port: '🌐 모의 유엔 대표 연설' },
+      { t: '다른 나라 대표들과 쉬는 시간에 협상한다', e: { st: { care: 2, lead: 2 }, life: { social: 2 } }, msg: '서로 조금씩 양보해서 결의안을 함께 냈어요.' },
+      { t: '통역 도우미를 맡아 대회를 돕는다', e: { st: { detail: 2, care: 1 }, dream: 1 }, msg: '두 언어를 오가며 말을 옮기는 일이 생각보다 재미있었어요.' },
+    ] },
+  { id: 'hsAutoClub', icon: '🗂️', title: '자율형 사립고에서는 동아리를 직접 만들 수 있어요', w: 20, once: true,
+    cond: s => s.flags.hsAuto && s.age >= 17,
+    choices: [
+      { t: '학교 매점 개선 창업 동아리를 만든다', e: { st: { lead: 3, creative: 1 } }, msg: '설문 조사를 해서 매점에 건의서를 냈어요.', port: '🗂️ 창업 동아리 만들기' },
+      { t: '근처 아동센터 공부방 봉사 동아리를 만든다', e: { st: { care: 3 }, life: { happy: 1 } }, msg: '초등학생 동생들이 다음 주를 기다린대요.', port: '🗂️ 공부방 봉사 동아리' },
+      { t: '꿈이 같은 친구들과 진로 탐구 동아리를 만든다', e: { dream: 3, st: { inquiry: 1 } }, msg: '같은 꿈을 꾸는 친구들과 매주 자료를 나눴어요.' },
+    ] },
+  { id: 'hsAway', icon: '🧳', title: '다른 지역 기숙사 학교에 다니게 됐어요', w: 20, once: true,
+    cond: s => s.schoolAway && s.age >= 17,
+    choices: [
+      { t: '주말마다 집에 가서 가족과 밥을 먹는다', e: { life: { happy: 2, social: 1 } }, msg: '엄마가 해 준 밥이 제일 맛있었어요.' },
+      { t: '룸메이트와 서로 공부를 도와준다', e: { st: { care: 2, inquiry: 1 }, life: { social: 2 } }, msg: '룸메이트와 둘도 없는 친구가 됐어요.' },
+      { t: '기숙사 생활 규칙을 스스로 만들어 지킨다', e: { st: { detail: 3 } }, msg: '혼자 생활하는 힘이 조금씩 붙었어요.' },
+    ] },
+];
+HS_EVENTS.forEach(e => { if (!EVENTS.some(x => x.id === e.id)) EVENTS.push(e); });

@@ -880,6 +880,7 @@ function diceDone() {
   if (win && S.flags.failedBefore) S.flags.comeback = true;
   if (!win) S.flags.failedBefore = true;
   if (win && d.winFlag) { S.flags[d.winFlag] = true; note('🎯 꿈 로드맵 단계를 달성했어요!'); }
+  if (d.passFlag && typeof admission === 'function') admission(d, win);
   endTurn();
 }
 
