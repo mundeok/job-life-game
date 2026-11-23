@@ -402,3 +402,7 @@ h3 { font-size: 20px; }
 .ending-card { border: 3px solid var(--legend); background: #fff6dc; text-align: center; margin-bottom: 16px; }
 .ending-card .ic { font-size: 44px; }
 .title-item.got.g-숨은 { border-color: var(--brand); background: var(--brand-soft); }
+.mission.small { padding: 8px 14px; font-size: 15px; margin-bottom: 10px; }
+.mprog { color: var(--accent); letter-spacing: 2px; white-space: nowrap; }
+.mission-opts .choice.dream { border-color: var(--accent); background: var(--accent-soft); }
+.choice small.unlock { display: block; color: var(--accent); font-size: 14px; margin-top: 4px; }

@@ -15,52 +15,81 @@ function netAllowance() {
   const got = allowanceOf(ageOf(S.turn)) * 6;
   return got - Math.round(got * spendRate() / 1000) * 1000;
 }
+// 미션은 3개 중 1개. 꿈이 있으면 1개는 늘 꿈 미션. 카드뿐 아니라 이벤트 선택으로도 채울 수 있고,
+// 반 넘게 하면 작은 보상, 조금이라도 했으면 다음 학기에 "이어 하기"를 고를 수 있다.
+function dreamMission() {
+  if (!S.dream) return { type: 'variety', icon: '🧭', text: '서로 다른 능력치 카드 3종류 내 보기', hint: '여러 가지를 해 봐야 좋아하는 걸 찾아요', reward: 'ticket', dream: true };
+  const j = job(S.dream), p = dreamProgress();
+  if (p >= 1) return { type: 'stat', stat: j.sub, base: S.stats[j.sub], need: 3, icon: '🎯', text: `꿈 미션: ${statName(j.sub)} 3 더 올리기`, hint: '카드로도, 이벤트 선택으로도 채울 수 있어요', reward: 'dream', dream: true };
+  const step = j.road[Math.min(4, Math.floor(p * 5))];
+  return { type: 'dreamStep', base: p, need: 0.05, icon: '🎯', text: `꿈 미션: "${step}" 향해 꿈 진행 ${Math.min(100, Math.round(p * 100) + 5)}% 만들기`, hint: `${statName(j.main)}·${statName(j.sub)}이(가) 오르면 차요. 카드로도, 이벤트 선택으로도 돼요`, reward: 'dream', dream: true };
+}
 function makeMissions() {
   const c = [];
   const lowStat = STATS.map(x => x.id).sort((a, b) => S.stats[a] - S.stats[b])[0];
-  const st = S.dream && Math.random() < 0.6 ? job(S.dream).main : (Math.random() < 0.5 ? lowStat : pick(STATS).id);
-  if (S.stats[st] < 96) c.push({ type: 'stat', stat: st, target: S.stats[st] + 4, icon: '📈', text: `${statName(st)}을(를) ${S.stats[st] + 4}까지 올리기`, reward: 'rest' });
-  if (energyNow() >= 3) c.push({ type: 'twoRest', icon: '😴', text: '쉬는 카드 2장 내기', reward: 'energy' });
+  const st = Math.random() < 0.6 ? lowStat : pick(STATS).id;
+  if (S.stats[st] < 96) c.push({ type: 'stat', stat: st, base: S.stats[st], need: 4, icon: '📈', text: `${statName(st)}을(를) ${S.stats[st] + 4}까지 올리기`, hint: '카드로도, 이벤트 선택으로도 돼요', reward: 'rest' });
+  if (energyNow() >= 3) c.push({ type: 'twoRest', base: S.life.happy, need: 2, icon: '😴', text: '푹 쉬기: 쉬는 카드 2장 또는 행복 +5', hint: '쉬는 카드 1장 = 1칸, 행복이 5 오르면 다 채워요', reward: 'energy' });
   const fs = activeFriends();
-  if (fs.length) { const fi = pick(fs), f = S.friends[fi]; if (f.score < 94) c.push({ type: 'friend', friend: fi, target: f.score + 6, icon: '💛', text: `${f.name}와(과) 우정 ${f.score + 6} 만들기`, reward: 'social' }); }
-  c.push({ type: 'newAct', icon: '✨', text: '한 번도 안 해 본 활동 해 보기', reward: 'ticket' });
-  if (S.turn >= 2) c.push({ type: 'save', target: S.wallet.cash + netAllowance() + 10000, icon: '🐷', text: `학기 말에 현금 ${won(S.wallet.cash + netAllowance() + 10000)} 넘기기`, reward: 'cash' });
-  if (S.dream) c.push({ type: 'dreamTwo', icon: '🎯', text: `${statName(job(S.dream).main)} 카드 2장 내기`, reward: 'dream' });
-  if (S.life.health < 62 || S.life.happy < 62) c.push({ type: 'balance', icon: '⚖️', text: '학기 말에 건강과 행복 둘 다 60 이상', reward: 'rest' });
+  if (fs.length) { const fi = pick(fs), f = S.friends[fi]; if (f.score < 94) c.push({ type: 'friend', friend: fi, base: f.score, need: 6, icon: '💛', text: `${f.name}와(과) 우정 ${f.score + 6} 만들기`, hint: '같이 노는 카드나 친구 이벤트에서 채워요', reward: 'social' }); }
+  c.push({ type: 'newAct', need: 1, icon: '✨', text: '한 번도 안 해 본 활동 해 보기', reward: 'ticket' });
+  if (S.turn >= 2) { const t = S.wallet.cash + netAllowance() + 10000; c.push({ type: 'save', base: S.wallet.cash, target: t, icon: '🐷', text: `학기 말에 현금 ${won(t)} 넘기기`, hint: '덜 쓰거나, 돈 이벤트에서 아끼면 돼요', reward: 'cash' }); }
+  if (S.life.health < 62 || S.life.happy < 62) c.push({ type: 'balance', need: 2, icon: '⚖️', text: '학기 말에 건강과 행복 둘 다 60 이상', reward: 'rest' });
   const last = S.lastMissionType;
-  const pool = shuffle(c.filter(m => m.type !== last));
-  return pool.slice(0, 2);
+  const out = [dreamMission()];
+  if (S.missionCarry) { const m = S.missionCarry; out.push(m); }
+  for (const m of shuffle(c.filter(m => m.type !== last && !out.some(o => o.type === m.type)))) if (out.length < 3) out.push(m);
+  S.missionCarry = null;
+  return out;
 }
-function missionDone(m) {
-  if (!m) return false;
-  const defs = (S.lastPicked || []).map(cardDef);
-  if (m.type === 'stat') return S.stats[m.stat] >= m.target;
-  if (m.type === 'twoRest') return defs.filter(d => d.rest).length >= 2;
-  if (m.type === 'friend') return S.friends[m.friend].score >= m.target;
-  if (m.type === 'newAct') return (S.lastPicked || []).some(c => S.counts[c.id] === 1);
-  if (m.type === 'save') return S.wallet.cash >= m.target;
-  if (m.type === 'dreamTwo') { const k = job(S.dream).main; return defs.filter(d => (d.st || {})[k]).length >= 2; }
-  if (m.type === 'balance') return S.life.health >= 60 && S.life.happy >= 60;
-  return false;
+// 진행: [채운 칸, 필요한 칸]
+function missionProg(m) {
+  if (!m) return [0, 1];
+  const defs = (S.lastPicked || []).map(cardDef), carry = m.carry || 0;
+  const sats = (have, need) => [Math.max(0, Math.min(need, have)), need];
+  if (m.type === 'stat') return sats(S.stats[m.stat] - m.base, m.need);
+  if (m.type === 'dreamStep') return sats(Math.floor((dreamProgress() - m.base) * 100 + 1e-6), 5);
+  if (m.type === 'twoRest') return sats(Math.max(defs.filter(d => d.rest).length + carry, S.life.happy - m.base >= 5 ? 2 : 0), 2);
+  if (m.type === 'friend') return sats(S.friends[m.friend].score - m.base, m.need);
+  if (m.type === 'newAct') return sats((S.lastPicked || []).some(c => S.counts[c.id] === 1) ? 1 : 0, 1);
+  if (m.type === 'save') { const need = 4; return sats(Math.floor((S.wallet.cash - m.base) / Math.max(1, m.target - m.base) * need), need); }
+  if (m.type === 'variety') return sats(new Set(defs.map(mainStatOf).filter(Boolean)).size + carry, 3);
+  if (m.type === 'balance') return [(S.life.health >= 60 ? 1 : 0) + (S.life.happy >= 60 ? 1 : 0), 2];
+  return [0, 1];
+}
+function missionDone(m) { const [h, n] = missionProg(m); return !!m && h >= n; }
+function progBar(m) {
+  const [h, n] = missionProg(m);
+  return `<span class="mprog">${'●'.repeat(h)}${'○'.repeat(n - h)}</span>`;
+}
+function missionChip() {
+  if (!S.mission) return '';
+  return `<div class="mission on small">${S.mission.icon} 이번 학기 · ${esc(S.mission.text)} ${progBar(S.mission)}</div>`;
 }
 function checkMission() {
   const m = S.mission; if (!m) return;
   S.lastMissionType = m.type;
-  if (missionDone(m)) {
+  const [h, n] = missionProg(m);
+  if (h >= n) {
     MISSION_REWARDS[m.reward].give();
     S.missionsDone = (S.missionsDone || 0) + 1;
+    if (m.dream) S.dreamMissions = (S.dreamMissions || 0) + 1;
     S.rep.msgs.push(`${m.icon} 학기 미션 성공: ${m.text}! (${MISSION_REWARDS[m.reward].text})`);
   } else {
-    S.rep.msgs.push(`${m.icon} 학기 미션 "${m.text}"은(는) 아쉽게 못 이뤘다. 다음 학기에 다시 도전!`);
+    if (h * 2 >= n) { addLife('happy', 2); S.missionsHalf = (S.missionsHalf || 0) + 1; }
+    const half = h * 2 >= n ? ' 반 넘게 해서 작은 보상(행복 +2)을 받았다.' : '';
+    const carry = h > 0 && !m.carried && m.type !== 'balance' && m.type !== 'newAct';
+    if (carry) S.missionCarry = Object.assign({}, m, { carried: true, carry: ['twoRest', 'variety'].includes(m.type) ? h : 0, base: m.type === 'twoRest' ? S.life.happy : m.base, icon: '🔁', text: m.text.replace(/^꿈 미션: /, '') + ' (이어 하기)' });
+    S.rep.msgs.push(`${m.icon} 학기 미션 "${m.text}" ${h}/${n}칸.${half}${carry ? ' 다음 학기에 이어 할 수 있다.' : ' 다음 학기에 다시 도전!'}`);
   }
   S.mission = null;
 }
 function missionBox() {
-  if (S.mission) return `<div class="mission on"><b>${S.mission.icon} 이번 학기 미션</b> ${esc(S.mission.text)} <span class="muted">· 보상: ${MISSION_REWARDS[S.mission.reward].text}</span></div>`;
+  if (S.mission) return `<div class="mission on"><b>${S.mission.icon} 이번 학기 미션</b> ${esc(S.mission.text)} ${progBar(S.mission)} <span class="muted">· 보상: ${MISSION_REWARDS[S.mission.reward].text}${S.mission.hint ? ' · ' + esc(S.mission.hint) : ''}</span></div>`;
   const opts = S.missionOpts || [];
   if (!opts.length) return '';
-  return `<div class="mission"><b>🎯 이번 학기 미션을 골라요</b>
-    <div class="mission-opts">${opts.map((m, i) => `<button class="choice" data-a="missionPick" data-v="${i}">${m.icon} ${esc(m.text)}<small>보상: ${MISSION_REWARDS[m.reward].text}</small></button>`).join('')}</div></div>`;
+  return `<div class="mission"><b>🎯 이번 학기 미션을 골라요</b> <span class="muted">반 넘게 해도 작은 보상, 못 다 하면 다음 학기에 이어 할 수 있어요</span>
+    <div class="mission-opts">${opts.map((m, i) => `<button class="choice${m.dream ? ' dream' : ''}" data-a="missionPick" data-v="${i}">${m.icon} ${esc(m.text)} ${m.carried ? progBar(m) : ''}<small>보상: ${MISSION_REWARDS[m.reward].text}${m.hint ? ' · ' + esc(m.hint) : ''}</small></button>`).join('')}</div></div>`;
 }
 
 // ---------- 얻는 것·잃는 것 미리 보기 (show: true 이벤트) ----------

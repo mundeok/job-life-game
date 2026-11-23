@@ -458,12 +458,12 @@ const PHASES = {
   event() {
     const ev = curEvent();
     const isThought = S.cur.kind === 'thought';
-    return `<div class="card event-card ${isThought ? 'thought' : ''}">${ev.back ? '<div class="back-tag">🔁 예전에 한 선택이 돌아왔어요</div>' : ''}<div class="ic">${ev.icon}</div>
+    return `${missionChip()}<div class="card event-card ${isThought ? 'thought' : ''}">${ev.back ? '<div class="back-tag">🔁 예전에 한 선택이 돌아왔어요</div>' : ''}<div class="ic">${ev.icon}</div>
       ${isThought ? `<h2>💭 ${esc(S.name)}의 생각</h2><div class="bubble">${fill(ev.title)}</div>` : ev.talk ? `<h2>💬 ${esc(fill('{friend}'))}이(가) 말을 걸어왔어요</h2><div class="bubble">"${fill(ev.title)}"</div><p class="muted">뭐라고 대답할까요?</p>` : `<h2>${fill(ev.title)}</h2>`}
       <div class="answer-list">${ev.choices.map((c, i) => {
         const ok = !c.req || c.req(S);
         if (!ok && c.hide) return '';
-        return `<button class="choice ${ok ? '' : 'locked'}" data-a="choose" data-v="${i}" ${ok ? '' : 'disabled'}>${fill(c.t)}${c.dice ? `<small>🎲 주사위 판정 · ${statIcon(c.dice.stat)}${statName(c.dice.stat)}</small>` : ''}${!ok ? `<small>🔒 ${c.reqText}</small>` : ''}${ev.show && ok ? effPreview(c.e) : ''}</button>`;
+        return `<button class="choice ${ok ? '' : 'locked'}" data-a="choose" data-v="${i}" ${ok ? '' : 'disabled'}>${fill(c.t)}${c.dice ? `<small>🎲 주사위 판정 · ${statIcon(c.dice.stat)}${statName(c.dice.stat)}</small>` : ''}${!ok ? `<small>🔒 ${c.reqText}</small>` : ''}${ok && c.unlock ? `<small class="unlock">✨ ${c.unlock} 덕분에 생긴 선택지</small>` : ''}${ev.show && ok ? effPreview(c.e) : ''}</button>`;
       }).join('')}</div></div>`;
   },
   dice() {
@@ -604,7 +604,7 @@ function startTurn() {
   const age = ageOf(S.turn), sem = semOf(S.turn);
   S.planNote = S.life.health < 30 ? '❤️ 몸이 피곤해서 에너지가 1 줄었어요. 쉬는 카드를 내 보세요.' : (S.energyBonus > 0 ? `🔋 에너지가 ${S.energyBonus} 늘었어요!` : '');
   S.hand = deal(); S.kept = null;
-  S.mission = null; S.missionOpts = makeMissions();
+  S.mission = null; S.lastPicked = []; S.missionOpts = makeMissions();
   if (sem === 1) flash(schoolLabel(age), `${age}살`, semTag(age, sem));
   if (age === 10 && sem === 1 && !S.capsule) { S.phase = 'capsule'; UI.capsule = null; }
   else if (age === 11 && sem === 1 && !S.dream) { S.phase = 'dream'; S.cur = null; }
