@@ -441,3 +441,20 @@ h3 { font-size: 20px; }
 .fail-scene .fail-line { font-size: 19px; line-height: 1.7; animation: fadeIn 1.2s ease both; }
 .fail-scene .fail-line b { color: var(--bad); }
 @media (prefers-reduced-motion: reduce) { .moment, .moment-card, .moment-card .mic, .moment .burst i, .fail-scene .fail-line { animation: none; } }
+/* 직업 생활: 오늘의 뉴스, 1년의 흐름 */
+.news { background: var(--soft, #fff7e6); border-left: 4px solid var(--accent, #f39c12); padding: 8px 12px; border-radius: 8px; margin: 8px 0; font-size: 15px; }
+.flow-strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; margin: 6px 0 10px; }
+.flow-strip span { padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.05); opacity: .7; }
+.flow-strip span.on { background: var(--brand, #3b82f6); color: #fff; opacity: 1; font-weight: 700; }
+.flow-strip i { opacity: .4; font-style: normal; }
+.payslip { background: rgba(0,0,0,.03); border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 15px; }
+.payslip summary { cursor: pointer; font-weight: 700; }
+.ps-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.ps-bar { display: flex; height: 18px; border-radius: 9px; overflow: hidden; margin: 6px 0; }
+.ps-bar i { display: block; height: 100%; }
+.ps-bar .mine { background: #4caf50; } .ps-bar .tax { background: #ff9800; } .ps-bar .ins { background: #2196f3; }
+.tw-timer { height: 8px; background: rgba(0,0,0,.08); border-radius: 4px; overflow: hidden; margin: 6px 0 10px; }
+.tw-timer i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; animation: twTime linear forwards; }
+@keyframes twTime { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .tw-timer i { animation: none; } }
+.flow-strip span.done { background: rgba(76,175,80,.25); opacity: 1; }

@@ -500,7 +500,7 @@ const PHASES = {
         <button class="btn orange" data-a="roll" ${r ? 'disabled' : ''}>주사위 굴리기</button>`;
     }
     return `<div class="card event-card"><h2>${fill(S.cur.choiceText)}</h2>
-      <div class="dice ${r && !r.done ? 'roll' : ''}" id="die">${r ? dieFace(r.show || r.roll) : '🎲'}</div>
+      <div class="dice ${r && !r.done ? 'roll' : ''}" id="die">${r ? dieFace(r.done ? r.roll : (r.show || r.roll)) : '🎲'}</div>
       <p class="muted">노력할수록 보너스가 커지고 운의 비중이 줄어요!</p>${res}</div>`;
   },
   jobexp() {
@@ -596,7 +596,7 @@ function deal() {
   const cc = typeof careerDeal === 'function' ? careerDeal() : [];
   cc.forEach(add);
   if (typeof oppDeal === 'function') oppDeal(Math.min(OPP_PER_TURN - cc.length, HAND - 2 - hand.length)).forEach(add);
-  const usable = ACTIVITIES.filter(a => (!a.minAge || age >= a.minAge) && (!a.needPet || S.pet));
+  const usable = ACTIVITIES.filter(a => (!a.minAge || age >= a.minAge) && (!a.needPet || S.pet) && (!a.deck || (S.deckIn || []).includes(a.id)) && !(S.deckOut || []).includes(a.id));
   const actCard = a => { const c = { type: 'act', id: a.id }; if (a.friend) c.friend = pick(activeFriends()); return c; };
   // 꿈 카드 1장 보장
   if (S.dream && hand.length < HAND) {
@@ -610,6 +610,8 @@ function deal() {
   if (!hand.some(c => (cardDef(c) || {}).rest) && rest.length && hand.length < HAND) add(actCard(pick(rest)));
   const last = S.lastHand || [];
   const order = shuffle(usable).sort((x, y) => (last.includes(x.id) ? 1 : 0) - (last.includes(y.id) ? 1 : 0));
+  // 덱 만들기로 넣은 카드는 2장 중 1장꼴로 앞에
+  const mine = order.filter(a => a.deck && Math.random() < 0.5); mine.forEach(a => { order.splice(order.indexOf(a), 1); order.unshift(a); });
   for (const a of order) {
     if (hand.length >= HAND) break;
     if (hand.some(c => c.id === a.id)) continue;
@@ -672,7 +674,7 @@ function runPlan() {
     if (isAct) checkGrow(c.id, lvBefore);
     const ms = mainStatOf(d); if (ms) S.recent.push(ms);
     if (isAct) actIds.push(c.id);
-    S.rep.stories.push(`${d.icon} ${fill(pick(d.story || [d.name]), ctx)}`);
+    { const all = Array.isArray(d.story) ? d.story : [d.story || d.name], ls = S.lastStory || (S.lastStory = {}), opts = all.filter(x => x !== ls[c.id]), line = pick(opts.length ? opts : all); ls[c.id] = line; S.rep.stories.push(`${d.icon} ${fill(line, ctx)}`); }
   });
   S.recent = S.recent.slice(-18);
   // 연속 활동(꾸준함)
@@ -865,7 +867,7 @@ function rollDice() {
   const tm = setInterval(() => {
     k++; UI.roll.show = rnd(6) + 1;
     const el = document.getElementById('die'); if (el) el.textContent = dieFace(UI.roll.show);
-    if (k > 8) { clearInterval(tm); UI.roll.done = true; UI.roll.win = roll + b >= d.target; render(); }
+    if (k > 8) { clearInterval(tm); UI.roll.show = roll; UI.roll.done = true; UI.roll.win = roll + b >= d.target; render(); }
   }, 90);
 }
 function diceDone() {
@@ -1103,7 +1105,7 @@ function finish() {
 function moneyEndCard() {
   const w = S.wallet;
   const rows = [
-    [S.wk ? '번 돈·받은 용돈' : '받은 용돈', w.received], ['선물·상금으로 받은 돈', w.gifts], ['통장 이자', w.interest],
+    [S.wk ? '번 돈·받은 용돈' : '받은 용돈', w.received], ['선물·상금으로 받은 돈', w.gifts], [S.wk ? '이자·투자로 바뀐 돈' : '통장 이자', w.interest],
     ['쓴 돈', w.spent], ['나눈 돈 (기부)', w.donated], ['모은 돈 (순자산)', netWorth()],
   ];
   const max = Math.max(1, ...rows.map(r => r[1]));
@@ -1166,7 +1168,7 @@ function renderBook() {
   if (tab === 'jobs') {
     const all = [...JOBS, ...HIDDEN_JOBS];
     body = `<p>발견한 직업 ${all.filter(j => B.jobs[j.id]).length} / ${all.length} · 직업 퀴즈 정답 ${B.quiz}개</p>
-      <h3>직업 21개</h3><div class="job-list">${JOBS.map(j => B.jobs[j.id] ? `<div class="job" title="${esc(j.desc)}"><div class="ic">${j.icon}</div><div class="nm">${j.name}</div><div class="muted" style="font-size:12px">${j.type}</div></div>` : `<div class="job unknown"><div class="ic">❔</div><div class="nm">${j.name}</div><div style="font-size:12px">아직 체험 전</div></div>`).join('')}</div>
+      <h3>직업 ${JOBS.length}개</h3><div class="job-list">${JOBS.map(j => B.jobs[j.id] ? `<div class="job" title="${esc(j.desc)}"><div class="ic">${j.icon}</div><div class="nm">${j.name}</div><div class="muted" style="font-size:12px">${j.type}</div></div>` : `<div class="job unknown"><div class="ic">❔</div><div class="nm">${j.name}</div><div style="font-size:12px">아직 체험 전</div></div>`).join('')}</div>
       <h3 style="margin-top:16px">숨은 직업</h3><div class="job-list">${HIDDEN_JOBS.map(j => B.jobs[j.id] ? `<div class="job"><div class="ic">${j.icon}</div><div class="nm">${j.name}</div><div class="muted" style="font-size:12px">${j.desc}</div></div>` : `<div class="job unknown"><div class="ic">❔</div><div class="nm">???</div></div>`).join('')}</div>`;
   } else {
     const cnt = g => `${TITLES.filter(t => t.g === g && B.titles[t.id]).length}/${TITLES.filter(t => t.g === g).length}`;
