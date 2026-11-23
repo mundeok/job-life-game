@@ -1,5 +1,6 @@
 // 성장기 이벤트 카드
 // cond(s): 나올 수 있는 조건, once: 한 판에 한 번만, w: 나올 가능성(가중치)
+// 선택지 req: 고를 수 있는 조건(hide: true면 조건이 안 맞을 때 숨김)
 // 선택지 e: st(능력치) life(삶의 지표) friend(우정) flag discover(직업 도감 등록) energy(다음 학기 에너지)
 //          dream(꿈 주 능력치 보너스) action(특별 동작) dice(주사위 판정)
 // 문장 속 {friend} {friendDream} {dream} {name} 은 게임이 바꿔 넣어요.
@@ -264,10 +265,26 @@ const EVENTS = [
       { t: '꼭 필요한지 생각해 보고 참는다', e: { st: { detail: 2 } }, msg: '사고 싶은 마음을 꾹 참았다. 정말 필요한 게 뭔지 생각해 봤다.' },
     ] },
   { id: 'bankAccount', icon: '🏦', title: '부모님과 은행에 가서 어린이 통장을 만들었어요', w: 9, once: true,
-    cond: s => s.age >= 9 && s.age <= 11,
+    cond: s => s.age >= 9 && s.age <= 11 && !s.flags.bank,
     choices: [
       { t: '저금통에 모은 돈을 모두 넣는다', action: 'bankAll', e: { st: { detail: 2 }, flag: 'bank' }, msg: '통장에 돈을 넣으면 해마다 이자가 붙는다는 걸 알았다.' },
       { t: '절반만 넣고 절반은 가지고 있는다', action: 'bankHalf', e: { flag: 'bank' }, msg: '쓸 돈과 모을 돈을 나눠 보기로 했다.' },
+    ] },
+  { id: 'newYear', icon: '🧧', title: '설날에 세배를 하고 세뱃돈 {gift}을 받았어요!', w: 8, max: 6,
+    cond: s => s.turn % 2 === 0 && s.turn > 0,
+    choices: [
+      { t: '통장에 모두 넣는다', req: s => s.flags.bank, reqText: '아직 통장이 없어요', hide: true, action: 'giftBank', e: { st: { detail: 2 } }, msg: '세뱃돈을 통장에 넣었다. 이자가 조금씩 붙을 거다.' },
+      { t: '부모님과 통장을 만들어 넣는다', req: s => !s.flags.bank && s.age >= 9, reqText: '이미 통장이 있어요', hide: true, action: 'giftBank', e: { st: { detail: 2 }, flag: 'bank' }, msg: '내 이름으로 된 통장이 생겼다! 1년마다 이자가 붙는다.' },
+      { t: '절반은 모으고 절반은 쓴다', action: 'giftHalf', e: { life: { happy: 2 } }, msg: '모을 돈과 쓸 돈을 나눴다.' },
+      { t: '가지고 있다가 쓰고 싶을 때 쓴다', action: 'giftCash', e: { life: { happy: 3 } }, msg: '지갑이 두둑해져서 기분이 좋았다.' },
+    ] },
+  { id: 'saveLeftover', icon: '🐷', title: '학기가 끝나 가요. 저금통에 남은 용돈이 {cash}이에요', w: 7, max: 4,
+    cond: s => s.flags.bank && !s.flags.autoSave && s.wallet.cash >= 50000,
+    choices: [
+      { t: '모두 통장에 넣는다', action: 'bankAll', e: { st: { detail: 1 } }, msg: '통장에 넣으니 마음이 든든했다.' },
+      { t: '앞으로 남는 용돈은 학기마다 통장에 넣는다', action: 'bankAll', e: { st: { detail: 2 }, flag: 'autoSave' }, msg: '부모님과 약속했다. 이제 학기마다 남은 용돈이 통장으로 간다.' },
+      { t: '절반만 통장에 넣는다', action: 'bankHalf', msg: '반은 모으고 반은 필요할 때 쓰기로 했다.' },
+      { t: '그냥 저금통에 둔다', e: { life: { happy: 1 } }, msg: '언제든 꺼내 쓸 수 있게 저금통에 두었다.' },
     ] },
   { id: 'charity', icon: '🎗️', title: '학교에서 이웃 돕기 모금을 해요', w: 2, max: 3,
     cond: s => s.age >= 10,

@@ -70,6 +70,8 @@ function fill(text, ctx) {
     .replace(/\{job\}/g, ctx.job ? job(ctx.job).name : '')
     .replace(/\{item\}/g, S.cur && S.cur.item ? `${S.cur.itemIcon} ${S.cur.item}` : '')
     .replace(/\{price\}/g, S.cur && S.cur.itemPrice ? won(S.cur.itemPrice) : '')
+    .replace(/\{gift\}/g, S.cur && S.cur.gift ? won(S.cur.gift) : '')
+    .replace(/\{cash\}/g, won(S.wallet.cash))
     .replace(/\{goal\}/g, S.goal ? `${S.goal.icon} ${S.goal.name}` : '');
 }
 // 금액을 "12만 6천 원"처럼 읽기 쉽게
@@ -112,12 +114,17 @@ function mult(stat) {
   if (stat === 'care' && hasCard('warm')) m += 0.15;
   if (stat === 'creative' && hasCard('imaginative')) m += 0.15;
   if (stat === 'inquiry' && hasCombo('curious', 'neat')) m += 0.2;
+  m = Math.min(m, 1.3); // 성격 카드 보너스는 모두 합쳐 +30%까지
   if (stat === S.talent) m *= (S.genius && !S.talentSleep) ? 1.6 : 1.25;
   if (S.life.happy < 30) m *= 0.8;
   return m;
 }
-// 높을수록 천천히 오른다: 0~39 그대로, 40~69는 70%, 70 이상은 40%
-function slow(v) { return v < 40 ? 1 : v < 70 ? 0.7 : 0.4; }
+// 높을수록 천천히 오른다: 0~39 그대로, 40~69는 70%, 70~84는 40%, 85 이상은 25%
+function slow(v) { return v < 40 ? 1 : v < 70 ? 0.7 : v < 85 ? 0.4 : 0.25; }
+// 삶의 지표도 높을수록 덜 오른다: 0~59 그대로, 60~74는 70%, 75~89는 40%, 90 이상은 20%
+function lifeSlow(v) { return v < 60 ? 1 : v < 75 ? 0.7 : v < 90 ? 0.4 : 0.2; }
+// 학기마다 지표가 조금씩 줄어든다. 높을수록 더 줄어서 늘 꽉 차 있지는 않는다.
+function lifeDrop(v, base) { return base + (v >= 85 ? 3 : v >= 70 ? 2 : v >= 55 ? 1 : 0); }
 function addStat(stat, v, extra = 1) {
   if (!v) return;
   const before = S.stats[stat];
@@ -139,6 +146,7 @@ function addLife(k, v) {
   }
   if (k === 'happy' && v < 0 && hasCard('funny')) v = Math.ceil(v / 2);
   const before = S.life[k];
+  if (v > 0) { const x = v * lifeSlow(before); v = Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0); if (!v) return; }
   S.life[k] = clamp(before + v, 0, k === 'money' ? 999 : 100);
   const d = S.life[k] - before;
   if (S.rep && d) S.rep.life[k] = (S.rep.life[k] || 0) + d;
@@ -417,6 +425,7 @@ const PHASES = {
       ${isThought ? `<h2>💭 ${esc(S.name)}의 생각</h2><div class="bubble">${fill(ev.title)}</div>` : `<h2>${fill(ev.title)}</h2>`}
       <div class="answer-list">${ev.choices.map((c, i) => {
         const ok = !c.req || c.req(S);
+        if (!ok && c.hide) return '';
         return `<button class="choice ${ok ? '' : 'locked'}" data-a="choose" data-v="${i}" ${ok ? '' : 'disabled'}>${fill(c.t)}${c.dice ? `<small>🎲 주사위 판정 · ${statIcon(c.dice.stat)}${statName(c.dice.stat)}</small>` : ''}${!ok ? `<small>🔒 ${c.reqText}</small>` : ''}</button>`;
       }).join('')}</div></div>`;
   },
@@ -643,6 +652,7 @@ function pickEvent() {
     const it = pick(WANT_ITEMS.filter(x => age2 >= x.minAge && age2 <= x.maxAge && !S.purchases.includes(x.name)).concat([]) || WANT_ITEMS) || WANT_ITEMS[0];
     Object.assign(S.cur, { item: it.name, itemIcon: it.icon, itemPrice: it.price });
   }
+  if (ev.id === 'newYear') S.cur.gift = (NEW_YEAR_MONEY.find(x => age <= x.maxAge) || NEW_YEAR_MONEY[NEW_YEAR_MONEY.length - 1]).won;
   if (ev.id === 'transfer') S.friends[friend].moved = true;
   S.phase = 'event'; save(); render();
 }
@@ -723,6 +733,13 @@ function moneyAction(act) {
   if (act === 'dropGoal') S.goal = null;
   if (act === 'bankAll') { w.savings += w.cash; S.rep.msgs.push(`🏦 저금통의 ${won(w.cash)}을 통장에 넣었다.`); w.cash = 0; }
   if (act === 'bankHalf') { const h = Math.round(w.cash / 2 / 1000) * 1000; w.savings += h; w.cash -= h; S.rep.msgs.push(`🏦 ${won(h)}을 통장에 넣었다.`); }
+  if (act === 'giftBank' || act === 'giftHalf' || act === 'giftCash') {
+    const g = c.gift || 0, toBank = act === 'giftBank' ? g : act === 'giftHalf' && S.flags.bank ? Math.round(g / 2 / 1000) * 1000 : 0;
+    const spend = act === 'giftHalf' ? Math.round(g / 2 / 1000) * 1000 : 0;
+    w.gifts += g; w.savings += toBank; w.cash += g - toBank - spend; w.spent += spend;
+    if (S.rep) S.rep.cash = (S.rep.cash || 0) + g - toBank - spend;
+    S.rep.msgs.push(`🧧 세뱃돈 ${won(g)}${toBank ? ` 중 ${won(toBank)}을 통장에 넣었다.` : '을 받았다.'}`);
+  }
   if (act === 'donate10' || act === 'donate5') {
     const amt = act === 'donate10' ? 10000 : 5000;
     w.cash -= amt; w.donated += amt; S.donations++;
@@ -812,17 +829,17 @@ function endTurn() {
   const got = allowanceOf(age) * 6;
   const used = Math.round(got * (S.budgetTurn ? SPEND_RATE_BUDGET : SPEND_RATE) / 1000) * 1000;
   S.wallet.received += got; S.wallet.spent += used;
-  addCash(got - used);
-  S.rep.stories.push(`💰 용돈 ${won(got)}을 받아 ${won(used)}을 썼다.${S.budgetTurn ? ' 용돈기입장 덕분에 덜 썼다.' : ''}`);
+  if (S.flags.autoSave) S.wallet.savings += got - used; else addCash(got - used);
+  S.rep.stories.push(`💰 용돈 ${won(got)}을 받아 ${won(used)}을 썼다.${S.budgetTurn ? ' 용돈기입장 덕분에 덜 썼다.' : ''}${S.flags.autoSave ? ` 남은 ${won(got - used)}은 통장에 넣었다.` : ''}`);
   S.budgetTurn = false;
   // 통장 이자는 1년(2학기)마다
   if (S.flags.bank && semOf(S.turn) === 2 && S.wallet.savings > 0) {
     const it = Math.round(S.wallet.savings * BANK_RATE / 10) * 10;
     if (it > 0) { S.wallet.savings += it; S.wallet.interest += it; S.rep.stories.push(`🏦 통장에 이자 ${won(it)}이 붙었다.`); }
   }
-  addLife('health', -1);
-  addLife('happy', -2);
-  if (!S.rep.socialUp && !hasCombo('active', 'warm')) addLife('social', -2);
+  addLife('health', -lifeDrop(S.life.health, 0));
+  addLife('happy', -lifeDrop(S.life.happy, 1));
+  addLife('social', -(S.rep.socialUp || hasCombo('active', 'warm') ? lifeDrop(S.life.social, 0) : lifeDrop(S.life.social, 1)));
   if (S.pet) addLife('happy', 1);
   S.friends.forEach((f, i) => { if (!f.moved) addFriend(i, -1); });
   // 성격 카드 성장
@@ -917,7 +934,7 @@ function finish() {
   if (S.flags.reunion) give('reunion');
   if (S.fights > 0 && S.fightsOk >= S.fights) give('peace');
   if (S.happySum / TURNS >= 70) give('smile');
-  if (S.healthSum / TURNS >= 70) give('strong');
+  if (S.healthSum / TURNS >= 67) give('strong');
   if (netWorth() >= 1000000) give('saver');
   if (S.flags.goalGetter) give('goalGetter');
   if (S.donations >= 3) give('giver');

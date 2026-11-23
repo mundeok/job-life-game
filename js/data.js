@@ -213,9 +213,9 @@ const ACTIVITIES = [
     story: ['방울토마토가 빨갛게 익었다.', '상추 씨앗이 싹을 틔웠다.'] },
   { id: 'science', name: '과학 실험', icon: '🔬', st: { inquiry: 4 }, life: { happy: 1 },
     story: ['식초와 베이킹소다로 화산을 터뜨렸다.', '현미경으로 양파 세포를 관찰했다.', '자석이 왜 붙는지 실험해 봤다.'] },
-  { id: 'read', name: '독서', icon: '📖', st: { inquiry: 3, creative: 1 }, life: {},
+  { id: 'read', name: '독서', icon: '📖', st: { inquiry: 2, creative: 2 }, life: {},
     story: ['도서관에서 책을 세 권 빌려 다 읽었다.', '위인전을 읽고 독서 기록장을 썼다.'] },
-  { id: 'coding', name: '코딩', icon: '💻', minAge: 9, st: { inquiry: 3, creative: 2 }, life: {},
+  { id: 'coding', name: '코딩', icon: '💻', minAge: 9, st: { inquiry: 2, creative: 1, detail: 2 }, life: {},
     story: ['블록 코딩으로 미로 게임을 만들었다.', '처음으로 프로그램이 오류 없이 돌아갔다.'] },
   { id: 'draw', name: '그림 그리기', icon: '🎨', st: { creative: 4 }, life: { happy: 1 },
     story: ['스케치북 한 권을 그림으로 가득 채웠다.', '창밖 풍경을 수채화로 그렸다.'] },
@@ -223,7 +223,7 @@ const ACTIVITIES = [
     story: ['피아노로 좋아하는 노래를 끝까지 쳤다.', '리코더 합주에서 내 파트를 맡았다.'] },
   { id: 'cook', name: '요리 돕기', icon: '🍳', minAge: 9, st: { creative: 2, body: 1, care: 1 }, life: { happy: 1 },
     story: ['가족에게 계란말이를 만들어 줬다.', '김밥 재료를 썰고 돌돌 말았다.'] },
-  { id: 'video', name: '영상 만들기', icon: '🎬', minAge: 11, st: { creative: 3, lead: 1 }, life: { happy: 1 },
+  { id: 'video', name: '영상 만들기', icon: '🎬', minAge: 11, st: { creative: 2, lead: 2 }, life: { happy: 1 },
     story: ['학교생활 브이로그를 찍어 편집했다.', '친구들과 짧은 영화를 찍었다.'] },
   { id: 'volunteer', name: '봉사활동', icon: '🤲', minAge: 9, st: { care: 4 }, life: { social: 1 },
     story: ['동네 공원 쓰레기를 주웠다.', '복지관 어르신께 말벗이 되어 드렸다.'] },
@@ -239,9 +239,9 @@ const ACTIVITIES = [
     story: ['용돈기입장을 쓰며 군것질을 줄였다.', '용돈기입장으로 한 달 지출을 정리했다.'] },
   { id: 'tidy', name: '정리정돈', icon: '🧹', st: { detail: 3 }, life: { happy: 1 },
     story: ['책상 서랍을 깔끔하게 정리했다.', '방 청소를 하다가 잃어버린 물건을 찾았다.'] },
-  { id: 'study', name: '학원·문제집 공부', icon: '✏️', st: { inquiry: 2, detail: 2 }, life: { happy: -3 },
+  { id: 'study', name: '학원·문제집 공부', icon: '✏️', st: { inquiry: 1, detail: 3 }, life: { happy: -3 },
     story: ['문제집 한 권을 끝까지 풀었다.', '학원에서 늦게까지 공부했다.'] },
-  { id: 'game', name: '게임하기', icon: '🎮', st: { inquiry: 1, body: 1 }, life: { happy: 4, health: -2 }, rest: true, bore: true,
+  { id: 'game', name: '게임하기', icon: '🎮', st: { inquiry: 1 }, life: { happy: 4, health: -2 }, rest: true, bore: true,
     story: ['좋아하는 게임에서 새 단계를 깼다.', '친구들과 게임 대결을 했다.'] },
   { id: 'play', name: '친구와 놀기', icon: '🛝', st: {}, life: { social: 3, happy: 3 }, rest: true, bore: true, friend: true,
     story: ['{friend}와 해가 질 때까지 놀았다.', '{friend}와 분식집에서 떡볶이를 먹었다.', '{friend}와 자전거를 타고 동네를 돌았다.'] },
@@ -386,6 +386,13 @@ const SPEND_RATE = 0.7;        // 용돈 중 간식·준비물 등으로 저절�
 const SPEND_RATE_BUDGET = 0.5; // 용돈기입장을 쓴 학기의 비율
 const BANK_RATE = 0.02;        // 어린이 통장 1년 이자율 (2학기마다 붙어요)
 const LIFE_MONEY_WON = 2000;   // 이벤트의 돈 +1 = 2,000원
+// 설날 세뱃돈: 나이별로 받는 금액(원)
+const NEW_YEAR_MONEY = [
+  { maxAge: 10, won: 50000 },
+  { maxAge: 13, won: 100000 },
+  { maxAge: 16, won: 150000 },
+  { maxAge: 19, won: 200000 },
+];
 
 // 사고 싶은 물건 (나이에 맞는 것만 나와요)
 const WANT_ITEMS = [
