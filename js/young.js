@@ -423,7 +423,7 @@ function examInfo(kind) {
   const j = job(jid), parts = [];
   let b = Math.floor(S.stats[j.main] / 25); parts.push(`${statName(j.main)} ${b}`);
   if (canDo(j)) { b += 1; parts.push('준비 완료 1'); }
-  const exp = typeof careerDone === 'function' ? careerDone(jid) : 0;
+  const exp = typeof careerDone === 'function' ? careerDone(jid).length : 0;
   if (exp >= 3) { b += 1; parts.push('꿈 경험 1'); }
   if ((S.portfolio || []).length >= 10) { b += 1; parts.push('포트폴리오 1'); }
   if (!pathOk(y.path, jid)) { b -= 2; parts.push('다른 길로 도전 -2'); }
