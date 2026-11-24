@@ -463,3 +463,4 @@ h3 { font-size: 20px; }
 .early-box { margin-top: 8px; padding: 8px 10px; background: #fff4e0; border-radius: 10px; font-size: 13px; line-height: 1.5; text-align: left; }
 .early-box ul { margin: 4px 0 0; padding-left: 4px; list-style: none; }
 .hex-wrap:has(.stat-job-note) { display: block; }
+.hobby-box { margin-top: 8px; padding: 8px 10px; background: #eef6f1; border-radius: 10px; font-size: 13px; line-height: 1.5; text-align: left; }
