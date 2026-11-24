@@ -284,7 +284,7 @@ function renderSetup() {
       <div class="answer-list">${q.a.map((a, i) => `<button class="choice" data-a="answer" data-v="${i}">${a.t}</button>`).join('')}</div></div>`;
   }
   $app.innerHTML = `<div class="screen">${dots}${body}</div>`;
-  const nm = document.getElementById('nm'); if (nm) nm.addEventListener('input', e => st.name = e.target.value.trim());
+  const nm = document.getElementById('nm'); if (nm) { nm.addEventListener('input', e => st.name = e.target.value.trim()); nm.addEventListener('focus', () => setTimeout(() => nm.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)); }
 }
 
 function renderBirth() {

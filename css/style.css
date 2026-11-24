@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #f4f1ea;
   --panel: #fffdf8;
   --ink: #23302b;
@@ -28,7 +29,8 @@ body {
   user-select: none;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
-input { font: inherit; }
+input { font: inherit; color: var(--ink); -webkit-text-fill-color: var(--ink); -webkit-user-select: text; user-select: text; background: #fff; }
+input::placeholder { color: #9aa39f; -webkit-text-fill-color: #9aa39f; }
 
 #app { min-height: 100%; }
 
@@ -464,3 +466,4 @@ h3 { font-size: 20px; }
 .early-box ul { margin: 4px 0 0; padding-left: 4px; list-style: none; }
 .hex-wrap:has(.stat-job-note) { display: block; }
 .hobby-box { margin-top: 8px; padding: 8px 10px; background: #eef6f1; border-radius: 10px; font-size: 13px; line-height: 1.5; text-align: left; }
+.ps-row > :last-child { white-space: nowrap; padding-left: 8px; }
