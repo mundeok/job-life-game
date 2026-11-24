@@ -164,3 +164,28 @@ yaRollStart = function (kind) {
   }
   return _yaRollStartE.apply(this, arguments);
 };
+
+// ---------- 조건이 잘 보이게 (2026-11-24 선생님: "학생이어도 직업을 빠르게 갖는 조건이 중요") ----------
+const EARLY_AGE = { idol: '15~17살', actor: '15~17살', athlete: '14~16살', gamer: '16~18살' };
+function earlyRuleText(jid) {
+  const E = EARLY[jid], j = job(jid);
+  return `⏰ 일찍 시작하는 직업이에요. 보통 ${EARLY_AGE[jid]}에 ${E.test}에 붙어 ${E.role}이(가) 되고, 스무 살쯤 ${E.pro}에 도전해요. ` +
+    `유리한 조건: ${statIcon(j.main)}${BASE_STAT ? BASE_STAT[j.main].short : statName(j.main)} 75 이상, ${statIcon(j.sub)}${BASE_STAT ? BASE_STAT[j.sub].short : statName(j.sub)} 60 이상, 꿈 경험 카드 2장, 대회·팀 경험.`;
+}
+const _jobDetailE = jobDetail;
+jobDetail = function (j) {
+  const html = _jobDetailE.apply(this, arguments);
+  return j && EARLY[j.id] ? html + `<div class="early-box">${earlyRuleText(j.id)}</div>` : html;
+};
+function earlyBox() {
+  const jid = S.dream; if (!EARLY[jid] || S.wk) return '';
+  const E = EARLY[jid], age = S.ya ? 20 : ageOf(S.turn);
+  if (S.flags.trainee === jid) return `<div class="early-box">✅ ${E.icon} ${E.role}이에요! 20살에 ${E.pro}에 도전해요 (보너스 +2).</div>`;
+  if (S.ya) return '';
+  const j = job(jid), main = S.stats[j.main];
+  const rows = [{ ok: main >= 75, txt: `${statIcon(j.main)}${statName(j.main)} ${main} / 75` }].concat(earlyParts(jid).map(p => ({ ok: p.ok, txt: p.txt + ' · ' + p.need })));
+  const when = age < 16 ? `16살에 ${E.test}이(가) 열려요 (${16 - age}년 남음)` : age === 16 || age === 17 ? `지금 ${E.test} 시기예요` : `18살에 마지막으로 한 번 더 도전할 수 있어요`;
+  return `<div class="early-box"><b>⏰ 일찍 시작하는 길</b><br>${when}<ul>${rows.map(r => `<li>${r.ok ? '✅' : '⬜'} ${r.txt}</li>`).join('')}</ul></div>`;
+}
+const _hopeLineE = hopeLine;
+hopeLine = function () { return _hopeLineE.apply(this, arguments) + (S && S.dream && UI && S.phase !== 'dream' ? earlyBox() : ''); };
