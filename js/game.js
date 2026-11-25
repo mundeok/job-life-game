@@ -89,11 +89,11 @@ function won(n) {
   const eok = Math.floor(n / 100000000), man = Math.floor(n % 100000000 / 10000), rest = n % 10000;
   let s = eok ? `${eok.toLocaleString('ko-KR')}억` : '';
   if (man) s += `${s ? ' ' : ''}${man.toLocaleString('ko-KR')}만`;
-  if (eok) return `${neg ? '-' : ''}${s} 원`;
+  if (eok) return `${neg ? '-' : ''}${s} 원`.replace(/ /g, '\u00A0');
   const ch = Math.floor(rest / 1000), r = rest % 1000;
   if (ch) s += `${s ? ' ' : ''}${ch}천`;
   if (r) s += `${s ? ' ' : ''}${r}`;
-  return `${neg ? '-' : ''}${s} 원`;
+  return `${neg ? '-' : ''}${s} 원`.replace(/ /g, '\u00A0'); // 금액 중간에서 줄이 바뀌지 않게(붙는 빈칸)
 }
 function allowanceOf(age) {
   const m = (ALLOWANCE.find(a => age <= a.maxAge) || ALLOWANCE[ALLOWANCE.length - 1]).monthly;
@@ -104,6 +104,15 @@ function addCash(v) {
   if (!v) return;
   S.wallet.cash = Math.max(0, S.wallet.cash + v);
   if (S.rep) S.rep.cash = (S.rep.cash || 0) + v;
+}
+// 현금이 모자라면 통장에서 꺼내 낸다(2026-11-25). 남은 모자란 돈을 돌려준다.
+function canPay(c) { return S.wallet.cash + S.wallet.savings >= c; }
+function payFrom(c) {
+  if (!c || c <= 0) return 0;
+  const a = Math.min(c, S.wallet.cash); addCash(-a);
+  const b = Math.min(c - a, S.wallet.savings);
+  if (b > 0) { S.wallet.savings -= b; if (S.rep) S.rep.stories.push(`🏦 현금이 모자라 통장에서 ${won(b)}을 꺼냈다.`); }
+  return c - a - b;
 }
 function netWorth() { return S.wallet.cash + S.wallet.savings + (S.wallet.house || 0) - (S.wallet.debt || 0); }
 function discover(id) {
@@ -154,8 +163,8 @@ function addLife(k, v) {
   if (!v) return;
   if (k === 'money') {
     const amt = v * LIFE_MONEY_WON;
-    if (amt > 0) S.wallet.gifts += amt; else S.wallet.spent += -amt;
-    addCash(amt); return;
+    if (amt > 0) { S.wallet.gifts += amt; addCash(amt); } else { S.wallet.spent += -amt; payFrom(-amt); }
+    return;
   }
   if (k === 'happy' && v < 0 && hasCard('funny')) v = Math.ceil(v / 2);
   const before = S.life[k];
@@ -233,8 +242,8 @@ function newGame(setup) {
 
 // ---------- 화면 그리기 ----------
 function render() {
+  if (UI.screen === 'book') return renderBook(); // 시작 화면(S 없음)에서도 도감이 열리게
   if (!S || UI.screen === 'title') return renderTitle();
-  if (UI.screen === 'book') return renderBook();
   if (S.phase === 'end') return renderEnd();
   if (S.phase === 'birth') return renderBirth();
   renderGame();
@@ -318,7 +327,7 @@ function hexSvg(cur, start) {
     return `<text x="${px}" y="${py}" text-anchor="middle" font-size="13" fill="#23302b" font-weight="700">${x.icon}${x.short}</text>
             <text x="${px}" y="${py + 15}" text-anchor="middle" font-size="12" fill="#5d6b65">${cur[x.id]}${!start && d[x.id] > 0 ? ` <tspan fill="#3a8d5c" font-weight="700">+${d[x.id]}</tspan>` : ''}</text>`;
   }).join('');
-  return `<svg viewBox="0 0 300 290" role="img" aria-label="능력치 육각형">${rings}${axes}
+  return `<svg viewBox="-6 -14 312 306" role="img" aria-label="능력치 육각형">${rings}${axes}
     ${start ? `<polygon points="${poly(start)}" fill="rgba(232,145,58,.15)" stroke="#e8913a" stroke-dasharray="4 3"/>` : ''}
     <polygon class="hex-shape" points="${poly(cur)}" fill="rgba(47,111,94,.28)" stroke="#2f6f5e" stroke-width="2"/>${labels}</svg>`;
 }
@@ -558,7 +567,7 @@ function cardView(c, j) {
     <button class="hc-main" data-a="card" data-v="${c.k}">
       ${tag ? `<span class="hc-tag">${tag}</span>` : ''}
       <span class="hc-ic">${d.icon}</span><span class="hc-nm">${name}</span>${lvName ? `<span class="hc-lv">Lv${cardLevel(c.id) + 1} ${lvName}</span>` : ''}<span class="hc-ef">${ef.join(' ')}</span>
-      ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}${d.opp && !on ? `<span class="hc-warn">${typeof oppCostOk === 'function' && !oppCostOk(d) ? '💰 현금이 모자라요' : (d.career ? (d.explore ? '새 직업을 알게 돼요' : '꿈 로드맵에 ✅로 쌓여요') : '이번 학기만 · 한 번뿐')}</span>` : ''}
+      ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}${d.opp && !on ? `<span class="hc-warn">${typeof oppCostOk === 'function' && !oppCostOk(d) ? '💰 돈이 모자라요' : (d.career ? (d.explore ? '새 직업을 알게 돼요' : '꿈 로드맵에 ✅로 쌓여요') : '이번 학기만 · 한 번뿐')}</span>` : ''}
     </button>
     ${!on && !d.opp ? `<button class="hc-pin ${kept ? 'on' : ''}" data-a="keep" data-v="${c.k}" aria-label="다음 학기로 남기기">📌</button>` : ''}
   </div>`;
@@ -850,14 +859,16 @@ function interestTest() {
 
 function diceBonus(d) {
   const parts = [], base = Math.floor(S.stats[d.stat] / 25);
-  if (base) parts.push(`${statName(d.stat)} ${base}`);
+  if (base) parts.push(`${statName(d.stat)} ${S.stats[d.stat]}점 → ${base} (25점마다 1)`);
   let total = base;
   if (d.kind === 'contest' && hasCard('challenge')) { total++; parts.push('도전적인 1'); }
   if (d.kind === 'speech' && hasCard('brave')) { total++; parts.push('용기 있는 1'); }
   if (d.kind === 'speech' && hasCombo('calm', 'brave')) { total += 2; parts.push('차분한 발표왕 2'); }
   return { total, parts };
 }
-const dieFace = n => ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][clamp(n, 1, 6) - 1];
+// 주사위 눈을 그림(SVG)으로: 기기에 따라 ⚀ 글자가 □로 깨지는 것을 막는다
+const DIE_PIPS = [[[50, 50]], [[28, 28], [72, 72]], [[28, 28], [50, 50], [72, 72]], [[28, 28], [72, 28], [28, 72], [72, 72]], [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]]];
+const dieFace = n => `<svg class="die-svg" viewBox="0 0 100 100" width="1em" height="1em" role="img" aria-label="주사위 ${clamp(n, 1, 6)}"><rect x="5" y="5" width="90" height="90" rx="18" fill="#fff" stroke="#2f6f5e" stroke-width="6"/>${DIE_PIPS[clamp(n, 1, 6) - 1].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${n === 1 ? '#d9534f' : '#23302b'}"/>`).join('')}</svg>`;
 function rollDice() {
   const d = S.cur.dice, b = diceBonus(d).total;
   let roll = rnd(6) + 1, reroll = false;
@@ -1046,7 +1057,7 @@ function drawLuck(ticket) {
   else if (card.special === 'awaken') { S.talentFound = true; addStat(S.talent, 12); effText = `${statName(S.talent)} 재능이 활짝!`; }
   else if (card.special === 'world') { addStat(topStat(), 10); addLife('happy', 10); effText = '최고의 경험을 했어요!'; }
   else applyEff(card);
-  if (!effText) effText = [...Object.keys(card.st || {}).map(k => `${statName(k)} +${card.st[k]}`), ...Object.keys(card.life || {}).map(k => k === 'money' ? `용돈 ${won(card.life[k] * LIFE_MONEY_WON)}` : `${statName(k)} +${card.life[k]}`)].join(', ');
+  if (!effText) effText = [...Object.keys(card.st || {}).map(k => `${statName(k)} ${card.st[k] > 0 ? '+' : ''}${card.st[k]}`), ...Object.keys(card.life || {}).map(k => k === 'money' ? `용돈 ${won(card.life[k] * LIFE_MONEY_WON)}` : `${statName(k)} ${card.life[k] > 0 ? '+' : ''}${card.life[k]}`)].join(', ');
   if (grade === 'legend') { S.legend = true; S.log.push({ age: ageOf(Math.max(0, S.turn)), t: `🌟 전설 행운 카드 "${card.name}"` }); }
   S.rep = keep;
   S.cur.result = { grade, icon: card.icon, name: card.name, effText };
@@ -1124,7 +1135,7 @@ function renderEnd() {
   const doneDream = S.wk && dj && S.wk.jobs.includes(dj.id);
   const friendLine = f => {
     const fj = job(f.dream);
-    if (lastAge >= 60) return f.score >= 70 ? `${f.name}(우정 ${f.score}): ${fj.name}의 꿈을 꾸던 친구와 평생 우정을 나눴어요.` : `${f.name}(우정 ${f.score}): 가끔 안부를 주고받으며 지냈어요.`;
+    if (lastAge >= 60) { const aj = f.job && typeof wjob === 'function' ? wjob(f.job) : fj; return f.score >= 70 ? `${f.name}(우정 ${f.score}): ${aj.icon} ${aj.name}(으)로 일한 친구와 평생 단짝으로 지냈어요.` : f.score >= 40 ? `${f.name}(우정 ${f.score}): ${aj.icon} ${aj.name}(으)로 일했어요. 명절마다 연락하며 지냈어요.` : f.score >= 20 ? `${f.name}(우정 ${f.score}): ${aj.icon} ${aj.name}(으)로 일했어요. 동창회에서 가끔 반갑게 만났어요.` : `${f.name}(우정 ${f.score}): ${aj.icon} ${aj.name}(으)로 일했대요. 소식을 건너 들었어요.`; }
     if (f.moved) return `${f.name}: 전학 간 뒤 ${fj.name}을(를) 꿈꾸며 지내고 있대요.`;
     return f.score >= 70 ? `${f.name}(우정 ${f.score}): ${fj.name}의 꿈을 향해 함께 졸업했어요. 앞으로도 단짝이에요!` : `${f.name}(우정 ${f.score}): ${fj.name}이(가) 되려고 준비 중이에요.`;
   };
@@ -1142,10 +1153,10 @@ function renderEnd() {
         ${dj && typeof careerEndList === 'function' ? careerEndList(dj) + hopeLine() : ''}
         <h3 style="margin-top:12px">💡 ${S.wk ? '이런 직업도 잘 어울렸을 거예요' : '너에게 잘 어울리는 직업'}</h3>
         ${recs.map(j => `<div>${j.icon} ${j.name} ${canDo(j) ? '<span class="chip up">도전 가능</span>' : ''}</div>`).join('')}
-        ${child ? `<p class="muted" style="margin-top:10px">어릴 적 꿈: ${child.icon} ${child.name}${dj && child.id === dj.id ? ' → 지금도 같은 꿈이에요!' : ''}</p>` : ''}</div>
+        ${child ? `<p class="muted" style="margin-top:10px">어릴 적 꿈: ${child.icon} ${child.name}${S.wk ? (S.wk.jobs.includes(child.id) ? ' → 어릴 적 꿈을 끝내 이뤄 냈어요!' : dj && child.id === dj.id ? ' → 어릴 적 꿈을 평생 마음에 품고 살았어요.' : '') : dj && child.id === dj.id ? ' → 지금도 같은 꿈이에요!' : ''}</p>` : ''}</div>
       <div class="card"><h3>📜 나의 연표</h3><div class="timeline">${S.log.map(l => `<div><b>${l.age}살</b><span>${l.t}</span></div>`).join('')}</div></div>
       <div class="card"><h3>💌 10살의 타임캡슐</h3>${S.capsule ? `<div class="letter">미래의 나는 <b>${job(S.capsule.job).name}</b>이(가) 되어 있을 거야.<br>${S.capsule.text ? `"${esc(S.capsule.text)}"` : ''}</div>
-        <p class="muted">${dj && S.capsule.job === dj.id ? '10살 때의 꿈을 지금도 이어 가고 있어요!' : '그때와 지금의 꿈을 비교해 보세요.'}</p>` : '<p class="muted">타임캡슐이 없어요.</p>'}
+        <p class="muted">${S.wk ? (S.wk.jobs.includes(S.capsule.job) ? '10살 때의 꿈을 끝내 이뤄 냈어요!' : '10살 때와 다른 길을 걸었어요. 그 길도 소중한 내 길이었어요.') : dj && S.capsule.job === dj.id ? '10살 때의 꿈을 지금도 이어 가고 있어요!' : '그때와 지금의 꿈을 비교해 보세요.'}</p>` : '<p class="muted">타임캡슐이 없어요.</p>'}
         <h3 style="margin-top:12px">👫 친구들은 어떻게 지낼까?</h3>${S.friends.map(f => `<div style="font-size:15px">${friendLine(f)}</div>`).join('')}</div>
       ${moneyEndCard()}
       ${typeof portfolioCard === 'function' ? portfolioCard() : ''}
@@ -1233,7 +1244,7 @@ const ACTIONS = {
   card(v) {
     const p = UI.plan || (UI.plan = []), i = p.indexOf(v);
     if (i >= 0) p.splice(i, 1);
-    else if ((() => { const hc = S.hand.find(x => x.k === v), d = hc && cardDef(hc); return d && d.opp && typeof oppCostOk === 'function' && !oppCostOk(d); })()) toast('현금이 모자라서 이 카드는 낼 수 없어요');
+    else if ((() => { const hc = S.hand.find(x => x.k === v), d = hc && cardDef(hc); return d && d.opp && typeof oppCostOk === 'function' && !oppCostOk(d); })()) toast('현금과 통장을 합쳐도 돈이 모자라서 이 카드는 낼 수 없어요');
     else if (p.length < energyNow()) { p.push(v); if (UI.keep === v) UI.keep = null; }
     else toast('에너지가 부족해요. 고른 카드를 하나 빼 보세요');
     refreshPlay();

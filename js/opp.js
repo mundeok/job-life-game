@@ -1,6 +1,6 @@
 // 이번 학기 기회 카드 (2026-11-23)
 // 실제 학교 달력·방학·지역·가족에 맞춘 구체적인 카드. 한 판에 한 번만 쓸 수 있고(⏳), 안 쓰면 그 학기가 지나면 사라진다.
-// 돈이 드는 카드(cost)는 지갑의 현금으로 내고, 모자라면 낼 수 없다.
+// 돈이 드는 카드(cost)는 현금으로 내고, 모자라면 통장에서 꺼내 낸다(canPay·payFrom). 합쳐도 모자라면 낼 수 없다.
 // a: [최소 나이, 최대 나이], m: 1·2학기(0이면 아무 때나), tag: 카드 위 표시, region·family: 그 지역·가족일 때만
 // (hand.js 다음에 불러와요)
 'use strict';
@@ -106,7 +106,7 @@ function oppDeal(room) {
 function oppUse(d) {
   (S.oppUsed = S.oppUsed || {})[d.id] = 1;
   const c = costOf(d);
-  if (c && S.wallet.cash >= c) { addCash(-c); S.wallet.spent += c; S.rep.stories.push(`💸 ${d.name}에 ${won(c)}을 냈다.${c < d.cost ? ' (부모님이 절반을 보태 주셨다)' : ''}`); }
+  if (c && canPay(c)) { payFrom(c); S.wallet.spent += c; S.rep.stories.push(`💸 ${d.name}에 ${won(c)}을 냈다.${c < d.cost ? ' (부모님이 절반을 보태 주셨다)' : ''}`); }
 }
 function costOf(d) { return typeof oppCost === 'function' ? oppCost(d) : (d.cost || 0); }
-function oppCostOk(d) { return !d.cost || S.wallet.cash >= costOf(d); }
+function oppCostOk(d) { return !d.cost || canPay(costOf(d)); }

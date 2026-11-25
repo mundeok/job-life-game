@@ -129,9 +129,9 @@ const WK_EVENTS = [
     { t: '함께 가정을 꾸린다', e: { partner: 1, life: { happy: 6, social: 3 } }, msg: '소중한 사람과 가족이 되었다.' },
     { t: '지금은 내 꿈과 일에 집중한다', e: { single: 1, perf: 1, life: { happy: 2 } }, msg: '나만의 속도로 살기로 했다.' }] },
   { id: 'wk_child', icon: '👶', w: 9, title: '아이를 키울지, 키운다면 어떻게 돌볼지 함께 이야기해요', cond: () => S.wk.partner && !S.wk.kids && !S.wk.childAsked && wkAge() >= 28 && wkAge() <= 46, choices: [
-    { t: '육아휴직을 한다', e: { kids: 1, leave: 1, life: { happy: 8, social: 3 } }, msg: '아이의 첫 걸음마를 곁에서 봤다.' },
+    { t: '육아휴직을 한다 (그동안 월급이 줄어요)', e: { kids: 1, leave: 1, life: { happy: 8, social: 3 } }, msg: '아이의 첫 걸음마를 곁에서 봤다.' },
     { t: '가족과 나눠서 돌보며 일을 계속한다', e: { kids: 1, share: 1, life: { happy: 4, health: -2 } }, msg: '바빴지만 가족 모두 함께 키웠다.' },
-    { t: '잠시 일을 쉬고 아이를 돌본다', e: { kids: 1, pause: 1, life: { happy: 9 } }, msg: '아이와 보낸 시간은 무엇과도 바꿀 수 없었다.' },
+    { t: '잠시 일을 쉬고 아이를 돌본다 (그동안 월급이 없어요)', e: { kids: 1, pause: 1, life: { happy: 9 } }, msg: '아이와 보낸 시간은 무엇과도 바꿀 수 없었다.' },
     { t: '집에서 일하거나 근무 시간을 줄인다 (월급 조금 줄어요)', e: { kids: 1, homeWork: 1, life: { happy: 5 } }, msg: '' },
     { t: '아이 없이 둘이서 사는 삶을 고른다', e: { life: { happy: 4, social: 2 } }, msg: '둘만의 여행과 취미를 즐기며 행복하게 지냈다.' }] },
   { id: 'wk_back', icon: '🔁', title: '다시 일터로 돌아왔어요. 적응이 필요해요', cond: () => S.wk.backDue, choices: [
@@ -209,12 +209,12 @@ function wkStartTurn() {
   if (w.paused) { S.rep.stories.push('🏡 일을 쉬며 아이를 돌봤다.'); }
   w.proj = null;
   w.evFriend = activeFriends().length ? pick(activeFriends()) : 0;
-  if (!w.paused && w.t % 3 === 1 && typeof WK_PROJECT !== 'undefined' && WK_PROJECT[w.job]) { w.projOpts = WK_PROJECT[w.job]; S.phase = 'wkProject'; save(); render(); return; }
+  if (!w.paused && w.t % 3 === 1 && typeof WK_PROJECT !== 'undefined' && WK_PROJECT[w.job]) { w.projOpts = typeof wkProjPick === 'function' ? wkProjPick() : WK_PROJECT[w.job]; S.phase = 'wkProject'; save(); render(); return; }
   wkDeal();
 }
 function wkDeal() {
   const w = S.wk, tasks = shuffle(WK_TASKS[w.job] || WK_TASKS.office).slice(0, 2).map((t, i) => `task:${(WK_TASKS[w.job] || WK_TASKS.office).indexOf(t)}`);
-  const gen = shuffle(WK_CARDS.filter(c => !c.need || (c.need === 'kids' ? w.kids : wkAge() >= 45))).slice(0, 3).map(c => c.id);
+  const gen = shuffle(WK_CARDS.filter(c => !c.need || (c.need === 'kids' ? w.kids && !w.kidOut : wkAge() >= 45))).slice(0, 3).map(c => c.id);
   const opp = typeof WK_OPP !== 'undefined' ? shuffle(WK_OPP.filter(o => !(w.oppUsed || []).includes(o.id) && wkAge() >= o.age[0] && wkAge() <= o.age[1] && (!o.need || (o.need === 'family' ? w.partner || w.kids : activeFriends().length > 0)))) : [];
   w.hand = w.paused ? shuffle(WK_CARDS.filter(c => !c.perf || c.id === 'w_skill')).slice(0, 5).map(c => c.id) : [...tasks, ...gen.slice(0, 2), ...(opp[0] ? ['opp:' + opp[0].id] : gen.slice(2, 3))];
   if (w.kids && !w.paused && !w.hand.includes('w_kids')) w.hand[w.hand.length - 1] = 'w_kids';
@@ -248,7 +248,7 @@ function wkApply(d, msgs) {
   if (d.filial) w.filial += d.filial;
   if (d.study) w.study = (w.study || 0) + 1;
   if (d.kidTime) w.kidTime = (w.kidTime || 0) + 1;
-  if (d.cash) { addCash(d.cash); if (d.cash < 0) S.wallet.spent += -d.cash; }
+  if (d.cash) { if (d.cash > 0) addCash(d.cash); else { payFrom(-d.cash); S.wallet.spent += -d.cash; } }
   if (d.invest) { const v = Math.min(S.wallet.cash, 8000000); addCash(-v); S.wallet.savings += v; S.flags.bank = true; if (v) msgs.push(`🏦 ${won(v)}을 적금에 넣었다.`); }
 }
 function wkPlanGo() {
@@ -383,6 +383,7 @@ function wkEndTurn() {
     if (win) { w.perf += 4; addLife('happy', 5); const bonus = 5000000 * (1 + w.level); addCash(bonus); S.wallet.received += bonus; w.projWin = (w.projWin || 0) + 1;
       st.push(`📌 「${w.proj.name}」 성공! (🎲${r} + ${P.bonus} = ${r + P.bonus}) 보너스 ${won(bonus)}을 받았다.`); moment('📌', `「${w.proj.name}」 성공!`, `🎲 ${r} + 보너스 ${P.bonus} = ${r + P.bonus}`); if (typeof portAdd === 'function') portAdd(`📌 ${w.proj.name} 성공`); }
     else { w.perf += 2; addStat(wjob(w.job).main, 3); st.push(`📌 「${w.proj.name}」은(는) 아쉽게 목표에 못 미쳤다. (🎲${r} + ${P.bonus} = ${r + P.bonus}) 그래도 ${statName(wjob(w.job).main)}이(가) 늘었다.`); }
+    (w.projDone = w.projDone || []).push(w.proj.name);
     w.proj = null;
   }
   wkRepay(st);
@@ -391,7 +392,7 @@ function wkEndTurn() {
   if (!w.paused && w.level < 3 && w.perf >= WK_PERF[w.level] && S.stats[wjob(w.job).main] >= WK_NEED[w.level]) {
     w.perf -= WK_PERF[w.level]; w.level++; const nm = wkLevelName();
     const gm = wkGrowMsg(w.job, w.level);
-    S.rep.notes.push(`🎉 ${gm}`); moment(wjob(w.job).icon, gm, `${wkAge()}살, 쌓아 온 노력이 인정받았어요.`); st.push(`🎉 ${gm}`);
+    moment(wjob(w.job).icon, gm, `${wkAge()}살, 쌓아 온 노력이 인정받았어요.`); st.push(`🎉 ${gm}`);
     S.log.push({ age: wkAge(), t: `🎉 ${nm}` }); if (typeof portAdd === 'function') portAdd(`🎉 ${wjob(w.job).name} · ${nm}`);
     if (w.job === 'politician' && w.level === 3) { S.flags.president = true; moment('🇰🇷', '대통령이 되었어요', '국민 모두를 위한 약속을 지켜 나가요.'); }
     if (w.level === 3) w.top = true;
@@ -518,7 +519,7 @@ function rtPlanGo() {
 function rtChoose(i) {
   const r = S.rt, ev = RT_EVENTS.find(e => e.id === r.ev), c = ev.choices[i];
   r.done.push(ev.id);
-  applyEff(c.e);
+  applyEff(c.e, { friend: S.wk.evFriend });
   if (c.mentorBack) r.mentorBack++; if (c.student) r.student++; if (c.learn) r.learn++; if (c.vol) r.vol++;
   S.rep.msgs.push(`${ev.icon} ${rtFill(c.msg)}`);
   rtEndTurn();
@@ -583,9 +584,9 @@ hud = function () {
 };
 function lifeChips(d) {
   const out = [];
-  for (const k in d.st || {}) out.push(`${statIcon(k)}+${d.st[k]}`);
+  for (const k in d.st || {}) out.push(`${statIcon(k)}${d.st[k] > 0 ? '+' : ''}${d.st[k]}`);
   for (const k in d.life || {}) out.push(`${LIFE.find(l => l.id === k).icon}${d.life[k] > 0 ? '+' : ''}${d.life[k]}`);
-  if (d.perf) out.push(`📈성과+${d.perf}`);
+  if (d.perf) out.push(`📈성과${d.perf > 0 ? '+' : ''}${d.perf}`);
   if (d.cash) out.push(`💰${d.cash > 0 ? '+' : ''}${won(d.cash)}`);
   if (d.mentor) out.push('🧑‍🏫후배');
   if (d.skill) out.push('🆕기술');
@@ -601,7 +602,7 @@ Object.assign(PHASES, {
   },
   wkRoll() {
     const R = S.wk.roll, j = job(R.job), b = Math.floor(S.stats[j.main] / 25) + 1 + (canDo(j) ? 1 : 0);
-    return `<div class="card event-card"><div class="ic">${j.icon}</div><h2>${typeof entryTitle === 'function' ? entryTitle(R.job) : j.road[4]}</h2><div class="dice">${R.r ? ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][R.r - 1] : '🎲'}</div>
+    return `<div class="card event-card"><div class="ic">${j.icon}</div><h2>${typeof entryTitle === 'function' ? entryTitle(R.job) : j.road[4]}</h2><div class="dice">${R.r ? dieFace(R.r) : '🎲'}</div>
       ${R.r ? `<div class="dice-math">🎲 ${R.r} + 보너스 ${b} = <b>${R.r + b}</b> (목표 7 이상)</div><h2>${R.r + b >= 7 ? '🎉 합격!' : '이번에도 아쉬워요. 회사에 다니며 다음 기회를 노려요'}</h2><button class="btn orange" data-a="wkRollDone">계속</button>`
         : `<p class="muted">보너스 ${b} (다시 도전 1 포함)</p><button class="btn orange" data-a="wkRoll">🎲 주사위 굴리기</button>`}</div>`;
   },
@@ -612,7 +613,7 @@ Object.assign(PHASES, {
       ${typeof wkNewsBox === 'function' ? wkNewsBox() : ''}${typeof wkFlowStrip === 'function' ? wkFlowStrip() : ''}${typeof paySlipBox === 'function' ? paySlipBox(S.wk.t === 0) : ''}${wkBlocker()}
       <div class="choice-grid">${w.hand.map(id => { const d = wkCard(id), on = sel.includes(id);
         return `<button class="choice ${on ? 'on' : ''}" data-a="wkPick" data-v="${id}"><span class="ic">${d.icon}</span>${wkFill(d.name)}${d.flow ? '<small style="display:block;color:var(--brand)">📅 이번 시기의 큰 일</small>' : d.task ? '<small style="display:block;color:var(--brand)">내 직업의 일</small>' : d.opp ? `<small style="display:block;color:var(--accent)">⏳ 이번 ${wkYrs()}년뿐${d.cost ? ` · ${won(d.cost)}` : ''}</small>` : ''}<small style="display:block" class="muted">${lifeChips(d)}</small></button>`; }).join('')}</div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn orange" data-a="wkPlanGo" ${sel.length ? '' : 'disabled'}>${wkYrs()}년 보내기 ▶</button></div></div>`;
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn orange" data-a="wkPlanGo" ${sel.length >= Math.min(en, w.hand.length) ? '' : 'disabled'}>${sel.length < Math.min(en, w.hand.length) ? `${Math.min(en, w.hand.length) - sel.length}개 더 골라요` : `${wkYrs()}년 보내기 ▶`}</button></div></div>`;
   },
   wkEvent() {
     const ev = wkEventDef();
@@ -628,7 +629,7 @@ Object.assign(PHASES, {
   wkProject() {
     const w = S.wk, P = wkProjInfo();
     return `<div class="card event-card"><div class="ic">📌</div><h2>${wkAge()}살, 큰 프로젝트를 맡아 볼래요?</h2>
-      <p>받으면 이번 ${wkYrs()}년 동안 고를 카드가 1개 줄어요. ${wkYrs()}년 뒤 🎲 주사위 + 보너스 ${P.bonus}(${statName(P.stat)}·직급·새 기술)가 ${P.target} 이상이면 성공!</p>
+      <p>받으면 이번 ${wkYrs()}년 동안 고를 카드가 1개 줄어요. ${wkYrs()}년 뒤 🎲 주사위 + 보너스 ${P.bonus}(${P.parts.join(' + ')})가 ${P.target} 이상이면 성공!${P.target > 8 ? ' 자리가 높아질수록 더 큰 일을 맡아 목표도 높아요.' : ''}</p>
       <div class="answer-list">${w.projOpts.map((nm, i) => `<button class="choice" data-a="wkProj" data-v="${i}">「${nm}」을(를) 맡는다<small>성공하면 📈성과 +4 · 😊+5 · 💰 보너스 / 실패해도 배움이 남아요</small></button>`).join('')}
         <button class="choice" data-a="wkProj" data-v="no">이번엔 맡지 않는다<small>카드를 평소대로 골라요</small></button></div></div>`;
   },
@@ -643,7 +644,7 @@ Object.assign(PHASES, {
     return `<div class="card"><h2>${rtAge()}~${rtAge() + 2}살 · 은퇴 후</h2><p class="muted">${en}개를 골라요. (건강할수록 많이 고를 수 있어요)</p>
       <div class="choice-grid">${r.hand.map(id => { const d = RT_CARDS.find(c => c.id === id), on = sel.includes(id);
         return `<button class="choice ${on ? 'on' : ''}" data-a="rtPick" data-v="${id}"><span class="ic">${d.icon}</span>${d.name}<small style="display:block" class="muted">${lifeChips(d)}</small></button>`; }).join('')}</div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn orange" data-a="rtPlanGo" ${sel.length ? '' : 'disabled'}>3년 보내기 ▶</button></div></div>`;
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn orange" data-a="rtPlanGo" ${sel.length >= Math.min(en, r.hand.length) ? '' : 'disabled'}>${sel.length < Math.min(en, r.hand.length) ? `${Math.min(en, r.hand.length) - sel.length}개 더 골라요` : '3년 보내기 ▶'}</button></div></div>`;
   },
   rtEvent() {
     const ev = RT_EVENTS.find(e => e.id === S.rt.ev);
@@ -733,5 +734,5 @@ function lifeEndCard() {
     <div>${jobsTxt}</div>
     <div>마지막 단계: ${wkLevelName()} (${(WK_LEVELS[w.job] || WK_LEVELS.office).length}단계 중 ${w.level + 1}단계)${w.secondName ? ` · 두 번째 진로: ${w.secondName}` : ''}</div>
     <div class="muted" style="font-size:15px">${w.partner ? '💞 가족과 함께' : w.single ? '🌿 나만의 속도로' : ''}${w.kids ? ' · 👶 아이를 키움' : ''}${w.house ? ' · 🏠 내 집 마련' : ''} · 🧑‍🏫 후배 ${w.mentor}번 가르침 · 🆕 새 기술 ${w.skill}번</div>
-    ${r ? `<h3 style="margin-top:12px">🌳 은퇴 후 (60살~)</h3><div style="font-size:15px">${[r.give ? `🎁 재능 기부 ${r.give}번` : '', r.secondLogged ? `🌳 ${r.second}` : '', r.learn ? `📚 평생 학습 ${r.learn}번` : '', r.vol ? `🙌 봉사 ${r.vol}번` : '', r.hometown ? '🌾 고향으로' : ''].filter(Boolean).join(' · ') || '편안하게 쉬며 지냈어요'}</div>` : ''}</div>`;
+    ${r ? `<h3 style="margin-top:12px">🌳 은퇴 후 (60살~)</h3><div style="font-size:15px">${(typeof rtSummary === 'function' && r.cnt ? rtSummary(r) : [r.give ? `🎁 재능 기부 ${r.give}번` : '', r.secondLogged ? `🌳 ${r.second}` : '', r.learn ? `📚 평생 학습 ${r.learn}번` : '', r.vol ? `🙌 봉사 ${r.vol}번` : '', r.hometown ? '🌾 고향으로' : ''].filter(Boolean).join(' · ')) || '편안하게 쉬며 지냈어요'}</div>` : ''}</div>`;
 }

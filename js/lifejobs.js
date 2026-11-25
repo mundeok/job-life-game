@@ -158,8 +158,11 @@ const WK_PROJECT = {
   caster: ['24시간 자선 방송', '방송 회사 만들기'], gamedev: ['새 게임 출시', '해외 출시'], escoach: ['세계 대회 도전', '새 팀 만들기'],
 };
 function wkProjInfo() {
-  const w = S.wk, j = wjob(w.job), b = Math.floor(S.stats[j.main] / 20) + (w.level >= 2 ? 1 : 0) + Math.min(2, Math.floor((w.skill || 0) / 2));
-  return { bonus: b, target: 8, stat: j.main };
+  const w = S.wk, j = wjob(w.job), sb = Math.floor(S.stats[j.main] / 20), lb = w.level >= 2 ? 1 : 0, kb = Math.min(2, Math.floor((w.skill || 0) / 2));
+  const parts = [`${statName(j.main)} ${S.stats[j.main]}점 → ${sb}`]; if (lb) parts.push(`직급 ${lb}`); if (kb) parts.push(`새 기술 ${kb}`);
+  // 2026-11-25: 후반에 주사위 1이 나와도 늘 성공하던 것을 막으려고 직급·나이에 따라 목표가 7~10으로 오른다
+  const target = 7 + Math.min(2, w.level) + (typeof wkAge === 'function' && wkAge() >= 45 ? 1 : 0);
+  return { bonus: sb + lb + kb, target, stat: j.main, parts };
 }
 
 // ---------- 한평생 숨은 엔딩 (성장기 숨은 엔딩보다 먼저 본다) ----------

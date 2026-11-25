@@ -194,7 +194,7 @@ const REAL_EVENTS = [
   { id: 'farFinal', icon: '🚌', title: '꿈과 관련된 큰 대회 본선이 멀리 도시에서 열려요', w: 5, once: true,
     cond: s => s.age >= 12 && s.dream && s.region !== 'city',
     choices: [
-      { t: '새벽 첫차를 타고 간다 (교통비 2만 원)', req: s => s.wallet.cash >= 20000, reqText: '현금 2만 원 필요', e: { dream: 4, life: { health: -2, money: -10 } }, msg: '버스에서 졸았지만 본선 무대는 정말 멋졌다.' },
+      { t: '새벽 첫차를 타고 간다 (교통비 2만 원)', req: s => canPay(20000), reqText: '돈 2만 원 필요', e: { dream: 4, life: { health: -2, money: -10 } }, msg: '버스에서 졸았지만 본선 무대는 정말 멋졌다.' },
       { t: '온라인 예선에 먼저 참가한다', e: { dream: 2, st: { detail: 1 } }, msg: '집에서 영상으로 예선에 참가했다.' },
       { t: '우리 지역 대회부터 나가 본다', e: { dream: 2, life: { social: 2 } }, msg: '지역 대회에서 같은 꿈을 꾸는 친구를 만났다.' },
     ] },

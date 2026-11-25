@@ -205,7 +205,7 @@ h3 { font-size: 20px; }
 .quiz-ox .btn { font-size: 40px; width: 140px; height: 120px; }
 
 /* 엔딩 */
-.end-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 16px 0; }
+.end-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 16px 0; align-items: start; }
 .timeline { display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
 .timeline div { display: grid; grid-template-columns: 54px 1fr; gap: 8px; }
 .timeline b { color: var(--brand); }
@@ -406,7 +406,7 @@ h3 { font-size: 20px; }
 .title-item.got.g-숨은 { border-color: var(--brand); background: var(--brand-soft); }
 .mission.small { padding: 8px 14px; font-size: 15px; margin-bottom: 10px; }
 .mprog { color: var(--accent); letter-spacing: 2px; white-space: nowrap; }
-.mission-opts .choice.dream { border-color: var(--accent); background: var(--accent-soft); }
+.mission-opts .choice.dream { border-style: dashed; } /* 2026-11-25: 주황 테두리가 이미 고른 것처럼 보여서 점선으로만 구분 */
 .choice small.unlock { display: block; color: var(--accent); font-size: 14px; margin-top: 4px; }
 .combo-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; font-size: 15px; }
 .combo-box .combo { background: var(--panel); border: 1.5px dashed var(--accent); border-radius: 999px; padding: 4px 12px; }
@@ -485,3 +485,8 @@ h3 { font-size: 20px; }
 .school-gate { margin: 10px auto 6px; max-width: 420px; text-align: left; }
 .school-gate .sg-sign { background: var(--brand, #4a7); color: #fff; border-radius: 14px; padding: 14px 16px; font-size: 22px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.15); margin-bottom: 10px; }
 .school-gate .sg-row { padding: 6px 4px; font-size: 16px; border-bottom: 1px dashed rgba(127,127,127,.3); }
+/* 2026-11-25: 한국어 낱말 중간에서 줄이 바뀌지 않게(용돈기입장 쓰/기 같은 끊김 막기) */
+body { word-break: keep-all; overflow-wrap: break-word; }
+.die-svg { vertical-align: middle; }
+/* 축하 카드(입사 등)가 떠 있는 동안은 1분 체험 타이머가 줄지 않게 */
+body:has(.moment) .tw-timer i, body:has(.flash) .tw-timer i { animation-play-state: paused; }

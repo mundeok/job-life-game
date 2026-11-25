@@ -18,7 +18,8 @@ function josaFix(str) {
     .replace(/([가-힣])은\(는\)/g, (m, ch) => ch + (hasBatchim(ch) > 0 ? '은' : '는'))
     .replace(/([가-힣])와\(과\)/g, (m, ch) => ch + (hasBatchim(ch) > 0 ? '과' : '와'))
     .replace(/([가-힣])과\(와\)/g, (m, ch) => ch + (hasBatchim(ch) > 0 ? '과' : '와'))
-    .replace(/([가-힣])\(이\)(에요|라는|라고|였다|었다|다)/g, (m, ch, t) => ch + (hasBatchim(ch) > 0 ? '이' : '') + t);
+    .replace(/([가-힣])\(이\)에요/g, (m, ch) => ch + (hasBatchim(ch) > 0 ? '이에요' : '예요'))
+    .replace(/([가-힣])\(이\)(라는|라고|였다|었다|다)/g, (m, ch, t) => ch + (hasBatchim(ch) > 0 ? '이' : '') + t);
 }
 // {friend} 뒤 조사를 이름 받침에 맞게: {friend}가 → {friend}이(가)
 const FRIEND_JOSA = { '가': '이(가)', '와': '와(과)', '는': '은(는)', '를': '을(를)' };
@@ -94,7 +95,9 @@ const DREAM_SCHOOL_RE = /시험|수업|대회|모둠|학교|발표|과제|선생
 const NO_DREAM_EV = ['newYear', 'wantItem', 'bankAccount', 'saveLeftover', 'charity', 'goalReached', 'reconcile', 'transfer'];
 function dreamChoiceFor(ev) {
   if (!S || !S.dream || !DREAM_ACT[S.dream] || ageOf(S.turn) < 11 || !ev || !ev.choices || ev.choices.length >= 4) return null;
-  if (ev.must || NO_DREAM_EV.includes(ev.id) || (ev.id && /^(d|cb)[A-Z]/.test(ev.id))) return null;
+  if (ev.must || NO_DREAM_EV.includes(ev.id) || (ev.id && /^(d|cb|t)[A-Z]/.test(ev.id))) return null;
+  // 친구가 고민을 말하는 이야기·돌아오는 이야기에는 내 꿈 행동이 끼어들지 않게(2026-11-25)
+  if (ev.talk || ev.back || /고민|속상|울|힘들어|걱정/.test(ev.title || '')) return null;
   // 같은 학기·같은 이벤트면 늘 같은 결과가 되도록(고른 뒤에도 같은 선택지)
   const key = `${S.turn}:${ev.id || ev.title}`; let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   if (h % 100 >= 60) return null;
@@ -201,7 +204,7 @@ function deckGo() {
 Object.assign(PHASES, {
   deck() {
     const D = UI.deck || (UI.deck = { offer: S.deckOffer || [], add: null, out: null });
-    const card = id => { const c = actOf(id); return `${c.icon} ${c.name}<small>${Object.keys(c.st || {}).map(k => `${statIcon(k)}+${c.st[k]}`).join(' ')}</small>`; };
+    const card = id => { const c = actOf(id); return `${c.icon} ${c.name}<small>${Object.keys(c.st || {}).map(k => `${statIcon(k)}${c.st[k] > 0 ? '+' : ''}${c.st[k]}`).join(' ')}</small>`; };
     const rem = deckRemovable();
     return `<div class="card"><h2>🃏 새 학교 카드 묶음 정리</h2><p class="muted">새 학교에 들어갔어요! 새 카드 1장을 넣고, 이제 그만할 카드 1장을 뺄 수 있어요. 넣은 카드는 앞으로 손패에 자주 나와요.</p>
       <h3>① 넣을 카드 고르기</h3><div class="choice-grid">${D.offer.map(id => `<button class="choice ${D.add === id ? 'on' : ''}" data-a="deckAdd" data-v="${id}">${card(id)}</button>`).join('')}</div>

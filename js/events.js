@@ -463,7 +463,7 @@ const EVENTS = [
   { id: 'idolFan', icon: '🎤', title: '좋아하는 가수의 공연 소식이 떴어요', w: 2, once: true,
     cond: s => s.age >= 13,
     choices: [
-      { t: '모은 돈으로 표를 산다', req: s => s.wallet.cash >= 60000, reqText: '현금 6만 원 이상', e: { life: { happy: 6, money: -30 } }, msg: '평생 잊지 못할 공연이었어요!' },
+      { t: '모은 돈으로 표를 산다', req: s => canPay(60000), reqText: '모은 돈 6만 원 이상', e: { life: { happy: 6, money: -30 } }, msg: '평생 잊지 못할 공연이었어요!' },
       { t: '공연 영상을 보며 춤을 따라 춘다', e: { st: { body: 2, creative: 2 }, life: { happy: 3 } }, msg: '친구들 앞에서 춤을 춰서 박수를 받았어요.' },
       { t: '무대를 만드는 사람들을 찾아본다', e: { st: { inquiry: 2 }, discover: 'creator' }, msg: '조명, 음향, 안무 같은 직업이 많다는 걸 알았어요.' },
     ] },
@@ -706,7 +706,7 @@ const EVENTS = [
   { id: 'dDreamOrSafe', icon: '🧭', title: '꿈과 관련된 특별 캠프는 비싸고, 학교 방과후 수업은 무료예요', w: 2, once: true, show: true,
     cond: s => s.age >= 14 && !!s.dream,
     choices: [
-      { t: '모은 돈으로 캠프에 간다', req: s => s.wallet.cash >= 80000, reqText: '현금 8만 원 이상', e: { dream: 6, life: { money: -40, happy: 2 } }, msg: '꿈에 바로 닿아 있는 경험이었어요.' },
+      { t: '모은 돈으로 캠프에 간다', req: s => canPay(80000), reqText: '모은 돈 8만 원 이상', e: { dream: 6, life: { money: -40, happy: 2 } }, msg: '꿈에 바로 닿아 있는 경험이었어요.' },
       { t: '방과후 수업을 듣는다', e: { dream: 2, st: { detail: 1 } }, msg: '돈을 아끼면서도 조금씩 배웠어요.' },
     ] },
   // ---------- 친구가 먼저 말을 거는 장면 (talk: true면 친구 말풍선으로 보여요) ----------

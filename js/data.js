@@ -268,7 +268,7 @@ const LIMITED = [
     special: 'jobTour', story: ['자유학기제 직업 체험으로 {job} 일터에 다녀왔다.'] },
   { id: 'counselRoom', name: '진로 상담실 방문', icon: '🧭', tag: '고3', p: 1, when: (s, a) => a === 19,
     special: 'dreamBoost', st: { detail: 2 }, story: ['진로 선생님과 꿈을 이루는 방법을 상담했다.'] },
-  { id: 'mockInterview', name: '모의 면접', icon: '👔', tag: '고3', p: 0.7, when: (s, a) => a >= 18,
+  { id: 'mockInterview', name: '모의 면접', icon: '👔', tag: '고3', p: 0.7, when: (s, a) => a >= 19,
     st: { lead: 3, detail: 2 }, life: { happy: -1 }, story: ['모의 면접에서 떨리지만 끝까지 대답했다.'] },
   { id: 'summerCamp', name: '여름 캠프', icon: '⛺', tag: '여름방학', p: 0.4, when: (s, a, m) => m === 1,
     special: 'topStat5', life: { happy: 3 }, story: ['여름 캠프에서 좋아하는 분야를 실컷 배웠다.'] },
