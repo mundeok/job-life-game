@@ -129,5 +129,5 @@ applyEff = function (e, ctx) {
     S.flags.followParent = true; (S.flagAt = S.flagAt || {}).followParent = S.turn;
   }
   if (e.backDream && S.prevDream) { setDream(S.prevDream, '다시 처음 꿈으로'); S.flags.parentOk = true; }
-  if (e.bothDream && S.prevDream) { const b = (typeof BRIDGE_JOBS !== 'undefined' && (BRIDGE_JOBS[`${S.prevDream}+${job(S.dream).main}`] || BRIDGE_JOBS[`${S.dream}+${job(S.prevDream).main}`])) || nearJob(S.prevDream); discover(b); S.rep.msgs.push(`🔗 ${job(b).name}이라는 직업을 알게 됐다.`); }
+  if (e.bothDream && S.prevDream) { const b = (typeof BRIDGE_JOBS !== 'undefined' && (BRIDGE_JOBS[`${S.prevDream}+${job(S.dream).main}`] || BRIDGE_JOBS[`${S.dream}+${job(S.prevDream).main}`])) || nearJob(S.prevDream); discover(b); S.rep.msgs.push(`🔗 ${job(b).name}(이)라는 직업을 알게 됐다.`); }
 };

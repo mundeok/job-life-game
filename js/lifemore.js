@@ -199,7 +199,7 @@ renderGame = function () {
   const pieces = Array.from({ length: 14 }, (_, i) => `<i style="left:${4 + i * 7}%;animation-delay:${(i % 5) * 0.12}s">${['🎉', '✨', '🌟', '🎊'][i % 4]}</i>`).join('');
   const el = document.createElement('div');
   el.className = 'moment';
-  el.innerHTML = `<div class="burst">${m.chapter ? '' : pieces}</div><div class="moment-card"><div class="mic">${m.icon}</div><h2>${m.title}</h2>${m.sub ? `<p>${m.sub}</p>` : ''}
+  el.innerHTML = `<div class="burst">${m.chapter ? '' : pieces}</div><div class="moment-card"><div class="mic">${m.icon}</div><h2>${m.title}</h2>${m.sub ? (m.gate ? `<div>${m.sub}</div>` : `<p>${m.sub}</p>`) : ''}
     <div class="row" style="justify-content:center;gap:10px">${m.chapter ? '<button class="btn ghost" data-a="chapterStop">💾 여기서 쉬기</button>' : ''}<button class="btn orange" data-a="momentOk">${m.chapter ? '계속하기 ▶' : '계속'}</button></div>
     ${m.chapter ? '<p class="muted" style="font-size:14px;margin-top:10px">쉬어도 다음 시간에 "이어 하기"로 여기서부터 계속돼요.</p>' : ''}</div>`;
   ($app.firstElementChild || $app).appendChild(el);

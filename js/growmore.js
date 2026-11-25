@@ -9,6 +9,8 @@
 function hasBatchim(ch) { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 ? c % 28 : -1; }
 function josaFix(str) {
   return String(str)
+    // "운동선수(축구·야구)이(가)", 「병동 안전 개선」을(를), <b>이름</b>이(가)처럼 괄호·따옴표·태그 뒤 조사는 그 앞 글자에 맞춘다
+    .replace(/([가-힣])((?:\([^()<>]{1,20}\))?(?:<\/[a-z]+>|[」』"'”’])*)(이\(가\)|\(이\)가|을\(를\)|은\(는\)|와\(과\)|\(으\)로)/g, (m, ch, par, j) => par ? ch + par + josaFix(ch + j).slice(1) : m)
     .replace(/([가-힣])\(으\)로/g, (m, ch) => { const b = hasBatchim(ch); return ch + (b > 0 && b !== 8 ? '으로' : '로'); })
     .replace(/([가-힣])이\(가\)/g, (m, ch) => ch + (hasBatchim(ch) > 0 ? '이' : '가'))
     .replace(/([가-힣])\(이\)가/g, (m, ch) => ch + (hasBatchim(ch) > 0 ? '이' : '가'))
@@ -18,10 +20,13 @@ function josaFix(str) {
     .replace(/([가-힣])과\(와\)/g, (m, ch) => ch + (hasBatchim(ch) > 0 ? '과' : '와'))
     .replace(/([가-힣])\(이\)(에요|라는|라고|였다|었다|다)/g, (m, ch, t) => ch + (hasBatchim(ch) > 0 ? '이' : '') + t);
 }
+// {friend} 뒤 조사를 이름 받침에 맞게: {friend}가 → {friend}이(가)
+const FRIEND_JOSA = { '가': '이(가)', '와': '와(과)', '는': '은(는)', '를': '을(를)' };
+function friendJosa(t) { return String(t).replace(/\{friend\}(가|와|는|를)(?!\()/g, (m, j) => '{friend}' + FRIEND_JOSA[j]); }
 const _fill0 = fill;
-fill = function () { return josaFix(_fill0.apply(this, arguments)); };
+fill = function (t, ...rest) { return josaFix(_fill0.call(this, friendJosa(t), ...rest)); };
 const _wkFill0 = wkFill;
-wkFill = function () { return josaFix(_wkFill0.apply(this, arguments)); };
+wkFill = function (t, ...rest) { return josaFix(_wkFill0.call(this, friendJosa(t), ...rest)); };
 const _yaFill0 = yaFill;
 yaFill = function () { return josaFix(_yaFill0.apply(this, arguments)); };
 // 연표·엔딩 등 fill을 거치지 않는 화면 글도 한 번에 바로잡기
@@ -167,7 +172,8 @@ const DECK_CARDS = [
   { id: 'dk_debate', name: '토론 교실', icon: '🎙️', st: { lead: 3, inquiry: 2 }, life: { social: 1 }, minAge: 12, story: ['찬반 토론에서 근거 세 개를 들었다.', '상대 의견을 듣고 내 생각을 고쳤다.'] },
 ];
 DECK_CARDS.forEach(c => { c.deck = true; if (!ACTIVITIES.some(a => a.id === c.id)) ACTIVITIES.push(c); });
-const DECK_AGES = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+// 2026-11-25 선생님: 학년마다 하면 많아서 초(8살)·중(14살)·고(17살) 입학 때 3번만(8살엔 9살 카드부터 미리)
+const DECK_AGES = [8, 14, 17];
 const _startTurn = startTurn;
 startTurn = function () {
   _startTurn.apply(this, arguments);
@@ -176,7 +182,7 @@ startTurn = function () {
   if (sem === 1 && DECK_AGES.includes(age) && !S.deckDone[age] && S.phase === 'plan') {
     S.deckDone[age] = true;
     const have = S.deckIn || [];
-    const offer = shuffle(DECK_CARDS.filter(c => !have.includes(c.id) && age >= (c.minAge || 0))).slice(0, 3).map(c => c.id);
+    const offer = shuffle(DECK_CARDS.filter(c => !have.includes(c.id) && Math.max(age, 9) >= (c.minAge || 0))).slice(0, 3).map(c => c.id);
     if (offer.length) { UI.deck = { offer, add: null, out: null }; S.deckOffer = offer; S.phase = 'deck'; save(); render(); }
   }
 };
@@ -197,7 +203,7 @@ Object.assign(PHASES, {
     const D = UI.deck || (UI.deck = { offer: S.deckOffer || [], add: null, out: null });
     const card = id => { const c = actOf(id); return `${c.icon} ${c.name}<small>${Object.keys(c.st || {}).map(k => `${statIcon(k)}+${c.st[k]}`).join(' ')}</small>`; };
     const rem = deckRemovable();
-    return `<div class="card"><h2>🃏 새 학년 카드 묶음 정리</h2><p class="muted">새 학년이 됐어요! 새 카드 1장을 넣고, 이제 그만할 카드 1장을 뺄 수 있어요. 넣은 카드는 앞으로 손패에 자주 나와요.</p>
+    return `<div class="card"><h2>🃏 새 학교 카드 묶음 정리</h2><p class="muted">새 학교에 들어갔어요! 새 카드 1장을 넣고, 이제 그만할 카드 1장을 뺄 수 있어요. 넣은 카드는 앞으로 손패에 자주 나와요.</p>
       <h3>① 넣을 카드 고르기</h3><div class="choice-grid">${D.offer.map(id => `<button class="choice ${D.add === id ? 'on' : ''}" data-a="deckAdd" data-v="${id}">${card(id)}</button>`).join('')}</div>
       <h3 style="margin-top:12px">② 뺄 카드 고르기 (안 빼도 돼요)</h3><div class="choice-grid small">${rem.map(a => `<button class="choice ${D.out === a.id ? 'on' : ''}" data-a="deckOut" data-v="${a.id}">${a.icon} ${stageAct(a).name}</button>`).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-a="deckSkip">이번엔 그대로</button><button class="btn orange" data-a="deckGo" ${D.add ? '' : 'disabled'}>정리 끝 ▶</button></div></div>`;

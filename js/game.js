@@ -775,7 +775,7 @@ function thoughtEvent() {
     { t: `그래도 ${j.name}이(가) 내 꿈이야!`, e: { dream: 3 }, msg: '마음을 다잡고 꿈을 향한 계획을 다시 세웠다.' },
     { t: `${sug.name}에 대해 알아본다`, e: { discover: sug.id }, action: 'suggestDream', sug: sug.id, msg: `${sug.name}에 대해 알아봤다.` },
   ];
-  if (bridge) choices.push({ t: '둘 다 할 수 있는 길은 없을까?', e: { discover: bridge }, msg: `${job(bridge).name}이라는 직업을 발견했다! 두 가지를 함께 살릴 수 있는 길이다.` });
+  if (bridge) choices.push({ t: '둘 다 할 수 있는 길은 없을까?', e: { discover: bridge }, msg: `${job(bridge).name}(이)라는 직업을 발견했다! 두 가지를 함께 살릴 수 있는 길이다.` });
   return { kind: 'thought', ev: { icon: '💭',
     title: `"나는 ${j.name}이(가) 되고 싶었는데… 요즘은 ${statName(dom)} 쪽 활동이 제일 재미있어. 선생님도 내가 ${sug.name}에 잘 어울린대."`,
     choices } };

@@ -253,7 +253,7 @@ function careerAction(act, c) {
   if (act === 'vacExp' && c.card) {
     const d = limOf(c.card);
     (S.oppUsed = S.oppUsed || {})[d.id] = 1;
-    if (d.explore) { const jj = pick(JOBS.filter(x => !B.jobs[x.id]).concat(JOBS)); discover(jj.id); S.rep.msgs.push(`🔎 ${jj.icon} ${jj.name}이라는 직업을 알게 됐다.`); portAdd(`${d.icon} ${d.name} → ${jj.name} 알게 됨`); }
+    if (d.explore) { const jj = pick(JOBS.filter(x => !B.jobs[x.id]).concat(JOBS)); discover(jj.id); S.rep.msgs.push(`🔎 ${jj.icon} ${jj.name}(이)라는 직업을 알게 됐다.`); portAdd(`${d.icon} ${d.name} → ${jj.name} 알게 됨`); }
     else portAdd(`${d.icon} ${d.name} (방학 진로 체험)`);
   }
   if (act === 'counselRec' && c.rec) discover(c.rec);

@@ -481,3 +481,7 @@ h3 { font-size: 20px; }
 .stat-do ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.6; }
 .answer-list .choice[data-a=tasteJob] small { display: block; margin-top: 6px; font-size: 15px; color: var(--muted, #6b6b6b); font-weight: 400; }
 .future .answer-list .btn { width: 100%; min-height: 64px; font-size: 19px; }
+/* 입학 화면 (polish.js) */
+.school-gate { margin: 10px auto 6px; max-width: 420px; text-align: left; }
+.school-gate .sg-sign { background: var(--brand, #4a7); color: #fff; border-radius: 14px; padding: 14px 16px; font-size: 22px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.15); margin-bottom: 10px; }
+.school-gate .sg-row { padding: 6px 4px; font-size: 16px; border-bottom: 1px dashed rgba(127,127,127,.3); }

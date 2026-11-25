@@ -510,8 +510,10 @@ function rtPlanGo() {
     S.rep.stories.push(`${d.icon} ${rtFill(d.story)}`);
   });
   const pool = RT_EVENTS.filter(e => !r.done.includes(e.id) && (!e.cond || e.cond()));
-  if (!pool.length || Math.random() < 0.25) return rtEndTurn();
-  r.ev = pick(pool).id; S.phase = 'rtEvent'; save(); render();
+  if (!pool.length || Math.random() < 0.1) return rtEndTurn();
+  const evd = pick(pool); r.ev = evd.id;
+  if (evd.friendPick) { const fi = evd.friendPick(); if (fi != null) S.wk.evFriend = fi; }
+  S.phase = 'rtEvent'; save(); render();
 }
 function rtChoose(i) {
   const r = S.rt, ev = RT_EVENTS.find(e => e.id === r.ev), c = ev.choices[i];
@@ -646,7 +648,7 @@ Object.assign(PHASES, {
   rtEvent() {
     const ev = RT_EVENTS.find(e => e.id === S.rt.ev);
     return `<div class="card event-card"><div class="ic">${ev.icon}</div><h2>${rtFill(ev.title)}</h2>
-      <div class="answer-list">${ev.choices.map((c, i) => `<button class="choice" data-a="rtChoose" data-v="${i}">${c.t}</button>`).join('')}</div></div>`;
+      <div class="answer-list">${ev.choices.map((c, i) => `<button class="choice" data-a="rtChoose" data-v="${i}">${rtFill(c.t)}<small>${lifeChips(c.e || {})}</small></button>`).join('')}</div></div>`;
   },
   lifeLast() {
     const r = S.rt;
@@ -729,7 +731,7 @@ function lifeEndCard() {
   const jobsTxt = w.jobs.map(id => `${wjob(id).icon} ${wjob(id).name} (${w.years[id] || 0}년)`).join(' → ');
   return `<div class="card"><h3>💼 나의 직업 생활 (26~59살)</h3>
     <div>${jobsTxt}</div>
-    <div>마지막 직급: ${wkLevelName()}${w.secondName ? ` · 두 번째 진로: ${w.secondName}` : ''}</div>
+    <div>마지막 단계: ${wkLevelName()} (${(WK_LEVELS[w.job] || WK_LEVELS.office).length}단계 중 ${w.level + 1}단계)${w.secondName ? ` · 두 번째 진로: ${w.secondName}` : ''}</div>
     <div class="muted" style="font-size:15px">${w.partner ? '💞 가족과 함께' : w.single ? '🌿 나만의 속도로' : ''}${w.kids ? ' · 👶 아이를 키움' : ''}${w.house ? ' · 🏠 내 집 마련' : ''} · 🧑‍🏫 후배 ${w.mentor}번 가르침 · 🆕 새 기술 ${w.skill}번</div>
     ${r ? `<h3 style="margin-top:12px">🌳 은퇴 후 (60살~)</h3><div style="font-size:15px">${[r.give ? `🎁 재능 기부 ${r.give}번` : '', r.secondLogged ? `🌳 ${r.second}` : '', r.learn ? `📚 평생 학습 ${r.learn}번` : '', r.vol ? `🙌 봉사 ${r.vol}번` : '', r.hometown ? '🌾 고향으로' : ''].filter(Boolean).join(' · ') || '편안하게 쉬며 지냈어요'}</div>` : ''}</div>`;
 }

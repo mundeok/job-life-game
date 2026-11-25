@@ -260,6 +260,7 @@ function wkNewsApply() {
 function wkNewsBox() {
   const w = S.wk; if (w.news == null) return '';
   const n = WK_NEWS[w.news], mine = n.who.includes(w.job);
+  if (!mine && !n.all) return ''; // 내 일과 이어진 뉴스만 보여 준다(화면 덜어 내기)
   return `<div class="news"><b>📰 오늘의 뉴스</b> ${n.t}${mine ? ' <span class="chip">내 일에 영향</span>' : ''}</div>`;
 }
 
@@ -361,8 +362,12 @@ function paySlip(m) {
 }
 function paySlipBox(open) {
   const m = wkMonthPay(); if (!m) return '';
+  // 2026-11-25: 화면을 덜어 내려고 처음과 월급이 바뀐 턴(직급·직업·근무 방식)에만 펼쳐 보인다
+  const w = S.wk, key = `${w.job}|${w.level}|${m}`;
+  if (w.slipKey !== key) { const first = !w.slipKey; w.slipKey = key; w.slipT = w.t; w.slipFirst = first; }
+  if (w.slipT !== w.t) return '';
   const p = paySlip(m), pc = v => Math.max(4, Math.round(v / p.m * 100));
-  return `<details class="payslip" ${open ? 'open' : ''}><summary>💳 이번 달 월급 명세서 (눌러서 보기)</summary>
+  return `<details class="payslip" open><summary>💳 ${w.slipFirst ? '첫' : '바뀐'} 월급 명세서</summary>
     <div class="ps-row"><span>한 달 월급</span><b>${won(p.m)}</b></div>
     <div class="ps-bar"><i class="mine" style="width:${pc(p.mine)}%"></i><i class="tax" style="width:${pc(p.tax)}%"></i><i class="ins" style="width:${pc(p.ins)}%"></i></div>
     <div class="ps-row"><span>🟩 내 통장에 들어오는 돈</span><b>${won(p.mine)}</b></div>
@@ -411,7 +416,7 @@ wkPickEvent = function () {
 };
 function reunionList() {
   const fs = (S.friends || []).filter(f => f.job).slice(0, 4);
-  return fs.map(f => `${f.name}은(는) ${wjob(f.job).icon} ${wjob(f.job).name}${f.job === f.dream ? '(어릴 적 꿈을 이뤘다!)' : ''}`).join(', ') + '(이)가 되어 있었다.';
+  return fs.map(f => `${f.name}은(는) ${wjob(f.job).icon} ${wjob(f.job).name}(이)가 되어 있었다${f.job === f.dream ? '(어릴 적 꿈을 이뤘다!)' : ''}`).join('. ') + '.';
 }
 const _wkFill = wkFill;
 wkFill = function (t) { return _wkFill(String(t).replace(/\{reunionList\}/g, () => reunionList())); };
