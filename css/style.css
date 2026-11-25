@@ -467,3 +467,17 @@ h3 { font-size: 20px; }
 .hex-wrap:has(.stat-job-note) { display: block; }
 .hobby-box { margin-top: 8px; padding: 8px 10px; background: #eef6f1; border-radius: 10px; font-size: 13px; line-height: 1.5; text-align: left; }
 .ps-row > :last-child { white-space: nowrap; padding-left: 8px; }
+
+/* story.js: 첫 1분 미래 장면, 지난 꿈, 이어지는 이야기 */
+.future { max-width: 640px; margin: 0 auto; text-align: center; }
+.future .answer-list .choice { min-height: 64px; }
+.fut-art { font-size: 44px; letter-spacing: 6px; margin: 10px 0 14px; line-height: 1.3; word-break: keep-all; }
+.prev-dream { background: var(--brand-soft); border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.prev-dream .btn { min-height: 48px; }
+.ws-tag { display: inline-block; font-size: 14px; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 4px 12px; margin-bottom: 6px; }
+.ws-lock { font-size: 14px; margin-top: 8px; }
+.stat-do { margin-top: 6px; font-size: 14px; text-align: left; }
+.stat-do summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 700; }
+.stat-do ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.6; }
+.answer-list .choice[data-a=tasteJob] small { display: block; margin-top: 6px; font-size: 15px; color: var(--muted, #6b6b6b); font-weight: 400; }
+.future .answer-list .btn { width: 100%; min-height: 64px; font-size: 19px; }

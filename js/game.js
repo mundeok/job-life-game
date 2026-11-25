@@ -1156,7 +1156,7 @@ function renderEnd() {
     </div>
     <details class="card"><summary><h3 style="display:inline">📖 나의 인생 이야기 (눌러서 펼치기)</h3></summary><div class="story-all">${S.feed.map(it => `<div class="entry"><div class="yr">${it.age}살${it.label ? ` · ${it.label}` : ''}</div>${it.lines.map(l => `<p>${l}</p>`).join('')}</div>`).join('')}</div></details>
     <div class="card" style="margin-top:16px"><h3>🧐 돌아보기</h3><ol><li>내 인생에서 가장 잘한 선택은 무엇인가요? 몇 살 때였나요?</li><li>일을 하며 가장 힘들었던 순간에 무엇이 도움이 됐나요?</li><li>다시 태어난다면 무엇을 다르게 해 보고 싶나요?</li><li>진짜 나의 꿈을 위해 지금 6학년인 내가 할 수 있는 일은 무엇일까요?</li></ol></div>
-    <div class="row" style="justify-content:center;margin-top:20px"><button class="btn ghost" data-a="book">📖 도감 보기</button><button class="btn orange" data-a="reborn">🔄 다시 태어나기</button></div>
+    <div class="row" style="justify-content:center;margin-top:20px"><button class="btn ghost" data-a="book">📖 도감 보기</button>${typeof retry11Btn === 'function' ? retry11Btn() : ''}<button class="btn orange" data-a="reborn">🔄 다시 태어나기</button></div>
   </div>`;
 }
 

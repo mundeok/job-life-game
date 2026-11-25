@@ -265,8 +265,10 @@ function sceneDone() {
     return sceneFinish(lines, eff, '📒 처음 세운 용돈 계획');
   }
   if (sc.id === 'jobSteps') {
-    const ok = sc.seq.filter((v, i) => v === i).length, j = job(sc.job), steps = JOB_STEPS[sc.job] || JOB_STEPS.teacher;
+    const ok = typeof stepsOk === 'function' ? stepsOk(sc.job, sc.seq) : sc.seq.filter((v, i) => v === i).length, j = job(sc.job), steps = JOB_STEPS[sc.job] || JOB_STEPS.teacher;
+    const sw = typeof JOB_STEP_SWAP !== 'undefined' && JOB_STEP_SWAP[sc.job];
     const lines = [`${j.icon} ${j.name}의 하루 순서 맞추기: 4개 중 ${ok}개를 맞혔다.`, `📋 실제 순서: ${steps.join(' → ')}`];
+    if (sw) lines.push(`🔀 '${steps[sw[0]]}'와(과) '${steps[sw[1]]}'은(는) 순서를 바꿔도 돼요. 실제로도 함께 하거나 먼저 하는 쪽이 팀마다 달라요.`);
     discover(sc.job);
     const eff = { st: { [j.main]: 1 + ok } };
     if (ok === 4) { eff.st.detail = 2; lines.push('🎉 일하는 분이 "벌써 일을 다 아는구나!" 하고 칭찬하셨다.'); }
