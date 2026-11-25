@@ -467,7 +467,7 @@ const CHILDHOOD = [
       { name: '퍼즐 끝까지 맞추기', icon: '🧩', st: { detail: 2, inquiry: 1 }, story: '50조각 퍼즐을 혼자 끝까지 맞췄다.' },
     ],
     moments: { title: '어린이집에서 생긴 일', choices: [
-      { t: '울지 않고 혼자 들어갔다', e: { st: { lead: 1 }, life: { happy: 1 } }, msg: '처음엔 눈물이 났지만 곧 선생님 손을 잡고 들어갔다.' },
+      { t: '울지 않고 혼자 들어갔다', e: { st: { lead: 1 }, life: { happy: 1 } }, msg: '선생님께 "안녕하세요!" 하고 큰 소리로 인사했다.' },
       { t: '친구가 우는 걸 보고 안아 줬다', e: { st: { care: 1 }, life: { social: 2 } }, msg: '우는 친구에게 내 인형을 빌려줬다.' },
       { t: '텃밭에서 방울토마토를 땄다', e: { st: { inquiry: 1 }, life: { health: 2 } }, msg: '내가 딴 토마토는 더 달았다.' },
     ] } },
