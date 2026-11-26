@@ -7,13 +7,13 @@
 // ---------- 두 번째 진로 직업 ----------
 const SIDE_JOBS = {
   coach: { id: 'coach', name: '스포츠 코치·감독', icon: '📋', main: 'lead', sub: 'body', road: ['', '', '', '', '지도자 자격증'] },
-  commentator: { id: 'commentator', name: '스포츠 해설가', icon: '🎙️', main: 'lead', sub: 'inquiry', road: ['', '', '', '', '해설가 오디션'] },
+  commentator: { id: 'commentator', name: '스포츠 해설가', icon: '🗣️', main: 'lead', sub: 'inquiry', road: ['', '', '', '', '해설가 오디션'] },
   gymceo: { id: 'gymceo', name: '운동 센터 대표', icon: '🏋️', main: 'lead', sub: 'body', road: ['', '', '', '', '센터 열기'] },
   peteacher: { id: 'peteacher', name: '체육 교사', icon: '🤸', main: 'care', sub: 'body', road: ['', '', '', '', '교원 임용'] },
-  front: { id: 'front', name: '구단 프런트 직원', icon: '🗂️', main: 'detail', sub: 'lead', road: ['', '', '', '', '구단 입사'] },
-  caster: { id: 'caster', name: '게임 방송인', icon: '📺', main: 'creative', sub: 'lead', road: ['', '', '', '', '첫 방송'] },
+  front: { id: 'front', name: '구단 프런트 직원', icon: '🏟️', main: 'detail', sub: 'lead', road: ['', '', '', '', '구단 입사'] },
+  caster: { id: 'caster', name: '게임 방송인', icon: '📡', main: 'creative', sub: 'lead', road: ['', '', '', '', '첫 방송'] },
   gamedev: { id: 'gamedev', name: '게임 개발자', icon: '🕹️', main: 'inquiry', sub: 'creative', road: ['', '', '', '', '게임 회사 입사'] },
-  escoach: { id: 'escoach', name: 'e스포츠 코치', icon: '🧑‍🏫', main: 'lead', sub: 'inquiry', road: ['', '', '', '', '코치 계약'] },
+  escoach: { id: 'escoach', name: 'e스포츠 코치', icon: '🎧', main: 'lead', sub: 'inquiry', road: ['', '', '', '', '코치 계약'] },
 };
 SECOND_CAREER.athlete = [['coach', '스포츠 코치·감독'], ['commentator', '스포츠 해설가'], ['gymceo', '운동 센터 대표'], ['peteacher', '체육 교사'], ['front', '구단 프런트 직원']];
 SECOND_CAREER.gamer = [['caster', '게임 방송인'], ['gamedev', '게임 개발자'], ['escoach', 'e스포츠 코치'], ['front', '구단 프런트 직원']];

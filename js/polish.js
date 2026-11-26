@@ -169,6 +169,7 @@ wsDef = function (id) {
 const _yaPlanGoWork = yaPlanGo;
 yaPlanGo = function () {
   const y = S.ya;
+  if (y) y.yearLabel = yaLabel(); // 올해가 시작될 때의 이름(예: 막내 요리사 1년 차)으로 피드에 남긴다
   if (y && (UI.yaPick || []).some(id => { const d = yaCard(id); return d && (d.cash > 0 || d.task); })) y.didWork = true;
   return _yaPlanGoWork.apply(this, arguments);
 };
@@ -214,3 +215,112 @@ sidePanel = function () {
       <div style="font-size:15px">😊 행복 ${S.life.happy} · 👫 인간관계 ${S.life.social}</div>
       <p class="muted" style="font-size:14px">모든 기록은 "나의 한평생 돌아보기"에서 볼 수 있어요.</p></div></aside>`;
 };
+
+// ---------- 9) 축하·입학 카드가 막 떴을 때 잘못 눌림 막기 ----------
+// 넘김 화면 뒤에서 누르던 손가락이 새로 뜬 카드의 "여기서 쉬기"를 눌러 처음 화면으로 가 버리는 일을 막는다.
+(function () {
+  let seen = null, at = 0;
+  window.addEventListener('click', e => {
+    const m = document.querySelector('.moment');
+    if (!m) { seen = null; return; }
+    if (seen !== m) { seen = m; at = Date.now(); }
+    const t = e.target.closest('[data-a]');
+    if (!m.contains(e.target) || (t && Date.now() - at < 800)) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  // 카드가 그려진 순간부터 시간을 잰다
+  new MutationObserver(() => { const m = document.querySelector('.moment'); if (m && m !== seen) { seen = m; at = Date.now(); } })
+    .observe(document.getElementById('app'), { childList: true, subtree: true });
+})();
+
+// ---------- 10) 직업 한 줄 설명 · 흥미 유형 까닭 · 도감 상세 보기 (2026-11-26 제미나이 2차 평가) ----------
+// 낯선 직업은 초등학생용 한 줄 설명, 흥미 유형이 바로 떠오르지 않는 직업은 그 유형인 까닭을 덧붙인다.
+const JOB_KID = {
+  travel: '여행 가는 곳의 주민과 자연에 도움이 되는 여행을 계획하는 사람이에요.',
+  ceo: '새 아이디어로 회사를 처음 만들고, 그 회사를 이끄는 대표예요. CEO는 회사 대표라는 뜻이에요.',
+  climate: '날씨가 점점 더워지는 문제를 연구하고, 지구를 지킬 방법을 찾는 사람이에요.',
+  smartfarm: '컴퓨터와 센서로 온도·물을 맞춰 농작물을 기르는 농부예요.',
+  socialworker: '도움이 필요한 이웃을 찾아가 필요한 도움을 이어 주는 사람이에요.',
+  drone: '드론을 날려 사진을 찍거나 물건을 배달하고, 드론을 안전하게 점검하는 사람이에요.',
+  profiler: '사건 현장의 작은 흔적을 과학으로 살펴 진실을 찾는 사람이에요.',
+  politician: '주민의 이야기를 듣고 더 좋은 규칙(법)과 계획을 만드는 사람이에요.',
+  civil: '주민센터·시청 같은 곳에서 사람들의 생활을 돕는 나라의 일을 해요.',
+  musician: '노래의 멜로디를 만들고 여러 소리를 모아 한 곡으로 완성해요.',
+  counselor: '마음이 힘든 사람의 이야기를 들어 주고 함께 해결 방법을 찾아요.',
+  weather: '하늘과 바람을 관측해 내일 날씨를 미리 알려 주는 사람이에요.',
+  pettrainer: '반려동물이 규칙을 배우고 가족과 잘 지내도록 가르치는 사람이에요.',
+  attendant: '비행기 안에서 승객의 안전을 지키고 편하게 여행하도록 도와요.',
+  front: '선수가 경기에만 집중하도록 구단의 일정·계약·행사를 챙기는 사람이에요.',
+};
+const TYPE_LINE = { 현실형: '몸과 손, 도구를 직접 쓰는 일을 좋아해요.', 탐구형: '궁금한 것을 조사하고 분석하는 일을 좋아해요.', 예술형: '새로운 것을 상상해 만들고 표현하는 일을 좋아해요.', 사회형: '사람(과 동물)을 돕고 마음을 나누는 일을 좋아해요.', 진취형: '앞에 나서서 계획하고 사람들을 이끄는 일을 좋아해요.', 관습형: '규칙과 순서를 지켜 꼼꼼하게 해내는 일을 좋아해요.' };
+const TYPE_WHY = {
+  gamer: '상대 팀의 작전을 분석하고 경기 영상을 연구하는 시간이 길어서 탐구형이에요.',
+  pettrainer: '동물과 보호자의 마음을 읽고 함께 소통하는 일이라 사회형이에요.',
+  pharmacist: '약의 성분과 효과를 공부하고 정확히 살피는 일이라 탐구형이에요.',
+  reporter: '사실인지 아닌지 끝까지 조사하는 일이라 탐구형이에요.',
+  zookeeper: '동물을 직접 먹이고 우리를 청소하는 몸 쓰는 일이 많아 현실형이에요.',
+  pilot: '큰 기계를 직접 조종하고 점검하는 일이라 현실형이에요.',
+  chef: '새로운 맛과 모양의 요리를 만들어 내는 일이라 예술형이에요.',
+  baker: '새로운 빵과 과자를 만들어 내는 일이라 예술형이에요.',
+  drone: '비행 규칙과 점검표를 꼼꼼히 지켜야 하는 일이라 관습형이에요.',
+  travel: '여행 계획을 세우고 일행을 이끄는 일이라 진취형이에요.',
+  architect: '건물의 모양을 상상해 디자인하는 일이라 예술형이에요.',
+  announcer: '많은 사람 앞에서 또렷하게 말하고 방송을 이끄는 일이라 진취형이에요.',
+  astronaut: '우주에서 실험하고 관찰하는 일이 많아 탐구형이에요.',
+  soldier: '몸을 단련하고 장비를 직접 다루는 일이라 현실형이에요.',
+  attendant: '승객을 돌보고 돕는 일이라 사회형이에요.',
+};
+function jobKidLine(j) { return JOB_KID[j.id] ? `<p class="kid-line">💡 ${JOB_KID[j.id]}</p>` : ''; }
+function jobTypeLine(j) { return j.type ? `<p class="muted" style="font-size:14px">🧭 흥미 유형: ${j.type} · ${TYPE_WHY[j.id] || TYPE_LINE[j.type] || ''}</p>` : ''; }
+const _jobDetailP = jobDetail;
+jobDetail = function (j) {
+  const html = _jobDetailP.apply(this, arguments);
+  if (!j) return html;
+  return html.replace(/(<h3>[\s\S]*?<\/h3>)/, `$1${jobKidLine(j)}${jobTypeLine(j)}`);
+};
+
+// 숨은 직업 해금 힌트
+const HIDDEN_HINT = {
+  sportsdoc: '운동 꿈 + 과학 탐구 많이, 또는 의사 꿈 + 운동 많이',
+  sportsdata: '운동 꿈 + 꼼꼼한 활동 많이, 또는 학과 박람회',
+  aqua: '바닷가 동네에서 견학을 가 봐요',
+  forest: '숲 체험 프로그램에 참가해 봐요',
+  foodstylist: '요리 꿈 + 꾸미기·꼼꼼한 활동',
+  translator: '다른 나라 말을 쓰는 이웃 돕기',
+  gameplanner: '게임 꿈 + 창의력 활동 많이',
+};
+const BASE_NAME = id => (typeof BASE_STAT !== 'undefined' && BASE_STAT[id] ? BASE_STAT[id].name : statName(id));
+function bookPop(id) {
+  const j = job(id); if (!j) return '';
+  const hidden = HIDDEN_JOBS.some(h => h.id === id);
+  const ya = typeof YA_JOB !== 'undefined' && YA_JOB[id];
+  const ent = typeof ENTRY !== 'undefined' && ENTRY[id];
+  const stats = j.main ? `<div class="need"><span class="chip">핵심 능력 ${statIcon(j.main)} ${BASE_NAME(j.main)}</span><span class="chip">함께 필요한 능력 ${statIcon(j.sub)} ${BASE_NAME(j.sub)}</span></div>` : '';
+  const route = j.road ? `<h4>🗺️ 대표 루트</h4><ol class="book-road">${j.road.map(r => `<li>${r}</li>`).join('')}</ol>${ya ? `<p class="muted" style="font-size:14px">🎓 어울리는 전공: ${ya.major}${ent ? ` · 마지막 관문: ${ent.final}` : ''}</p>` : ''}` : '';
+  return `<div class="book-pop"><div class="book-pop-bg" data-a="bookJob" data-v=""></div><div class="book-pop-card" role="dialog" aria-label="${esc(j.name)}">
+    <div class="mic">${j.icon}</div><h2>${j.name}</h2>${jobKidLine(j)}
+    <h4>👀 하는 일</h4><p>${j.desc}</p>
+    ${j.good ? `<p class="muted" style="font-size:15px">😊 보람: ${j.good}<br>😓 어려운 점: ${j.hard}</p>` : ''}
+    ${jobTypeLine(j)}${stats}${route}
+    ${hidden ? `<p class="muted" style="font-size:14px">🔎 숨은 직업이에요. 만나는 방법: ${HIDDEN_HINT[id] || ''}</p>` : ''}
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="bookJob" data-v="">닫기</button></div></div></div>`;
+}
+const _renderBookP = renderBook;
+renderBook = function () {
+  _renderBookP.apply(this, arguments);
+  if ((UI.bookTab || 'jobs') !== 'jobs') return;
+  // 발견한 직업 카드를 누를 수 있게, 숨은 직업 ??? 에는 힌트를
+  $app.querySelectorAll('.job-list').forEach((list, li) => {
+    const src = li === 0 ? JOBS : HIDDEN_JOBS;
+    [...list.children].forEach((el, i) => {
+      const j = src[i]; if (!j) return;
+      if (B.jobs[j.id]) { el.setAttribute('data-a', 'bookJob'); el.setAttribute('data-v', j.id); el.classList.add('tap'); el.setAttribute('role', 'button'); }
+      else if (li === 1) el.insertAdjacentHTML('beforeend', `<div style="font-size:12px">힌트: ${HIDDEN_HINT[j.id] || '여러 경험을 해 보세요.'}</div>`);
+    });
+  });
+  const p = $app.querySelector('.screen > p'); if (p) p.insertAdjacentHTML('beforeend', ' · 발견한 직업을 누르면 자세히 볼 수 있어요.');
+  if (UI.bookSel) $app.insertAdjacentHTML('beforeend', bookPop(UI.bookSel));
+};
+ACTIONS.bookJob = function (v) { UI.bookSel = v || null; render(); };
+const _bookCloseP = ACTIONS.bookClose, _bookTabP = ACTIONS.bookTab;
+ACTIONS.bookClose = function () { UI.bookSel = null; return _bookCloseP.apply(this, arguments); };
+ACTIONS.bookTab = function () { UI.bookSel = null; return _bookTabP.apply(this, arguments); };

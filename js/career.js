@@ -142,8 +142,9 @@ function parentOk() { return !!S.flags.parentOk; }
 function hopeLine() {
   if (!S.parentHope) return '';
   const h = job(S.parentHope);
-  if (S.dream === S.parentHope || parentOk()) return `<div class="muted" style="font-size:14px;margin-top:6px">👪 부모님이 내 꿈을 응원해요</div>`;
-  return `<div class="muted" style="font-size:14px;margin-top:6px">👪 부모님은 ${h.icon} ${h.name}을(를) 바라세요 · 결정은 내가 해요</div>`;
+  const ended = S.phase === 'end' && S.wk; // 한평생 엔딩에서는 지난 일로
+  if (S.dream === S.parentHope || parentOk()) return `<div class="muted" style="font-size:14px;margin-top:6px">👪 ${ended ? '부모님은 내 꿈을 늘 응원해 주셨어요' : '부모님이 내 꿈을 응원해요'}</div>`;
+  return `<div class="muted" style="font-size:14px;margin-top:6px">👪 ${ended ? `부모님은 ${h.icon} ${h.name}을(를) 바라셨지만, 길은 내가 정했어요` : `부모님은 ${h.icon} ${h.name}을(를) 바라세요 · 결정은 내가 해요`}</div>`;
 }
 function oppCost(d) { return d.cost ? Math.round(d.cost * (parentOk() ? 0.5 : econOf().costMult) / 1000) * 1000 : 0; }
 function altJob() {

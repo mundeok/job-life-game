@@ -392,8 +392,9 @@ function wkEndTurn() {
   if (!w.paused && w.level < 3 && w.perf >= WK_PERF[w.level] && S.stats[wjob(w.job).main] >= WK_NEED[w.level]) {
     w.perf -= WK_PERF[w.level]; w.level++; const nm = wkLevelName();
     const gm = wkGrowMsg(w.job, w.level);
-    moment(wjob(w.job).icon, gm, `${wkAge()}살, 쌓아 온 노력이 인정받았어요.`); st.push(`🎉 ${gm}`);
-    S.log.push({ age: wkAge(), t: `🎉 ${nm}` }); if (typeof portAdd === 'function') portAdd(`🎉 ${wjob(w.job).name} · ${nm}`);
+    const upAge = wkAgeAt(w.t + 1); // 이번 턴이 끝난 뒤의 나이(다음 화면에 보이는 나이)
+    moment(wjob(w.job).icon, gm, `${upAge}살, 쌓아 온 노력이 인정받았어요.`); st.push(`🎉 ${gm}`);
+    S.log.push({ age: upAge, t: `🎉 ${nm}` }); if (typeof portAdd === 'function') portAdd(`🎉 ${wjob(w.job).name} · ${nm}`);
     if (w.job === 'politician' && w.level === 3) { S.flags.president = true; moment('🇰🇷', '대통령이 되었어요', '국민 모두를 위한 약속을 지켜 나가요.'); }
     if (w.level === 3) w.top = true;
     if (w.job === 'athlete' && w.level === 2) {

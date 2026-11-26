@@ -29,7 +29,7 @@ const YA_JOB = {
   ceo: { major: '경영학과', ways: ['uni', 'college', 'training', 'work'], val: { money: 3, meaning: 2, time: 1 } },
   lawyer: { major: '법학과', ways: ['uni'], val: { money: 3, meaning: 2, time: 1 }, later: '법학전문대학원 3년을 마치고 변호사시험을 봐요.' },
   travel: { major: '관광경영학과', ways: ['uni', 'college'], val: { money: 2, meaning: 2, time: 2 } },
-  politician: { major: '정치외교학과', ways: ['uni', 'college', 'work'], val: { money: 2, meaning: 3, time: 1 }, later: '다른 일로 경력을 쌓으며 지역 일을 돕다가 선거에 나가요.' },
+  politician: { major: '정치외교학과', ways: ['uni', 'college', 'work'], val: { money: 2, meaning: 3, time: 1 }, later: '의원 곁에서 일을 배우는 보좌관으로 시작해, 경험을 쌓아 선거에 나가요.' },
   civil: { major: '행정학과', ways: ['uni', 'college', 'training', 'work'], val: { money: 2, meaning: 2, time: 3 } },
   librarian: { major: '문헌정보학과', ways: ['uni', 'college'], val: { money: 1, meaning: 2, time: 3 } },
   drone: { major: '드론학과', ways: ['college', 'training', 'uni', 'work'], val: { money: 2, meaning: 1, time: 2 } },
@@ -209,7 +209,7 @@ hud = function () {
   return `<header class="hud">
     <div class="avatar">🧑</div>
     <div class="who"><small>${esc(S.name)} · ${typeof placeShort === 'function' ? placeShort() : ''}</small><b>${yaAge()}<span>살</span></b></div>
-    <div class="when"><span>진로 준비 · ${yaLabel()}</span>${S.ya.major ? `<em>${S.ya.major}</em>` : ''}<small>${S.ya.t + 1} / ${YA_YEARS} 년</small></div>
+    <div class="when">${S.ya.job && yaYearType() === 'work' ? `<span>💼 ${yaLabel()}</span><small>진로 준비 기간 ${S.ya.t + 1} / ${YA_YEARS}년</small>` : `<span>진로 준비 · ${yaLabel()}</span>${S.ya.major ? `<em>${S.ya.major}</em>` : ''}<small>${S.ya.t + 1} / ${YA_YEARS} 년</small>`}</div>
     <div class="grow"></div>
     ${dj ? `<div class="dream-mini"><small>🎯 꿈 · ${dj.icon} ${dj.name}</small><div class="progress"><b style="width:${Math.round(p * 100)}%"></b></div></div>` : '<div class="dream-mini"><small>🎯 꿈을 찾는 중</small></div>'}
     <button class="btn small hud-btn" data-a="book" aria-label="도감">📖</button>
@@ -382,7 +382,7 @@ function yaEndYear() {
   addLife('health', -lifeDrop(S.life.health, 0));
   addLife('happy', -lifeDrop(S.life.happy, 1));
   addLife('social', -lifeDrop(S.life.social, 1));
-  S.feed.push({ age: yaAge(), label: yaLabel(), lines: [...S.rep.stories, ...S.rep.msgs, ...S.rep.notes.filter(n => /달성|도감/.test(n))] });
+  S.feed.push({ age: yaAge(), label: S.ya.yearLabel || yaLabel(), lines: [...S.rep.stories, ...S.rep.msgs, ...S.rep.notes.filter(n => /달성|도감/.test(n))] }); S.ya.yearLabel = null;
   S.feed = S.feed.slice(-60);
   S.lastRep = { st: S.rep.st, life: S.rep.life, cash: S.rep.cash || 0, notes: [] };
   UI.freshFeed = true;

@@ -433,5 +433,5 @@ lifeEndCard = function () {
   const html = _lifeEndCard.apply(this, arguments), rec = wkRecLines();
   if (!html || !rec.length) return html;
   const moments = (S.friends || []).filter(f => f.job).map(f => `${f.name}: ${wjob(f.job).icon} ${wjob(f.job).name}`).join(' · ');
-  return html.replace(/<\/div>\s*$/, `<h3 style="margin-top:12px">📒 커리어 기록표</h3><div style="font-size:15px">${rec.join('<br>')}</div>${moments ? `<h3 style="margin-top:12px">🧑‍🤝‍🧑 어릴 적 친구들은 지금</h3><div style="font-size:15px">${moments}</div>` : ''}</div>`);
+  return html.replace(/<\/div>\s*$/, `<h3 style="margin-top:12px">📒 커리어 기록표</h3><div style="font-size:15px">${rec.join('<br>')}</div>${moments ? `<h3 style="margin-top:12px">🧑‍🤝‍🧑 어릴 적 친구들은 어떤 어른이 되었을까</h3><div style="font-size:15px">${moments}</div>` : ''}</div>`);
 };

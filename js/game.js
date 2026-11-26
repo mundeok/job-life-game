@@ -372,7 +372,7 @@ function feedPanel() {
   const last = items.length - 1;
   return `<section class="feed" id="feed" aria-label="인생 이야기">${items.map((it, i) => `
     <div class="entry ${i === last && UI.freshFeed ? 'new' : ''}"><div class="yr">${it.age}살${it.label ? ` · ${it.label}` : ''}</div>
-      ${it.lines.map((l, k) => `<p style="animation-delay:${i === last && UI.freshFeed ? k * 0.35 : 0}s">${l}</p>`).join('')}</div>`).join('')}</section>`;
+      ${it.lines.map((l, k) => `<p style="animation-delay:${i === last && UI.freshFeed ? Math.min(1, k * 0.15) : 0}s">${l}</p>`).join('')}</div>`).join('')}</section>`;
 }
 
 function walletCard() {
@@ -611,7 +611,9 @@ function deal() {
   if (S.dream && hand.length < HAND) {
     const j = job(S.dream);
     const free = usable.filter(a => a.st[j.main] && !hand.some(c => c.id === a.id));
-    const cands = free.some(a => a.st[j.main] >= 2) ? free.filter(a => a.st[j.main] >= 2) : free;
+    // 2026-11-26: 그 꿈과 바로 이어진 활동(요리사 → 요리 돕기)을 먼저. 없으면 주 능력치 카드
+    const near = typeof HOBBIES !== 'undefined' ? usable.filter(a => !hand.some(c => c.id === a.id) && HOBBIES.some(h => h.jobs.includes(S.dream) && h.cards.includes(a.id))) : [];
+    const cands = near.length && Math.random() < 0.75 ? near : free.some(a => a.st[j.main] >= 2) ? free.filter(a => a.st[j.main] >= 2) : free;
     if (cands.length) { const c = actCard(pick(cands)); c.dream = true; add(c); }
   }
   // 나머지는 무작위 기본 카드 (쉬는 카드 1장은 꼭 들어가게)
@@ -877,7 +879,7 @@ function rollDice() {
   let k = 0; render();
   const tm = setInterval(() => {
     k++; UI.roll.show = rnd(6) + 1;
-    const el = document.getElementById('die'); if (el) el.textContent = dieFace(UI.roll.show);
+    const el = document.getElementById('die'); if (el) el.innerHTML = dieFace(UI.roll.show);
     if (k > 8) { clearInterval(tm); UI.roll.show = roll; UI.roll.done = true; UI.roll.win = roll + b >= d.target; render(); }
   }, 90);
 }
@@ -1152,9 +1154,9 @@ function renderEnd() {
           `<p>아직 조금 더 준비가 필요해요. ${statName(dj.main)} ${S.stats[dj.main]}/${mainNeed(dj)}, ${statName(dj.sub)} ${S.stats[dj.sub]}/${UNLOCK.sub}</p><p class="muted">더 노력하거나, 아래의 다른 길도 있어요.</p>`}` : '<p>아직 꿈을 정하지 않았어요.</p>'}
         ${dj && typeof careerEndList === 'function' ? careerEndList(dj) + hopeLine() : ''}
         <h3 style="margin-top:12px">💡 ${S.wk ? '이런 직업도 잘 어울렸을 거예요' : '너에게 잘 어울리는 직업'}</h3>
-        ${recs.map(j => `<div>${j.icon} ${j.name} ${canDo(j) ? '<span class="chip up">도전 가능</span>' : ''}</div>`).join('')}
+        ${recs.map(j => `<div>${j.icon} ${j.name} ${!S.wk && canDo(j) ? '<span class="chip up">도전 가능</span>' : ''}</div>`).join('')}
         ${child ? `<p class="muted" style="margin-top:10px">어릴 적 꿈: ${child.icon} ${child.name}${S.wk ? (S.wk.jobs.includes(child.id) ? ' → 어릴 적 꿈을 끝내 이뤄 냈어요!' : dj && child.id === dj.id ? ' → 어릴 적 꿈을 평생 마음에 품고 살았어요.' : '') : dj && child.id === dj.id ? ' → 지금도 같은 꿈이에요!' : ''}</p>` : ''}</div>
-      <div class="card"><h3>📜 나의 연표</h3><div class="timeline">${S.log.map(l => `<div><b>${l.age}살</b><span>${l.t}</span></div>`).join('')}</div></div>
+      <div class="card"><h3>📜 나의 연표</h3><div class="timeline">${S.log.map(l => `<div><b>${l.age}살</b><span>${l.t}</span></div>`).join('')}</div>${S.log.length > 18 ? '<p class="timeline-note">↕ 연표 안을 위아래로 밀어 모두 볼 수 있어요.</p>' : ''}</div>
       <div class="card"><h3>💌 10살의 타임캡슐</h3>${S.capsule ? `<div class="letter">미래의 나는 <b>${job(S.capsule.job).name}</b>이(가) 되어 있을 거야.<br>${S.capsule.text ? `"${esc(S.capsule.text)}"` : ''}</div>
         <p class="muted">${S.wk ? (S.wk.jobs.includes(S.capsule.job) ? '10살 때의 꿈을 끝내 이뤄 냈어요!' : '10살 때와 다른 길을 걸었어요. 그 길도 소중한 내 길이었어요.') : dj && S.capsule.job === dj.id ? '10살 때의 꿈을 지금도 이어 가고 있어요!' : '그때와 지금의 꿈을 비교해 보세요.'}</p>` : '<p class="muted">타임캡슐이 없어요.</p>'}
         <h3 style="margin-top:12px">👫 친구들은 어떻게 지낼까?</h3>${S.friends.map(f => `<div style="font-size:15px">${friendLine(f)}</div>`).join('')}</div>

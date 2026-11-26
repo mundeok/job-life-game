@@ -326,7 +326,7 @@ h3 { font-size: 20px; }
 
 /* 나이 넘김 화면 */
 .flash {
-  position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 20;
+  position: fixed; inset: 0; display: grid; place-items: center; pointer-events: auto; z-index: 20; /* 넘김 화면 동안 뒤 카드가 눌리지 않게 */
   background: rgba(35, 48, 43, .55); animation: flashOut 1.7s ease forwards;
 }
 .flash > div { background: var(--panel); border-radius: 24px; padding: 28px 48px; text-align: center; animation: pop .4s ease both; box-shadow: var(--shadow); }
@@ -490,3 +490,19 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .die-svg { vertical-align: middle; }
 /* 축하 카드(입사 등)가 떠 있는 동안은 1분 체험 타이머가 줄지 않게 */
 body:has(.moment) .tw-timer i, body:has(.flash) .tw-timer i { animation-play-state: paused; }
+
+/* 엔딩 연표: 길어도 옆 칸 아래가 비지 않게 (2026-11-26) */
+.end-grid .timeline { max-height: 460px; overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
+.end-grid .timeline-note { font-size: 13px; color: var(--muted, #6b7770); margin: 6px 0 0; }
+
+/* 직업 한 줄 설명 · 도감 상세 보기 */
+.kid-line { background: var(--brand-soft); border-radius: 10px; padding: 6px 10px; font-size: 15px; margin: 4px 0 8px; }
+.job-list .job.tap { cursor: pointer; }
+.job-list .job.tap:hover { border-color: var(--brand); }
+.book-pop { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 16px; animation: fadeIn .2s ease both; }
+.book-pop-bg { position: absolute; inset: 0; background: rgba(35, 48, 43, .55); }
+.book-pop-card { position: relative; background: var(--panel); border-radius: 20px; padding: 22px 24px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow); text-align: left; }
+.book-pop-card .mic { font-size: 56px; text-align: center; line-height: 1; }
+.book-pop-card h2 { text-align: center; margin: 6px 0 8px; color: var(--brand); }
+.book-pop-card h4 { margin: 12px 0 4px; }
+.book-road { margin: 0; padding-left: 22px; font-size: 15px; }
