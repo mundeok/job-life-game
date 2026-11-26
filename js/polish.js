@@ -324,3 +324,158 @@ ACTIONS.bookJob = function (v) { UI.bookSel = v || null; render(); };
 const _bookCloseP = ACTIONS.bookClose, _bookTabP = ACTIONS.bookTab;
 ACTIONS.bookClose = function () { UI.bookSel = null; return _bookCloseP.apply(this, arguments); };
 ACTIONS.bookTab = function () { UI.bookSel = null; return _bookTabP.apply(this, arguments); };
+
+// ---------- 11) GPT 49개 직업 리뷰 반영 (2026-11-26) ----------
+// (1) 일하는 해에는 '조별 과제' 대신 그 직업의 팀 이야기
+const TEAM_WORK = {
+  athlete: ['경기 전날 팀 연습에 동료 한 명이 안 나왔어요', ['동료에게 전화해 무슨 일인지 먼저 묻는다', '남은 선수끼리 그 자리를 바꿔 가며 연습한다', '코치님께 상황을 솔직히 말씀드린다']],
+  gamer: ['대회 전날 팀원 한 명이 연습에 안 들어왔어요', ['팀원에게 메시지로 무슨 일인지 묻는다', '네 명이서 할 수 있는 작전을 먼저 맞춘다', '코치에게 상황을 말한다']],
+  idol: ['합동 무대 연습에 멤버 한 명이 안 나왔어요', ['멤버에게 전화해 괜찮은지 묻는다', '빈자리를 두고 동선을 먼저 맞춘다', '트레이너 선생님께 말씀드린다']],
+  actor: ['대본 연습 날, 상대 배우가 연락이 안 돼요', ['상대 배우에게 정중히 다시 연락한다', '내 대사부터 혼자 맞춰 둔다', '감독님께 상황을 말씀드린다']],
+  musician: ['녹음 날인데 연주자 한 명이 연락이 안 돼요', ['연주자에게 다시 정중히 연락한다', '그 악기 부분은 나중에 녹음하게 순서를 바꾼다', '프로듀서 선배에게 말씀드린다']],
+  robot: ['시연 전날인데 주문한 부품이 아직 안 왔어요', ['부품 회사에 정중히 다시 연락한다', '있는 부품으로 대신할 방법을 찾는다', '팀장님께 시연 순서를 바꿀 수 있는지 여쭌다']],
+  ai: ['출시 전날, 함께 코딩하던 동료가 연락이 안 돼요', ['동료에게 맡은 부분을 다시 정중히 부탁한다', '남은 사람끼리 나눠 먼저 끝낸다', '팀장님께 상황을 솔직히 말씀드린다']],
+  gamedev: ['시험판을 내는 날, 함께 만들던 동료가 연락이 안 돼요', ['동료에게 맡은 부분을 다시 정중히 부탁한다', '남은 사람끼리 나눠 먼저 끝낸다', '팀장님께 상황을 솔직히 말씀드린다']],
+  ceo: ['함께 창업한 친구가 이틀째 연락이 안 돼요', ['친구 집 앞으로 찾아가 괜찮은지 묻는다', '오늘 할 일을 혼자 먼저 끝낸다', '창업 선배에게 조언을 구한다']],
+  drone: ['배송 날인데 함께 일하는 정비 담당이 연락이 안 돼요', ['정비 담당에게 다시 정중히 연락한다', '점검표를 보며 내가 확인할 수 있는 것부터 한다', '팀장님께 배송 시간을 미룰 수 있는지 여쭌다']],
+  chef: ['저녁 장사 전, 같이 일하는 요리사 한 명이 연락이 안 돼요', ['그 요리사에게 다시 연락해 본다', '남은 사람끼리 재료 손질을 나눈다', '주방장님께 메뉴를 줄일 수 있는지 여쭌다']],
+};
+YA_EVENTS.push({ id: 'ya_teamWork', icon: '🧑‍🤝‍🧑', cond: () => !isMil() && yaYearType() === 'work' && S.ya.job && S.ya.job !== 'office',
+  get title() { const T = TEAM_WORK[S.ya.job]; return T ? T[0] : '함께 맡은 일에서 동료 한 명이 연락이 안 돼요'; },
+  get choices() {
+    const T = (TEAM_WORK[S.ya.job] || [0, ['그 동료에게 맡은 부분을 다시 정중히 부탁한다', '남은 사람끼리 나눠 먼저 끝낸다', '선배에게 상황을 솔직히 말씀드린다']])[1];
+    return [
+      { t: T[0], e: { st: { lead: 2, care: 1 } }, msg: '사정이 있었대요. 다시 일을 나눠 무사히 끝냈다.' },
+      { t: T[1], e: { st: { detail: 2 }, life: { happy: -1 } }, msg: '힘들었지만 맡은 일을 해냈다.' },
+      { t: T[2], e: { st: { lead: 1, detail: 1 } }, msg: '선배가 함께 방법을 찾아 줬다.' }];
+  } });
+
+// (2) 이야기 갈래: 능력치로 연 방법(🔍)과 도움 요청(🙋)은 그 선택에 맞는 다음 장면으로
+const WF_H_BASE = { icon: '💡', title: '지난번에 떠올린 방법이 소문났어요. 동료가 "그건 어떻게 한 거예요?" 하고 물어요', choices: [
+  { t: '방법을 짧은 안내 카드로 정리해 나눈다', e: { st: { detail: 2 }, perf: 2 }, msg: '안내 카드가 일터 벽에 붙었어요. 다음 사람도 같은 방법을 썼어요.' },
+  { t: '다음 일에서 그 동료와 함께 다시 해 본다', e: { st: { lead: 2 }, perf: 2 }, msg: '둘이 함께 하니 더 빨리 끝났어요. 동료가 고맙다고 했어요.' }] };
+const WF_P_BASE = { icon: '🙋', title: '선배에게 배운 방법, 이번엔 혼자 해 볼 차례예요', choices: [
+  { t: '배운 순서대로 차근차근 해 본다', e: { st: { detail: 2 }, perf: 2 }, msg: '혼자서도 해냈어요! 선배가 엄지를 들어 줬어요.' },
+  { t: '배운 방법에 내 생각을 하나 더한다', e: { st: { creative: 2 }, perf: 2 }, msg: '선배가 "그건 나도 몰랐던 방법이네!" 하고 놀랐어요.' }] };
+Object.assign(WF, {
+  xdoctor0h: { icon: '🧸', title: '다음 진료 날, 아이가 인형 배에 반창고를 붙여 왔어요. "인형도 이제 안 아파요?"', choices: [
+    { t: '인형부터 청진기로 진찰해 준다', e: { st: { care: 2 }, perf: 2 }, msg: '"인형도 나도 이제 괜찮아요!" 아이가 처음으로 크게 웃었어요.' },
+    { t: '진료실에 아이들이 쓸 인형 바구니를 둔다', e: { st: { creative: 2 }, perf: 2 }, msg: '말이 적은 아이들이 인형으로 아픈 곳을 보여 주기 시작했어요.' }] },
+  xdoctor0p: { icon: '👋', title: '선배 말대로 이름을 먼저 불렀더니, 다음 진료 날 아이가 먼저 "안녕하세요!" 해요', choices: [
+    { t: '아이에게 오늘 기분부터 묻는다', e: { st: { care: 2 }, perf: 2 }, msg: '아이가 "오늘은 배 하나도 안 아파요"라고 또박또박 말했어요.' },
+    { t: '배운 대화법을 수첩에 적어 둔다', e: { st: { detail: 2 }, perf: 2 }, msg: '다음 아이 환자에게도 같은 방법을 썼어요.' }] },
+});
+Object.keys(WS).forEach(jid => (WS[jid] || []).forEach(sc => {
+  if (!/^x/.test(sc.id)) return; // story.js에서 손으로 쓴 직업은 이미 선택마다 맞춰 둠
+  sc.choices.forEach(c => {
+    const k = c.hint ? 'h' : c.help ? 'p' : null; if (!k) return;
+    c.next = sc.id + k;
+    if (!WF[c.next]) WF[c.next] = k === 'h' ? WF_H_BASE : WF_P_BASE;
+  });
+}));
+
+// (3) 첫 직급에는 신입다운 일, 승급하면 원래 일을 "보상"처럼 맡는다 (life.js wkTasksNow)
+const ROOKIE_TASKS = {
+  athlete: { 2: ['2군 경기 출전', '🥅', { body: 2 }, 1, '2군 경기에서 감독님께 눈도장을 찍었다.'] },
+  gamer: { 0: ['연습 경기', '🖥️', { inquiry: 2, detail: 1 }, 3, '다른 팀과 연습 경기를 하며 작전을 맞췄다.'], 2: ['경기 영상 분석', '📼', { inquiry: 2 }, 1, '지난 경기 영상을 보며 내 실수를 적었다.'] },
+  webtoon: { 2: ['첫 독자 댓글 읽기', '💬', { care: 2 }, 1, '첫 독자 댓글을 캡처해 책상에 붙였다.'] },
+  chef: { 2: ['밀려든 주문 순서 익히기', '🧾', { detail: 2 }, 1, '한꺼번에 들어온 주문 세 개를 순서대로 맞춰 냈다.'] },
+  doctor: { 1: ['수술 보조', '🩺', { detail: 2, body: 1 }, 3, '선배 의사 곁에서 수술 기구를 건넸다.'] },
+  vet: { 1: ['수술 보조', '🩺', { detail: 2, body: 1 }, 3, '원장님 곁에서 수술을 도왔다.'] },
+  ceo: { 0: ['첫 손님 맞이', '🛍️', { lead: 2, care: 1 }, 3, '첫 손님이 물건을 사 가자 손이 떨렸다.'], 2: ['시제품 고치기', '🧪', { creative: 2 }, 1, '시제품을 열 번 고쳐 만들었다.'] },
+  lawyer: { 0: ['선배 변론 준비 돕기', '📂', { inquiry: 2, lead: 1 }, 3, '선배 변호사의 변론 자료를 함께 만들었다.'] },
+  idol: { 1: ['첫 합동 무대 맞추기', '🎤', { creative: 2, body: 1 }, 3, '연습생들과 처음으로 한 무대를 맞췄다.'], 2: ['월말 평가 무대', '📋', { detail: 2 }, 1, '한 달 연습을 평가 무대에서 보여 줬다.'] },
+  attendant: { 1: ['국내선 비행', '🛬', { care: 2, detail: 1 }, 3, '한 시간 비행 동안 승객 안내를 익혔다.'] },
+  pilot: { 1: ['기장님과 점검 순서 맞추기', '🧑‍✈️', { detail: 2, care: 1 }, 3, '기장님과 점검 순서를 묻고 답하며 익혔다.'] },
+  announcer: { 0: ['라디오 짧은 소식 전하기', '📻', { lead: 2, detail: 1 }, 3, '라디오에서 1분짜리 날씨 소식을 전했다.'] },
+  hairdresser: { 0: ['샴푸·드라이', '💇', { care: 1, body: 1 }, 3, '손님 머리를 감기고 드라이를 했다.'] },
+  makeup: { 0: ['선배 분장 돕기', '🎬', { creative: 1, detail: 2 }, 3, '선배 옆에서 분장 도구를 건네며 순서를 익혔다.'] },
+  architect: { 2: ['도면 고치기', '📏', { detail: 2 }, 1, '선배가 표시한 도면을 꼼꼼히 고쳤다.'] },
+};
+function rookieReward(jid, st) {
+  const r = ROOKIE_TASKS[jid]; if (!r) return;
+  const names = Object.keys(r).map(i => (WK_TASKS[jid] || [])[i]).filter(Boolean).map(t => `「${t[0]}」`);
+  if (names.length) { const m = `🎁 이제 ${names.join('·')} 일도 맡게 됐어요!`; st.push(m); S.log.push({ age: wkAgeAt(S.wk.t + 1), t: m }); }
+}
+
+// (4) 직업 군인 첫 직급: 대학(군사학과·학군단)이면 장교, 아니면 부사관 한 줄로
+function soldierLv() { if (typeof WK_LEVELS !== 'undefined' && WK_LEVELS.soldier && S) WK_LEVELS.soldier = S.ya && S.ya.path === 'uni' ? ['소위', '중위', '대위', '영관 장교'] : ['하사', '중사', '상사', '원사']; }
+const _renderSol = render;
+render = function () { try { soldierLv(); } catch (e) {} return _renderSol.apply(this, arguments); };
+
+// (5) 비슷한 직업 추천: 능력치 종류만 같은 직업보다 하는 일이 가까운 직업 먼저
+const ALT_NEAR = {
+  athlete: ['firefighter', 'police', 'soldier'], police: ['firefighter', 'soldier', 'profiler'], firefighter: ['police', 'soldier', 'nurse'],
+  smartfarm: ['biologist', 'climate', 'zookeeper'], doctor: ['nurse', 'pharmacist', 'vet'], biologist: ['climate', 'vet', 'pharmacist'],
+  ai: ['robot', 'gamedev', 'drone'], gamer: ['gamedev', 'creator', 'animator'], creator: ['announcer', 'reporter', 'animator'],
+  webtoon: ['animator', 'novelist', 'designer'], chef: ['baker', 'smartfarm', 'travel'], teacher: ['librarian', 'counselor', 'socialworker'],
+  nurse: ['pharmacist', 'socialworker', 'counselor'], socialworker: ['counselor', 'teacher', 'civil'], ceo: ['travel', 'creator', 'smartfarm'],
+  lawyer: ['civil', 'politician', 'reporter'], travel: ['attendant', 'ceo', 'announcer'], politician: ['civil', 'lawyer', 'socialworker'],
+  civil: ['librarian', 'socialworker', 'police'], librarian: ['teacher', 'novelist', 'civil'], drone: ['pilot', 'robot', 'smartfarm'],
+  idol: ['actor', 'musician', 'voice'], vet: ['pettrainer', 'zookeeper', 'biologist'], attendant: ['travel', 'pilot', 'announcer'],
+  gamedev: ['ai', 'animator', 'robot'], baker: ['chef', 'ceo', 'designer'], profiler: ['police', 'biologist', 'reporter'],
+  voice: ['actor', 'announcer', 'idol'], pettrainer: ['zookeeper', 'vet', 'socialworker'], makeup: ['hairdresser', 'designer', 'actor'],
+  astronaut: ['pilot', 'robot', 'weather'], pilot: ['attendant', 'drone', 'astronaut'], designer: ['makeup', 'architect', 'webtoon'],
+  actor: ['voice', 'idol', 'announcer'], musician: ['idol', 'voice', 'creator'], architect: ['designer', 'civil', 'robot'],
+  robot: ['ai', 'drone', 'gamedev'], announcer: ['reporter', 'voice', 'creator'], reporter: ['announcer', 'novelist', 'creator'],
+  pharmacist: ['nurse', 'biologist', 'doctor'], counselor: ['socialworker', 'teacher', 'nurse'], zookeeper: ['vet', 'pettrainer', 'smartfarm'],
+  soldier: ['police', 'firefighter', 'pilot'], hairdresser: ['makeup', 'designer', 'ceo'], animator: ['webtoon', 'gamedev', 'designer'],
+  weather: ['climate', 'announcer', 'astronaut'], climate: ['weather', 'biologist', 'smartfarm'], magician: ['actor', 'creator', 'musician'],
+  novelist: ['webtoon', 'librarian', 'reporter'],
+};
+const _altJobsP = altJobs;
+altJobs = function (jid) {
+  const near = (ALT_NEAR[jid] || []).filter(id => job(id) && !(typeof tooLate === 'function' && S && S.wk && tooLate(id)));
+  if (near.length >= 2) return near.sort((a, b) => fit(job(b)) - fit(job(a))).slice(0, 2);
+  return _altJobsP.apply(this, arguments);
+};
+
+// (6) 26살에 아직 일을 고르기 전(다시 도전 화면)에도 오른쪽 카드가 깨지지 않게
+const _wkSideCardP = wkSideCard;
+wkSideCard = function () {
+  if (!S.wk || !S.wk.job) return `<div class="card"><h3>🌱 26살, 다시 도전</h3><p class="muted" style="font-size:15px">꿈: ${S.dream ? `${job(S.dream).icon} ${job(S.dream).name}` : '아직 찾는 중'}</p></div>`;
+  return _wkSideCardP.apply(this, arguments);
+};
+
+// (7) 운동선수: 축구·야구 중 고른 종목의 말만 쓰기
+function sportOf() {
+  if (!S || !S.flags) return null;
+  if (S.flags.sportBaseball) return '야구'; if (S.flags.sportSoccer) return '축구';
+  return null;
+}
+function sportCtx() { return S && (S.dream === 'athlete' || (S.ya && S.ya.job === 'athlete') || (S.wk && S.wk.jobs && S.wk.jobs.includes('athlete'))); }
+EVENTS.push({ id: 'sportPick', icon: '🏟️', w: 30, once: true, must: true, title: '운동선수의 꿈, 어떤 종목으로 키워 갈까요?',
+  cond: s => s.dream === 'athlete' && s.age >= 11 && s.age <= 18 && !s.flags.sportSoccer && !s.flags.sportBaseball,
+  choices: [
+    { t: '⚽ 축구: 동네 축구 클럽에 들어간다', e: { st: { body: 2 }, flag: 'sportSoccer' }, msg: '축구화를 처음 신은 날, 운동장을 다섯 바퀴나 뛰었다.' },
+    { t: '⚾ 야구: 리틀 야구단에 들어간다', e: { st: { body: 1, detail: 1 }, flag: 'sportBaseball' }, msg: '처음 받은 글러브에 이름을 썼다. 캐치볼 소리가 좋았다.' }] });
+// 꿈을 늦게 정해 종목을 고르지 못했으면 프로 길에 들어설 때 정해 둔다
+function sportEnsure() { if (sportCtx() && !sportOf() && S.ya) S.flags[Math.random() < 0.6 ? 'sportSoccer' : 'sportBaseball'] = true; }
+const SPORT_TXT = {
+  축구: [['슛(타격)', '슛'], ['골문(담장)', '골문'], ['골·안타', '골'], ['유소년 축구·야구 교실', '유소년 축구 교실'], ['방과후 축구·야구부', '방과후 축구부'], ['축구·야구 하기', '축구 하기']],
+  야구: [['결승전 마지막 공격! 수비가 나에게 다가와요', '결승전 9회 말 마지막 공격! 내 타석이에요'],
+    ['내가 직접 슛(타격)으로 끝낸다', '내가 직접 큰 타격으로 끝낸다'], ['공이 골문(담장) 쪽으로 쭉 뻗었어요', '공이 담장 쪽으로 쭉 뻗었어요'],
+    ['비어 있는 동료에게 공을 넘긴다', '번트를 대서 주자를 다음 베이스로 보낸다'], ['동료가 깔끔하게 마무리했어요', '다음 타자가 안타로 깔끔하게 마무리했어요'],
+    ['상대 수비가 늘 왼쪽으로 쏠리는 걸 떠올리고 반대로 움직인다', '상대 수비가 늘 왼쪽으로 쏠리는 걸 떠올리고 오른쪽으로 밀어 친다'],
+    ['수비가 엇갈린 틈으로 쉽게 득점했어요!', '텅 빈 오른쪽으로 공이 굴러가 점수가 났어요!'],
+    ['상대가 나만 졸졸 따라다녀요. "저 선수만 막아!"', '상대 투수가 나에게만 어려운 공을 던져요. "저 타자만 막아!"'],
+    ['일부러 수비를 끌고 다니며 동료 자리를 만든다', '볼넷으로 걸어 나가 다음 타자에게 기회를 만든다'],
+    ['내가 수비 둘을 데리고 다니는 사이 동료가 득점했어요.', '내가 1루에 나가자 다음 타자가 큰 안타를 쳤어요.'],
+    ['더 빠른 첫발을 연습해 따돌린다', '어려운 공을 골라내는 연습을 한다'], ['훈련한 첫발로 한 번에 수비를 제쳤어요.', '끝까지 공을 보고 깨끗한 안타를 쳤어요.'],
+    ['우리 팀이 1점 지고 있고 내게 공이 왔어요. 앞에 수비가 둘이에요.', '우리 팀이 1점 지고 있고 1루에 주자가 있어요. 내 타석이에요.'],
+    ['비어 있는 동료에게 패스한다', '번트로 주자를 2루에 보낸다'], ['혼자 둘을 뚫는다', '무조건 홈런을 노려 크게 휘두른다'], ['공을 멈추고 기다린다', '아무 공이나 지켜보며 기다린다'],
+    ['빈 동료를 찾는 눈이 팀을 살려요.', '팀을 위한 한 번의 번트가 점수를 만들어요.'],
+    ['슛(타격)', '타격'], ['골문(담장)', '담장'], ['골·안타', '안타'], ['그 선수가 골을 넣고', '그 선수가 홈런을 치고'],
+    ['유소년 축구·야구 교실', '유소년 야구 교실'], ['방과후 축구·야구부', '방과후 야구부'], ['축구·야구 하기', '야구 하기']],
+};
+function sportFix(v) {
+  const sp = sportCtx() && sportOf(); if (!sp) return v;
+  let out = v; for (const [a, b] of SPORT_TXT[sp]) if (out.indexOf(a) >= 0) out = out.split(a).join(b);
+  return out;
+}
+(function () {
+  const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (!d || !d.set) return;
+  Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get: d.get,
+    set(v) { let x = v; try { if (typeof v === 'string' && typeof S !== 'undefined' && S) { sportEnsure(); x = sportFix(v); } } catch (e) {} d.set.call(this, x); } });
+})();

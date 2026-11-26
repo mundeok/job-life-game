@@ -57,6 +57,8 @@ const WK_TASKS = {
   drone: [['드론 배송', '📦', { detail: 2, body: 1 }, 2, '섬마을로 약과 택배를 날려 보냈다.'], ['비행 경로 설계', '🗺️', { inquiry: 2, detail: 1 }, 3, '더 안전한 하늘길을 설계했다.'], ['장비 정비', '🔧', { body: 2 }, 1, '드론 날개와 배터리를 점검했다.']],
   office: [['보고서 작성', '📄', { detail: 3 }, 2, '한 해 실적을 보고서로 정리했다.'], ['프로젝트 관리', '📈', { lead: 2, detail: 1 }, 3, '여러 부서와 함께 큰 프로젝트를 이끌었다.'], ['거래처 미팅', '🤝', { care: 2 }, 1, '거래처 담당자와 믿음을 쌓았다.']],
 };
+// 첫 직급(0단계)에는 신입에게 맞는 일로 바꿔 준다 (ROOKIE_TASKS는 polish.js)
+function wkTasksNow(id, lv) { const base = WK_TASKS[id] || WK_TASKS.office, r = !lv && typeof ROOKIE_TASKS !== 'undefined' && ROOKIE_TASKS[id]; return r ? base.map((t, i) => r[i] || t) : base; }
 // 모든 직업에 섞이는 카드
 const WK_CARDS = [
   { id: 'w_over', name: '야근해서 성과 내기', icon: '🌙', perf: 3, life: { health: -6, happy: -2 }, story: '밤늦게까지 일해서 맡은 일을 먼저 끝냈다.' },
@@ -213,7 +215,7 @@ function wkStartTurn() {
   wkDeal();
 }
 function wkDeal() {
-  const w = S.wk, tasks = shuffle(WK_TASKS[w.job] || WK_TASKS.office).slice(0, 2).map((t, i) => `task:${(WK_TASKS[w.job] || WK_TASKS.office).indexOf(t)}`);
+  const w = S.wk, TL = wkTasksNow(w.job, w.level), tasks = shuffle(TL).slice(0, 2).map(t => `task:${TL.indexOf(t)}`);
   const gen = shuffle(WK_CARDS.filter(c => !c.need || (c.need === 'kids' ? w.kids && !w.kidOut : wkAge() >= 45))).slice(0, 3).map(c => c.id);
   const opp = typeof WK_OPP !== 'undefined' ? shuffle(WK_OPP.filter(o => !(w.oppUsed || []).includes(o.id) && wkAge() >= o.age[0] && wkAge() <= o.age[1] && (!o.need || (o.need === 'family' ? w.partner || w.kids : activeFriends().length > 0)))) : [];
   w.hand = w.paused ? shuffle(WK_CARDS.filter(c => !c.perf || c.id === 'w_skill')).slice(0, 5).map(c => c.id) : [...tasks, ...gen.slice(0, 2), ...(opp[0] ? ['opp:' + opp[0].id] : gen.slice(2, 3))];
@@ -222,7 +224,7 @@ function wkDeal() {
 }
 function wkCard(id) {
   if (id.startsWith('task:')) {
-    const t = (WK_TASKS[S.wk.job] || WK_TASKS.office)[+id.slice(5)];
+    const t = wkTasksNow(S.wk.job, S.wk.level)[+id.slice(5)];
     return { id, name: t[0], icon: t[1], st: t[2], perf: t[3], story: t[4], task: true };
   }
   if (id.startsWith('opp:')) { const o = WK_OPP.find(x => x.id === id.slice(4)); return Object.assign({}, o, { id, opp: true }); }
@@ -396,6 +398,7 @@ function wkEndTurn() {
     moment(wjob(w.job).icon, gm, `${upAge}살, 쌓아 온 노력이 인정받았어요.`); st.push(`🎉 ${gm}`);
     S.log.push({ age: upAge, t: `🎉 ${nm}` }); if (typeof portAdd === 'function') portAdd(`🎉 ${wjob(w.job).name} · ${nm}`);
     if (w.job === 'politician' && w.level === 3) { S.flags.president = true; moment('🇰🇷', '대통령이 되었어요', '국민 모두를 위한 약속을 지켜 나가요.'); }
+    if (w.level === 1 && typeof rookieReward === 'function') rookieReward(w.job, st);
     if (w.level === 3) w.top = true;
     if (w.job === 'athlete' && w.level === 2) {
       S.flags.olympic = true;

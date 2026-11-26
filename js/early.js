@@ -25,7 +25,7 @@ function earlyParts(jid) {
   return [
     { ok: sub >= 60, txt: `${statIcon(j.sub)}${statName(j.sub)} ${sub}`, need: '60 이상이면 +1' },
     { ok: exp >= 2, txt: `꿈 경험 카드 ${exp}장`, need: '2장 이상이면 +1' },
-    { ok: !!prep, txt: S.flags.earlyFail ? '지난 오디션 경험' : '대회·팀 경험', need: '있으면 +1' },
+    { ok: !!prep, txt: S.flags.earlyFail ? '지난 도전 경험' : '대회·팀 경험', need: '있으면 +1' },
   ].map(p => Object.assign(p, { main, j }));
 }
 const _diceBonusE = diceBonus;
@@ -44,7 +44,7 @@ EVENTS.push(
     get title() { return (EARLY[S.dream] || EARLY.idol).scout; },
     cond: s => isEarly(s.dream) && s.age >= 14 && s.age <= 17 && !s.flags.trainee && s.stats[job(s.dream).main] >= 55,
     choices: [
-      { get t() { return `부모님과 함께 ${(EARLY[S.dream] || EARLY.idol).who}에 가서 오디션을 본다`; }, get dice() { return earlyDice(S.dream); } },
+      { get t() { return `부모님과 함께 ${(EARLY[S.dream] || EARLY.idol).who}에 가서 ${earlyWord()}을(를) 본다`; }, get dice() { return earlyDice(S.dream); } },
       { t: '명함을 받아 두고, 실력을 더 쌓은 뒤 가겠다고 한다', e: { dream: 3 }, msg: '"준비되면 꼭 연락해요!" 마음이 두근거렸어요.' },
       { t: '그 회사가 믿을 만한 곳인지 부모님과 먼저 알아본다', e: { st: { detail: 3 }, life: { happy: 1 } }, msg: '제대로 된 곳인지 꼼꼼히 확인했어요. 이런 확인은 꼭 필요해요.' },
     ] },
@@ -52,7 +52,7 @@ EVENTS.push(
     get title() { const E = EARLY[S.dream] || EARLY.idol; return `${E.test}이(가) 열려요! ${job(S.dream).name}은(는) 보통 중·고등학생 때 ${E.role}(으)로 시작해요`; },
     cond: s => isEarly(s.dream) && s.age === 16 && !s.flags.trainee,
     choices: [
-      { t: '오디션에 지원한다', get dice() { return earlyDice(S.dream); } },
+      { get t() { return `${earlyWord()}에 지원한다`; }, get dice() { return earlyDice(S.dream); } },
       { t: '1년 더 연습하고 내년에 지원한다', e: { dream: 4, flag: 'earlyWait' }, msg: '내년을 목표로 연습 계획을 세웠어요.' },
       { get t() { return `${(EARLY[S.dream] || EARLY.idol).alt} 진학을 목표로 공부와 함께 준비한다`; }, e: { st: { inquiry: 2, detail: 1 }, flag: 'earlyAlt' }, msg: '대학에서 배우며 꿈을 준비하는 길도 있어요.' },
     ] },
@@ -60,7 +60,7 @@ EVENTS.push(
     get title() { const E = EARLY[S.dream] || EARLY.idol; return `${E.test}에 다시 도전할 기회예요`; },
     cond: s => isEarly(s.dream) && s.age === 18 && !s.flags.trainee && (s.flags.earlyFail || s.flags.earlyWait),
     choices: [
-      { t: '다시 오디션에 지원한다', get dice() { return earlyDice(S.dream); } },
+      { get t() { return `다시 ${earlyWord()}에 지원한다`; }, get dice() { return earlyDice(S.dream); } },
       { get t() { return `${(EARLY[S.dream] || EARLY.idol).alt}에 가서 더 배운 뒤 도전한다`; }, e: { st: { inquiry: 2 }, flag: 'earlyAlt' }, msg: '대학에서 배우고 스무 살에 다시 도전하기로 했어요.' },
     ] },
   { id: 'traineeLife', icon: '🏫', w: 16, max: 2,
@@ -150,7 +150,7 @@ examInfo = function (kind) {
   const r = _examInfoE(kind);
   if (kind === 'exam' && r.jid && isEarly(r.jid) && S.ya && S.ya.path === 'pro') {
     if (S.flags.trainee === r.jid) { r.bonus += 2; r.parts.push(`${EARLY[r.jid].role} 경험 2`); }
-    else if (S.flags.earlyAlt || S.flags.earlyFail) { r.bonus += 1; r.parts.push('오디션 도전 경험 1'); }
+    else if (S.flags.earlyAlt || S.flags.earlyFail) { r.bonus += 1; r.parts.push('지난 도전 경험 1'); }
   }
   return r;
 };
@@ -166,6 +166,7 @@ yaRollStart = function (kind) {
 };
 
 // ---------- 조건이 잘 보이게 (2026-11-24 선생님: "학생이어도 직업을 빠르게 갖는 조건이 중요") ----------
+function earlyWord(id) { id = id || S.dream; return id === 'athlete' ? '선발 테스트' : id === 'gamer' ? '입단 테스트' : '오디션'; }
 const EARLY_AGE = { idol: '15~17살', actor: '15~17살', athlete: '14~16살', gamer: '16~18살' };
 function earlyRuleText(jid) {
   const E = EARLY[jid], j = job(jid);

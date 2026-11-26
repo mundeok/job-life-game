@@ -101,7 +101,7 @@ const YA_EVENTS = [
     { t: '가계부 앱에 하루 쓴 돈을 적는다', e: { st: { detail: 3 } }, msg: '배달 음식에 쓴 돈이 제일 많았다. 다음 달엔 반으로 줄였다.' },
     { t: '룸메이트와 장을 같이 봐서 나눠 쓴다', e: { st: { care: 2 }, life: { social: 2 } }, cash: 300000, msg: '함께 장을 보니 돈도 아끼고 친구도 생겼다.' },
     { t: '부모님께 전화해서 요리법을 배운다', e: { life: { happy: 3 }, st: { creative: 1 } }, msg: '엄마표 김치찌개를 처음으로 혼자 끓였다.' }] },
-  { id: 'ya_team', icon: '🧑‍🤝‍🧑', title: '조별 과제에서 한 명이 연락을 안 받아요', cond: () => ['uni', 'college'].includes(S.ya.path) && !isMil(), choices: [
+  { id: 'ya_team', icon: '🧑‍🤝‍🧑', title: '조별 과제에서 한 명이 연락을 안 받아요', cond: () => ['uni', 'college'].includes(S.ya.path) && !isMil() && yaYearType() !== 'work', choices: [
     { t: '그 친구에게 맡을 부분을 다시 정중하게 부탁한다', e: { st: { lead: 2, care: 1 } }, msg: '사정이 있었대요. 자료 조사를 맡겨 무사히 끝냈다.' },
     { t: '남은 사람끼리 나눠서 먼저 끝낸다', e: { st: { detail: 2 }, life: { happy: -1 } }, msg: '힘들었지만 발표는 잘 마쳤다.' },
     { t: '교수님께 상황을 솔직히 말씀드린다', e: { st: { lead: 1, detail: 1 } }, msg: '교수님이 역할을 다시 나눠 주셨다.' }] },
@@ -279,13 +279,13 @@ function yaDeal() {
   y.hand = [...own.slice(0, 3), ...common].slice(0, 5).map(c => c.id);
   // 꿈 직업에 들어간 뒤: 그 직업에서 실제로 하는 일 3장 + 신입 카드 + 생활 카드
   if (ty === 'work' && y.job !== 'office' && typeof WK_TASKS !== 'undefined' && WK_TASKS[y.job]) {
-    y.hand = [...WK_TASKS[y.job].map((t, i) => `ytask:${i}`), 'y_rookie', ...shuffle(['y_save', 'y_run', 'y_home', 'y_trip', 'y_lang'])].slice(0, 6);
+    y.hand = [...wkTasksNow(y.job, 0).map((t, i) => `ytask:${i}`), 'y_rookie', ...shuffle(['y_save', 'y_run', 'y_home', 'y_trip', 'y_lang'])].slice(0, 6);
   }
   if (ty === 'mil') y.hand = shuffle(pool).slice(0, 5).map(c => c.id);
   S.phase = 'yaPlan'; save(); render();
 }
 const yaCard = id => {
-  if (id.startsWith('ytask:')) { const t = WK_TASKS[S.ya.job][+id.slice(6)]; return { id, name: t[0], icon: t[1], st: t[2], dream: 1, story: t[4], task: true }; }
+  if (id.startsWith('ytask:')) { const t = wkTasksNow(S.ya.job, 0)[+id.slice(6)]; return { id, name: t[0], icon: t[1], st: t[2], dream: 1, story: t[4], task: true }; }
   if (id === 'y_rookie') { const jn = job(S.ya.job).name; return { id, name: `${jn} 선배에게 배우기`, icon: '🧑‍🏫', st: { [job(S.ya.job).main]: 2, care: 1 }, life: { social: 2 }, story: `${jn} 선배가 신입 때 겪은 일과 요령을 알려 주었다.` }; }
   return YA_CARDS.find(c => c.id === id);
 };
