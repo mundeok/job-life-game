@@ -34,7 +34,7 @@ const statName = id => (STATS.find(x => x.id === id) || LIFE.find(x => x.id === 
 const statIcon = id => (STATS.find(x => x.id === id) || LIFE.find(x => x.id === id) || {}).icon || '';
 const job = id => JOBS.find(j => j.id === id) || HIDDEN_JOBS.find(j => j.id === id);
 const actOf = id => ACTIVITIES.find(a => a.id === id);
-const limOf = id => LIMITED.find(a => a.id === id);
+const limOf = id => { const d = LIMITED.find(a => a.id === id); return d && typeof limVer === 'function' ? limVer(d) : d; }; // limVer: again.js(다시 뽑혀도 할 일이 달라지는 카드)
 const cardDef = c => c.type === 'lim' ? limOf(c.id) : (typeof stageAct === 'function' ? stageAct(actOf(c.id)) : actOf(c.id));
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hasCard = c => S.cards.includes(c);

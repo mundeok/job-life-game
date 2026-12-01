@@ -57,9 +57,12 @@ function prepareTermMission() {
   if (chooseMissionThisTerm()) return;
   const opts = S.missionOpts;
   const carry = opts.find(m => m.carried);
-  const similar = S.lastMissionDream ? opts.find(m => m.dream)
+  // 같은 종류는 두 학기까지만 이어서 추천하고, 그다음엔 다른 종류를 추천한다
+  const tired = (S.missionRun || 1) >= 2;
+  const similar = tired ? null : S.lastMissionDream ? opts.find(m => m.dream)
     : opts.find(m => !m.dream && m.type === S.lastMissionType);
-  S.mission = carry || similar || opts[0];
+  const other = opts.find(m => m.type !== S.lastMissionType) || opts[0];
+  S.mission = carry || similar || other;
   S.missionMode = carry ? 'carry' : similar ? 'similar' : 'suggested';
 }
 // 진행: [채운 칸, 필요한 칸]
@@ -88,6 +91,7 @@ function missionChip() {
 }
 function checkMission() {
   const m = S.mission; if (!m) return;
+  S.missionRun = m.type === S.lastMissionType ? (S.missionRun || 1) + 1 : 1; // 같은 종류 미션이 몇 학기째인지
   S.lastMissionType = m.type;
   S.lastMissionDream = !!m.dream;
   const [h, n] = missionProg(m);
