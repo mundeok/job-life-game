@@ -73,3 +73,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #276eb4; outlin
 .replay-dream { display: grid; gap: 6px; align-content: start; text-align: left; padding: 14px; }
 .replay-dream strong { font-size: 19px; }
 .replay-dream small { color: #285c45; font-weight: 700; }
+/* 고른 뒤에 보이는 능력치 변화 (jobreal.js) */
+.choice-reply { flex-wrap: wrap; }
+.choice-reply .grow-line { flex-basis: 100%; margin-top: 4px; font-weight: 600; color: #2e5139; }
+.choice-reply .grow-line b { margin-right: 8px; }
