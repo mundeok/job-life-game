@@ -370,3 +370,33 @@ wkSetJob = (f => function (id, first) {
   if (changed) { S.hireAge = wkAge(); w.done = w.done.filter(x => x !== 'wk_offer'); w.offerAgain = (w.offerAgain || 0) + 1; if (w.offerAgain > 1) w.done.push('wk_offer'); }
   return r;
 })(wkSetJob);
+
+// ================= 4) 학기 손패도 고르기 전엔 능력치를 숨긴다 (2026-12-05 선생님) =================
+// 카드에는 그림·이름·돈(💸)만 보이고, 어떤 힘이 오를지는 학기가 끝난 뒤 "🌱 지난 학기에 키운 힘"으로 보여 준다.
+cardView = (f => function (c, j) {
+  let h = f.apply(this, arguments);
+  const d = cardDef(c), keep = [];
+  if (d.cost) keep.push(`💸 ${won(typeof costOf === 'function' ? costOf(d) : d.cost)}`);
+  if (d.budget) keep.push('💰 용돈 덜 쓰기');
+  if (d.special === 'jobTour') keep.push('📘 직업 체험');
+  h = h.replace(/<span class="hc-ef">[\s\S]*?<\/span>/, keep.length ? `<span class="hc-ef">${keep.join(' ')}</span>` : '');
+  if (!c.dream) h = h.replace(' dreamy"', '"').replace(/ dreamy(?=["\s])/, '');
+  return h;
+})(cardView);
+function termGrowBox() {
+  const lr = S.lastRep;
+  if (!lr || !lr.st || S.ya || S.wk || S.rt) return '';
+  const st = Object.keys(lr.st).filter(k => lr.st[k] > 0).sort((a, b) => lr.st[b] - lr.st[a]);
+  const lf = Object.keys(lr.life || {}).filter(k => k !== 'money' && lr.life[k]);
+  if (!st.length && !lf.length) return '';
+  const chip = (k, v) => `<span class="tg-chip">${statIcon(k)} ${statName(k)} ${v > 0 ? '+' : ''}${v}</span>`;
+  const top = st[0] ? (typeof josaFix === 'function' ? josaFix(`${statName(st[0])}이(가)`) : statName(st[0])) : '';
+  return `<div class="term-grow"><b>🌱 지난 학기에 키운 힘</b>
+    <div class="tg-row">${st.map(k => chip(k, lr.st[k])).join('')}${lf.map(k => chip(k, lr.life[k])).join('')}</div>
+    ${top ? `<small class="muted">${top} 가장 많이 자랐어요. 이번 학기엔 어떤 힘을 키워 볼까요?</small>` : ''}</div>`;
+}
+PHASES.plan = (f => function () {
+  const h = f.apply(this, arguments);
+  const box = termGrowBox();
+  return box ? h.replace('<div class="hand-head">', box + '<div class="hand-head">') : h;
+})(PHASES.plan);

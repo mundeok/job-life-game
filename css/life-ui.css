@@ -77,3 +77,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #276eb4; outlin
 .choice-reply { flex-wrap: wrap; }
 .choice-reply .grow-line { flex-basis: 100%; margin-top: 4px; font-weight: 600; color: #2e5139; }
 .choice-reply .grow-line b { margin-right: 8px; }
+/* 지난 학기에 키운 힘 (jobreal.js) */
+.term-grow { margin: 0 0 14px; padding: 10px 14px; border-radius: 9px; background: #eef6e6; border: 1px solid #b9cfa8; color: #2e5139; }
+.term-grow .tg-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.term-grow .tg-chip { background: #fff; border: 1px solid #c9dbbb; border-radius: 999px; padding: 2px 10px; font-size: 15px; font-weight: 600; }
