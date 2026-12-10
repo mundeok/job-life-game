@@ -400,3 +400,32 @@ PHASES.plan = (f => function () {
   const box = termGrowBox();
   return box ? h.replace('<div class="hand-head">', box + '<div class="hand-head">') : h;
 })(PHASES.plan);
+
+// ================= 5) 20살 뒤 카드도 고르기 전엔 능력치를 숨긴다 (2026-12-10 선생님 "그러자") =================
+// 진로 준비·집중 경험·직업 생활·은퇴 카드에는 돈(💰 버는 돈, 💸 드는 돈, 🏦 적금·저축)만 보인다.
+// 고른 뒤에는 다음 화면 위에 "🌱 자란 힘"으로 무엇이 자랐는지 보여 준다.
+const moneyChips = d => {
+  const out = [];
+  if (d.cash) out.push(`💰${d.cash > 0 ? '+' : ''}${won(d.cash)}`);
+  if (d.cost) out.push(`💸${won(d.cost)}`);
+  if (d.save) out.push(`🏦 적금 ${won(d.save)}`);
+  if (d.invest) out.push('🏦저축');
+  return out.join(' ');
+};
+yaEffChips = moneyChips;
+lifeChips = moneyChips;
+PHASES.wkProject = (f => function () {
+  return f.apply(this, arguments).replace(/성공하면 📈성과 \+4 · 😊\+5 · 💰 보너스/g, '성공하면 인정받고 💰 보너스');
+})(PHASES.wkProject);
+PHASES.yaPlan = (f => function () { return f.apply(this, arguments).replace(/<small style="display:block" class="muted"><\/small>/g, ''); })(PHASES.yaPlan);
+PHASES.yaFocus = (f => function () { return f.apply(this, arguments).replace(/<small><\/small>/g, ''); })(PHASES.yaFocus);
+PHASES.wkPlan = (f => function () { return f.apply(this, arguments).replace(/<small style="display:block" class="muted"><\/small>/g, ''); })(PHASES.wkPlan);
+PHASES.rtPlan = (f => function () { return f.apply(this, arguments).replace(/<small style="display:block" class="muted"><\/small>/g, ''); })(PHASES.rtPlan);
+// 한 해(또는 2·3년)를 보내거나 집중 경험을 고르면, 그동안 자란 힘을 다음 화면에서 보여 준다
+const growAround = f => function () { _growSnap = growSnapNow(); UI.growLine = null; try { return f.apply(this, arguments); } finally { growTake(); growShow(); } };
+yaPlanGo = growAround(yaPlanGo);
+wkPlanGo = growAround(wkPlanGo);
+rtPlanGo = growAround(rtPlanGo);
+ACTIONS.yaFocus = growAround(ACTIONS.yaFocus);
+// 새 학교 카드 묶음 정리 화면의 새 카드도 오를 힘을 숨긴다
+PHASES.deck = (f => function () { return f.apply(this, arguments).replace(/<small>[^<]*<\/small>(?=<\/button>)/g, ''); })(PHASES.deck);
