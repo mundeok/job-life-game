@@ -249,20 +249,41 @@ function render() {
   renderGame();
 }
 
+function lifeStage(state) {
+  if (state.phase === 'end') return 'ending';
+  if (state.phase === 'birth' || state.phase === 'child') return 'child';
+  if (state.rt) return 'retired';
+  if (state.wk) return 'work';
+  if (state.ya) return 'prepare';
+  return state.turn >= 0 ? 'school' : 'child';
+}
+
+function resumeLabel(state) {
+  const stage = lifeStage(state);
+  const labels = { child: '유년기', prepare: '진로 준비', work: '직업 생활', retired: '은퇴 후', ending: '한평생 돌아보기' };
+  const when = stage === 'school' ? ageOf(state.turn) + '살 · ' + semOf(state.turn) + '학기' : labels[stage];
+  return [state.name, when].filter(Boolean).map(esc).join(' · ');
+}
+
 function renderTitle() {
-  const has = !!loadSave();
+  const saved = loadSave();
+  const born = '<button class="btn cover-start" data-a="start">새로 태어나기</button>';
+  const chapters = [['🌱','유년기','0~7살'], ['🎒','성장기','8~19살'], ['🧭','진로 준비','20~25살'], ['💼','직업 생활','26~59살'], ['🌳','은퇴 후','60살부터']];
   $app.innerHTML = `
-  <div class="screen"><div class="hero">
-    <div class="logo">🌱</div>
-    <h1>직업 인생게임</h1>
-    <p>한국의 어느 마을에서 태어나 한평생을 살아 보며<br>어떤 노력이 어떤 꿈과 직업으로 이어지는지 알아봐요.</p>
-    <div class="btns">
-      <button class="btn orange" data-a="start">🍼 새로 태어나기</button>
-      ${has ? '<button class="btn" data-a="continue">▶ 이어 하기</button>' : ''}
-      <button class="btn ghost" data-a="book">📖 도감 보기</button>
-    </div>
-    <p class="muted" style="font-size:15px;margin-top:28px">유년기 → 성장기 → 진로 준비 → 직업 생활 → 은퇴 후까지 한평생</p>
-  </div></div>`;
+    <main class="life-home">
+      <header class="home-bar"><span class="home-brand"><i aria-hidden="true">🌱</i> 나의 한평생</span>
+        <button class="btn home-book" data-a="book">📖 도감 보기</button></header>
+      <section class="life-cover" aria-labelledby="life-title"><div class="cover-copy">
+        <div class="cover-kicker">직업 ${JOBS.length}개가 기다리는 마을</div>
+        <h1 id="life-title">직업 인생게임</h1>
+        <p>이 마을에서 태어날 나는<br>어떤 어른이 될까요?</p>
+        <div class="cover-actions">${saved ? '<button class="btn cover-start" data-a="continue">▶ 이어 하기</button><button class="btn cover-again" data-a="start">새로 태어나기</button>' : born}</div>
+        ${saved ? `<small class="save-caption">저장한 인생 · ${resumeLabel(saved)}</small>` : ''}
+      </div></section>
+      <section class="life-route" aria-labelledby="route-title"><h2 id="route-title">내가 걸어갈 길</h2>
+        <ol>${chapters.map(([icon, name, age]) => `<li><span aria-hidden="true">${icon}</span><div><b>${name}</b><small>${age}</small></div></li>`).join('')}</ol>
+      </section>
+    </main>`;
 }
 
 // 설정: 이름·성별 → 어릴 적 꿈 → 질문 5개 → 탄생
@@ -419,10 +440,45 @@ function sidePanel() {
   </aside>`;
 }
 
+// 수첩은 현재 화면을 그대로 둔 채 연다. 손패·이름 입력·주사위 상태를 다시 그리지 않는다.
+function openJournal() {
+  if (!S || document.getElementById('life-journal')) return;
+  const journal = document.createElement('dialog');
+  journal.id = 'life-journal';
+  journal.className = 'life-journal';
+  journal.setAttribute('aria-labelledby', 'journal-title');
+  journal.innerHTML = `<header class="journal-head"><h2 id="journal-title">내 수첩</h2>
+    <button class="btn ghost small" data-a="journalClose" autofocus>닫기</button></header>
+    <div class="journal-switch"><button data-a="journalPage" data-v="status" aria-pressed="true">나의 상태</button>
+    <button data-a="journalPage" data-v="history" aria-pressed="false">지난 이야기</button></div>
+    <div class="journal-body"></div>`;
+  $app.appendChild(journal);
+  journal.addEventListener('close', () => journal.remove(), { once: true });
+  journalPage('status');
+  journal.showModal();
+}
+
+function journalPage(page) {
+  const journal = document.getElementById('life-journal');
+  if (!journal) return;
+  const history = page === 'history';
+  journal.querySelectorAll('[data-a="journalPage"]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.v === page)));
+  const body = journal.querySelector('.journal-body');
+  body.innerHTML = history ? feedPanel() : sidePanel();
+  body.scrollTop = 0;
+  if (history) {
+    const feed = body.querySelector('#feed');
+    if (feed) feed.scrollTop = feed.scrollHeight;
+  }
+}
+
 function renderGame() {
   const fn = PHASES[S.phase];
-  $app.innerHTML = `<div class="game2">${hud()}
-    <div class="board"><div class="board-main">${feedPanel()}<section class="play" id="play">${fn ? fn() : ''}</section></div>${sidePanel()}</div>
+  // 화면 방식 유지: 왼쪽 인생 피드 + 가운데 장면, 오른쪽 육각형·지갑·삶의 지표·꿈 로드맵 (GPT 수정본의 표지·배경·선택 결과 알림은 함께 씀)
+  $app.innerHTML = `<div class="game2 life-game stage-${lifeStage(S)}">${hud()}
+    <div class="board"><div class="board-main">${feedPanel()}
+      ${UI.choiceReply ? `<div class="choice-reply" role="status"><b>내 선택의 결과</b> ${esc(UI.choiceReply)}</div>` : ''}
+      <section class="play" id="play" aria-label="현재 장면">${fn ? fn() : ''}</section></div>${sidePanel()}</div>
     ${UI.flash ? `<div class="flash"><div><small>${UI.flash.sub}</small><b>${UI.flash.big}</b><span>${UI.flash.tag}</span></div></div>` : ''}</div>`;
   const feed = document.getElementById('feed'); if (feed) feed.scrollTop = feed.scrollHeight;
   UI.freshFeed = false;
@@ -473,27 +529,28 @@ const PHASES = {
     const lr = S.lastRep;
     const notes = [S.planNote, ...((lr && lr.notes) || [])].filter(Boolean);
     const needM = !S.mission && (S.missionOpts || []).length;
-    return `${notes.length ? `<div class="notes">${notes.map(n => `<div class="msg note">${fill(n)}</div>`).join('')}</div>` : ''}
-      ${calendarBox()}
-      ${missionBox()}
+    return `${missionBox()}
       <div class="hand-head"><h2>이번 학기 손패</h2>
         <div class="energy" aria-label="에너지 ${left}">에너지 ${[...Array(en)].map((_, i) => `<i class="${i < left ? '' : 'off'}"></i>`).join('')}</div></div>
       <p class="muted hint">카드를 눌러 내요. 고르지 않은 카드 1장은 📌로 다음 학기에 가져갈 수 있어요.</p>
       ${typeof handComboBox === 'function' ? handComboBox() : ''}
       <div class="hand">${S.hand.map(c => cardView(c, j)).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
-      ${needM ? '<span class="muted" style="margin-right:12px">먼저 학기 미션을 골라요</span>' : ''}<button class="btn orange" data-a="planGo" ${chosen.length && !needM ? '' : 'disabled'}>학기 시작 ▶</button></div>`;
+      ${needM ? '<span class="muted" style="margin-right:12px">먼저 학기 미션을 골라요</span>' : ''}<button class="btn orange" data-a="planGo" ${chosen.length && !needM ? '' : 'disabled'}>학기 시작 ▶</button></div>
+      ${calendarBox()}
+      ${notes.length ? `<div class="notes">${notes.map(n => `<div class="msg note">${fill(n)}</div>`).join('')}</div>` : ''}`;
   },
   event() {
     const ev = curEvent();
     const isThought = S.cur.kind === 'thought';
-    return `${missionChip()}<div class="card event-card ${isThought ? 'thought' : ''}">${ev.back ? '<div class="back-tag">🔁 예전에 한 선택이 돌아왔어요</div>' : ''}<div class="ic">${ev.icon}</div>
+    const spotlight = !!(ev.back || ev.must || ev.talk);
+    return `${spotlight ? '' : missionChip()}<div class="card event-card ${isThought ? 'thought' : ''} ${spotlight ? 'story-focus' : ''}">${ev.back ? '<div class="back-tag">🔁 예전에 한 선택이 돌아왔어요</div>' : ''}<div class="ic">${ev.icon}</div>
       ${isThought ? `<h2>💭 ${esc(S.name)}의 생각</h2><div class="bubble">${fill(ev.title)}</div>` : ev.talk ? `<h2>💬 ${esc(fill('{friend}'))}이(가) 말을 걸어왔어요</h2><div class="bubble">"${fill(ev.title)}"</div><p class="muted">뭐라고 대답할까요?</p>` : `<h2>${fill(ev.title)}</h2>`}
       <div class="answer-list">${ev.choices.map((c, i) => {
         const ok = !c.req || c.req(S);
         if (!ok && c.hide) return '';
         return `<button class="choice ${ok ? '' : 'locked'}" data-a="choose" data-v="${i}" ${ok ? '' : 'disabled'}>${fill(c.t)}${c.dice ? `<small>🎲 주사위 판정 · ${statIcon(c.dice.stat)}${statName(c.dice.stat)}</small>` : ''}${!ok ? `<small>🔒 ${c.reqText}</small>` : ''}${ok && c.unlock ? `<small class="unlock">✨ ${c.unlock} 덕분에 생긴 선택지</small>` : ''}${ev.show && ok ? effPreview(c.e) : ''}</button>`;
-      }).join('')}</div></div>`;
+      }).join('')}</div></div>${spotlight ? missionChip() : ''}`;
   },
   dice() {
     const d = S.cur.dice, r = UI.roll;
@@ -564,12 +621,12 @@ function cardView(c, j) {
   const name = d.friend ? `${S.friends[c.friend].name}와(과) ${d.with || '놀기'}` : d.name;
   const bored = d.bore && S.lastActs.includes(c.id);
   return `<div class="hcard ${on ? 'on' : ''} ${d.rare ? 'rare' : ''} ${c.type === 'lim' && !d.rare ? 'lim' : ''} ${d.opp ? 'opp' : ''} ${d.career ? 'career' : ''} ${c.dream || dreamy ? 'dreamy' : ''}">
-    <button class="hc-main" data-a="card" data-v="${c.k}">
+    <button class="hc-main" aria-pressed="${on}" data-a="card" data-v="${c.k}">
       ${tag ? `<span class="hc-tag">${tag}</span>` : ''}
       <span class="hc-ic">${d.icon}</span><span class="hc-nm">${name}</span>${lvName ? `<span class="hc-lv">Lv${cardLevel(c.id) + 1} ${lvName}</span>` : ''}<span class="hc-ef">${ef.join(' ')}</span>
       ${bored ? '<span class="hc-warn">🥱 연달아 하면 질려요</span>' : ''}${d.opp && !on ? `<span class="hc-warn">${typeof oppCostOk === 'function' && !oppCostOk(d) ? '💰 돈이 모자라요' : (d.career ? (d.explore ? '새 직업을 알게 돼요' : '꿈 로드맵에 ✅로 쌓여요') : '이번 학기만 · 한 번뿐')}</span>` : ''}
     </button>
-    ${!on && !d.opp ? `<button class="hc-pin ${kept ? 'on' : ''}" data-a="keep" data-v="${c.k}" aria-label="다음 학기로 남기기">📌</button>` : ''}
+    ${!on && !d.opp ? `<button class="hc-pin ${kept ? 'on' : ''}" data-a="keep" data-v="${c.k}" aria-label="다음 학기로 남기기" aria-pressed="${kept}">📌</button>` : ''}
   </div>`;
 }
 
@@ -646,7 +703,7 @@ function startTurn() {
   const age = ageOf(S.turn), sem = semOf(S.turn);
   S.planNote = S.life.health < 30 ? '❤️ 몸이 피곤해서 에너지가 1 줄었어요. 쉬는 카드를 내 보세요.' : (S.energyBonus > 0 ? `🔋 에너지가 ${S.energyBonus} 늘었어요!` : '');
   S.hand = deal(); S.kept = null;
-  S.mission = null; S.lastPicked = []; S.missionOpts = makeMissions();
+  S.lastPicked = []; prepareTermMission();
   const newSchool = sem === 1 && typeof enterSchool === 'function' ? enterSchool(age) : null;
   if (sem === 1) flash(newSchool ? `${newSchool} 입학` : schoolLabel(age), `${age}살`, semTag(age, sem));
   if (age === 10 && sem === 1 && !S.capsule) { S.phase = 'capsule'; UI.capsule = null; }
@@ -800,7 +857,10 @@ function choose(i) {
   if (c.dice) { S.cur.dice = c.dice; S.phase = 'dice'; UI.roll = null; save(); render(); return; }
   applyEff(c.e, S.cur);
   if (c.e && c.e.flag === 'fightOk') delete S.flags.fightWait;
-  if (c.msg) S.rep.msgs.push(`${ev.icon} ${fill(c.msg)}`);
+  if (c.msg) {
+    UI.choiceReply = fill(c.msg);
+    S.rep.msgs.push(`${ev.icon} ${UI.choiceReply}`);
+  }
   const act = c.action || (c.e && c.e.action);
   if (act === 'jobExp') return startJobExp();
   if (act === 'setBf') S.bf = S.cur.friend;
@@ -1169,7 +1229,8 @@ function renderEnd() {
     </div>
     <details class="card"><summary><h3 style="display:inline">📖 나의 인생 이야기 (눌러서 펼치기)</h3></summary><div class="story-all">${S.feed.map(it => `<div class="entry"><div class="yr">${it.age}살${it.label ? ` · ${it.label}` : ''}</div>${it.lines.map(l => `<p>${l}</p>`).join('')}</div>`).join('')}</div></details>
     <div class="card" style="margin-top:16px"><h3>🧐 돌아보기</h3><ol><li>내 인생에서 가장 잘한 선택은 무엇인가요? 몇 살 때였나요?</li><li>일을 하며 가장 힘들었던 순간에 무엇이 도움이 됐나요?</li><li>다시 태어난다면 무엇을 다르게 해 보고 싶나요?</li><li>진짜 나의 꿈을 위해 지금 6학년인 내가 할 수 있는 일은 무엇일까요?</li></ol></div>
-    <div class="row" style="justify-content:center;margin-top:20px"><button class="btn ghost" data-a="book">📖 도감 보기</button>${typeof retry11Btn === 'function' ? retry11Btn() : ''}<button class="btn orange" data-a="reborn">🔄 다시 태어나기</button></div>
+    ${typeof retry11Btn === 'function' ? retry11Btn() : ''}
+    <div class="row" style="justify-content:center;margin-top:20px"><button class="btn ghost" data-a="book">📖 도감 보기</button><button class="btn orange" data-a="reborn">🔄 다시 태어나기</button></div>
   </div>`;
 }
 
@@ -1198,6 +1259,9 @@ function refreshPlay() {
   if (p && PHASES[S.phase]) p.innerHTML = PHASES[S.phase](); else render();
 }
 const ACTIONS = {
+  journalOpen: openJournal,
+  journalPage,
+  journalClose() { document.getElementById('life-journal')?.close(); },
   start() { UI.screen = 'setup'; UI.setup = { step: 0, name: '', gender: null, childDream: null, tally: {} }; renderSetup(); },
   continue() { S = loadSave(); UI.screen = 'game'; if (!S) return ACTIONS.start(); render(); },
   home() { save(); UI.screen = 'title'; render(); },
@@ -1240,7 +1304,12 @@ const ACTIONS = {
     toast('꿈이 생겼어요! ⭐ 꿈 카드가 손패에 들어와요');
     const kc = S.hand && S.hand.find(c => c.kept);
     if (kc) S.kept = kc;
-    S.hand = deal(); S.kept = null; S.phase = 'plan'; save(); render();
+    S.hand = deal(); S.kept = null;
+    if (!S.mission && S.missionOpts && S.turn === 6) {
+      const i = S.missionOpts.findIndex(m => m.dream && !m.carried);
+      if (i >= 0) S.missionOpts[i] = dreamMission();
+    }
+    S.phase = 'plan'; save(); render();
   },
   dreamKeep() { S.cur = null; S.afterDream = null; UI.dreamSel = null; note('💪 지금 꿈을 계속 이어 가기로 했어요.'); endTurn(); },
   card(v) {
@@ -1252,7 +1321,11 @@ const ACTIONS = {
     refreshPlay();
   },
   keep(v) { UI.keep = UI.keep === v ? null : v; if (UI.keep) toast('📌 이 카드를 다음 학기로 가져가요'); refreshPlay(); },
-  planGo() { runPlan(); },
+  planGo() {
+    if (S.phase !== 'plan' || !(UI.plan || []).length || (!S.mission && (S.missionOpts || []).length)) return;
+    S.missionOpts = null;
+    runPlan();
+  },
   choose(v) { choose(+v); },
   roll() { rollDice(); },
   diceDone() { diceDone(); },
@@ -1271,8 +1344,16 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el || el.disabled) return;
   const fn = ACTIONS[el.dataset.a];
-  if (fn) fn(el.dataset.v);
+  if (fn) {
+    if (!['journalOpen','journalPage','journalClose','tutOk','tutOff'].includes(el.dataset.a) && UI.choiceReply) {
+      UI.choiceReply = null;
+      $app.querySelector('.choice-reply')?.remove();
+    }
+    fn(el.dataset.v);
+  }
 });
 
 UI.screen = 'title';
-render();
+// 직업 추가 파일을 모두 읽은 뒤 목록과 저장된 인생을 표시한다.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true });
+else render();

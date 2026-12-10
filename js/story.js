@@ -448,19 +448,47 @@ function snap11() {
   S.snap11 = true;
   try { localStorage.setItem(AGE11_KEY, JSON.stringify({ id: S.gameId || 0, s: JSON.stringify(S) })); } catch (e) {}
 }
-function load11() { try { const x = JSON.parse(localStorage.getItem(AGE11_KEY)); return x && x.s ? x : null; } catch (e) { return null; } }
-function retry11Btn() {
-  const x = load11(), mine = x && S && x.id && x.id === S.gameId;
-  if (mine) return `<button class="btn" data-a="retry11">🌱 11살의 나로 다른 꿈 도전</button>`;
-  return `<p class="muted" style="width:100%;text-align:center;font-size:14px">이 판은 11살 기록이 없어요(예전에 시작한 판). "다시 태어나기"로 새로 시작하면 다음부터 11살로 돌아갈 수 있어요.</p>`;
+function load11() {
+  try {
+    const record = JSON.parse(localStorage.getItem(AGE11_KEY));
+    if (!record || !S || !S.gameId || record.id !== S.gameId) return null;
+    const past = JSON.parse(record.s);
+    return past && past.gameId === S.gameId && past.phase === 'dream' && ageOf(past.turn) === 11 && past.stats && Array.isArray(past.friends) ? past : null;
+  } catch (e) { return null; }
 }
-ACTIONS.retry11 = function () {
-  const x = load11(); if (!x) return toast('11살 기록이 없어요');
-  const old = S && S.dream;
-  S = JSON.parse(x.s); S.retry11 = (S.retry11 || 0) + 1; S.snap11 = true; S.moments = [];
-  S.phase = 'dream'; UI.dreamSel = null; UI.screen = 'game';
-  S.cur = { reason: `11살의 ${S.name}(으)로 돌아왔어요. 같은 친구, 같은 경험을 가지고 이번엔 다른 꿈에 도전해 봐요!${old ? ` (지난번 꿈: ${job(old).name})` : ''}` };
-  S.lastDreamTry = old || null;
+function replayDreams(past) {
+  const lived = new Set([S.dream, S.wk && S.wk.job, ...((S.wk && S.wk.jobs) || [])]);
+  const pool = JOBS.filter(j => !lived.has(j.id));
+  const score = j => (past.stats[j.main] || 0) + (past.stats[j.sub] || 0) * 0.6;
+  pool.sort((a, b) => score(b) - score(a));
+  const near = ALT_NEAR[S.dream] || ALT_NEAR[S.wk && S.wk.job] || [];
+  const related = pool.find(j => near.includes(j.id)) || pool[0];
+  if (!related) return [];
+  const other = pool.filter(j => j.id !== related.id);
+  const previous = JOBS.find(j => j.id === S.dream);
+  const different = other.find(j => !near.includes(j.id) && j.main !== related.main && (!previous || j.main !== previous.main)) || other[0];
+  return [related, different].filter(Boolean);
+}
+function retry11Btn() {
+  const past = load11();
+  if (!past) return '<p class="muted">이 판에는 11살 기록이 없어요. 새로 태어나 꿈 카드를 열면 다음 엔딩에서 11살로 돌아갈 수 있어요.</p>';
+  const cards = replayDreams(past).map(j => `<button class="choice replay-dream" data-a="retry11" data-v="${j.id}">
+    <strong>${j.icon} ${j.name}</strong><span>${esc(futureOf(j.id).sit)}</span><small>이 꿈으로 11살부터 시작 ›</small></button>`).join('');
+  return `<section class="card replay-dreams"><h2>🌱 11살의 나로 다른 꿈 도전</h2>
+    <p>같은 친구, 같은 어린 시절. 이번에는 어떤 일을 해 볼까요?</p>
+    <div class="replay-choices">${cards}</div><button class="btn ghost" data-a="retry11">다른 직업 직접 고르기</button></section>`;
+}
+ACTIONS.retry11 = function (jid) {
+  const past = load11();
+  if (!past || S.phase !== 'end') return toast('이 판의 11살 기록을 찾을 수 없어요');
+  if (jid && !replayDreams(past).some(j => j.id === jid)) return;
+  const old = JOBS.find(j => j.id === S.dream);
+  const tries = S.retry11 || 0;
+  S = past; S.retry11 = tries + 1; S.snap11 = true; S.moments = [];
+  S.phase = 'dream'; UI.dreamSel = jid || null; UI.plan = []; UI.keep = null; UI.screen = 'game';
+  S.lastDreamTry = old ? old.id : null;
+  S.cur = { reason: `11살의 ${esc(S.name)}(으)로 돌아왔어요. 같은 친구, 같은 경험을 가지고 이번엔 다른 꿈에 도전해 봐요!${old ? ` (지난번 꿈: ${old.name})` : ''}` };
+  if (jid) return ACTIONS.dreamSet();
   save(); render();
 };
 

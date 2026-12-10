@@ -2,7 +2,7 @@
 'use strict';
 
 // ---------- 학기 미션 ----------
-// 학기를 시작할 때 미션 2개 중 1개를 골라요. 학기가 끝날 때 이뤘으면 보상을 받아요.
+// 첫 등교와 꿈·학교가 달라지는 학기에는 직접 고른다. 다른 학기는 손패부터 고를 수 있다.
 const MISSION_REWARDS = {
   energy: { text: '다음 학기 에너지 +1', give: () => { S.energyBonus += 1; } },
   rest: { text: '건강 +3, 행복 +3', give: () => { addLife('health', 3); addLife('happy', 3); } },
@@ -24,6 +24,9 @@ function dreamMission() {
   const step = j.road[Math.min(4, Math.floor(p * 5))];
   return { type: 'dreamStep', base: p, need: 0.05, icon: '🎯', text: `꿈 미션: "${step}" 향해 꿈 진행 ${Math.min(100, Math.round(p * 100) + 5)}% 만들기`, hint: `${statName(j.main)}·${statName(j.sub)}이(가) 오르면 차요. 카드로도, 이벤트 선택으로도 돼요`, reward: 'dream', dream: true };
 }
+function chooseMissionThisTerm() {
+  return [0, 6, 12, 18].includes(S.turn); // 첫 등교, 11살 꿈 카드, 중학교·고등학교 입학
+}
 function makeMissions() {
   const c = [];
   const lowStat = STATS.map(x => x.id).sort((a, b) => S.stats[a] - S.stats[b])[0];
@@ -38,9 +41,26 @@ function makeMissions() {
   const last = S.lastMissionType;
   const out = [dreamMission()];
   if (S.missionCarry) { const m = S.missionCarry; out.push(m); }
+  // 평소에는 같은 종류의 새 목표도 후보에 넣되, 지난 학기의 기준 수치나 보상을 복사하지 않는다.
+  if (!chooseMissionThisTerm() && !S.missionCarry && !S.lastMissionDream) {
+    const same = c.find(m => m.type === last && !out.some(o => o.type === m.type));
+    if (same && (same.type !== 'newAct' || S.hand.some(card => !S.counts[card.id]))) out.push(same);
+  }
   for (const m of shuffle(c.filter(m => m.type !== last && !out.some(o => o.type === m.type)))) if (out.length < 3) out.push(m);
   S.missionCarry = null;
   return out;
+}
+function prepareTermMission() {
+  S.mission = null;
+  S.missionMode = null;
+  S.missionOpts = makeMissions();
+  if (chooseMissionThisTerm()) return;
+  const opts = S.missionOpts;
+  const carry = opts.find(m => m.carried);
+  const similar = S.lastMissionDream ? opts.find(m => m.dream)
+    : opts.find(m => !m.dream && m.type === S.lastMissionType);
+  S.mission = carry || similar || opts[0];
+  S.missionMode = carry ? 'carry' : similar ? 'similar' : 'suggested';
 }
 // 진행: [채운 칸, 필요한 칸]
 function missionProg(m) {
@@ -69,6 +89,7 @@ function missionChip() {
 function checkMission() {
   const m = S.mission; if (!m) return;
   S.lastMissionType = m.type;
+  S.lastMissionDream = !!m.dream;
   const [h, n] = missionProg(m);
   if (h >= n) {
     MISSION_REWARDS[m.reward].give();
@@ -84,12 +105,18 @@ function checkMission() {
   }
   S.mission = null;
 }
+function missionChoices(opts) {
+  return `<div class="mission-opts">${opts.map((m, i) => `<button class="choice${m.dream ? ' dream' : ''}" data-a="missionPick" data-v="${i}">${m.icon} ${esc(m.text)} ${m.carried ? progBar(m) : ''}<small>보상 · ${MISSION_REWARDS[m.reward].text}${m.hint ? ' · ' + esc(m.hint) : ''}</small></button>`).join('')}</div>`;
+}
 function missionBox() {
-  if (S.mission) return `<div class="mission on"><b>${S.mission.icon} 이번 학기 미션</b> ${esc(S.mission.text)} ${progBar(S.mission)} <span class="muted">· 보상: ${MISSION_REWARDS[S.mission.reward].text}${S.mission.hint ? ' · ' + esc(S.mission.hint) : ''}</span></div>`;
-  const opts = S.missionOpts || [];
+  const m = S.mission, opts = S.missionOpts || [];
+  if (m) {
+    const label = { carry: '지난 미션 이어서', similar: '지난번과 비슷한 미션', suggested: '이번 학기 추천 미션' }[S.missionMode] || '이번 학기 미션';
+    const change = opts.length ? `<details class="mission-change"><summary>미션 바꾸기</summary>${missionChoices(opts)}</details>` : '';
+    return `<div class="mission on"><b>${m.icon} ${label}</b> ${esc(m.text)} ${progBar(m)} <span class="muted">· 보상 ${MISSION_REWARDS[m.reward].text}${m.hint ? ' · ' + esc(m.hint) : ''}</span>${change}</div>`;
+  }
   if (!opts.length) return '';
-  return `<div class="mission"><b>🎯 이번 학기 미션을 골라요</b> <span class="muted">반 넘게 해도 작은 보상, 못 다 하면 다음 학기에 이어 할 수 있어요</span>
-    <div class="mission-opts">${opts.map((m, i) => `<button class="choice${m.dream ? ' dream' : ''}" data-a="missionPick" data-v="${i}">${m.icon} ${esc(m.text)} ${m.carried ? progBar(m) : ''}<small>보상: ${MISSION_REWARDS[m.reward].text}${m.hint ? ' · ' + esc(m.hint) : ''}</small></button>`).join('')}</div></div>`;
+  return `<div class="mission"><b>🎯 이번 학기 미션을 골라요</b> <span class="muted">반 넘게 해도 작은 보상, 못 다 하면 다음 학기에 이어 할 수 있어요</span>${missionChoices(opts)}</div>`;
 }
 
 // ---------- 얻는 것·잃는 것 미리 보기 (show: true 이벤트) ----------
@@ -287,7 +314,12 @@ function sceneDone() {
 
 Object.assign(PHASES, { scene() { return SCENE_UI[S.scene.id](); } });
 Object.assign(ACTIONS, {
-  missionPick(v) { S.mission = S.missionOpts[+v]; S.missionOpts = null; save(); refreshPlay(); },
+  missionPick(v) {
+    if (S.phase !== 'plan' || !(S.missionOpts || [])[v]) return;
+    S.mission = S.missionOpts[v];
+    S.missionMode = 'picked';
+    save(); refreshPlay();
+  },
   sc(v) { sceneAct(v); },
   scDone() { sceneDone(); },
 });
