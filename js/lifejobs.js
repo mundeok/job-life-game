@@ -143,6 +143,33 @@ const WK_OPP = [
   { id: 'o_health', name: '종합 건강 검진·식단 바꾸기', icon: '🥗', age: [40, 59], life: { health: 7 }, story: '검진 뒤 식단을 바꾸니 몸이 가벼워졌다.' },
 ];
 
+// 2026-12-10 선생님: "축구 하는 중인데 업계 공모전?" → 기회 카드가 그 직업에 맞을 때만 나오게, 이름도 직업에 맞게
+const OPP_PLAYER = ['athlete', 'gamer', 'idol', 'actor', 'musician', 'magician'];
+const OPP_ATHLETE = ['athlete', 'gamer'];
+(function () {
+  const by = id => WK_OPP.find(o => o.id === id);
+  const creativeJob = (j, id) => j.main === 'creative' || j.sub === 'creative' || ['chef', 'baker', 'gamedev', 'ai', 'robot', 'architect', 'smartfarm'].includes(id);
+  by('o_award').fit = (j, id) => creativeJob(j, id) && !OPP_ATHLETE.includes(id);
+  const mba = by('o_mba');
+  mba.fit = (j, id) => !OPP_PLAYER.includes(id);
+  Object.defineProperty(mba, 'name', { get: () => S && S.wk && S.wk.job === 'office' ? '회사 지원 해외 연수' : '해외에서 1년 배우고 오기', enumerable: true });
+  Object.defineProperty(mba, 'story', { get: () => S && S.wk && S.wk.job === 'office' ? '회사 지원으로 해외에서 1년 동안 공부했다.' : '해외의 같은 일터에서 1년 동안 새 방법을 배워 왔다.', enumerable: true });
+  const ai = by('o_ai');
+  ai.fit = (j, id) => !OPP_ATHLETE.includes(id);
+  Object.defineProperty(ai, 'name', { get: () => '동료들에게 AI 도구 알려 주기', enumerable: true });
+  const cert = by('o_cert');
+  Object.defineProperty(cert, 'name', { get: () => S && S.wk && OPP_ATHLETE.includes(S.wk.job) ? '지도자 자격증 따기' : '전문 자격증 시험', enumerable: true });
+  Object.defineProperty(cert, 'story', { get: () => S && S.wk && OPP_ATHLETE.includes(S.wk.job) ? '훈련이 끝난 뒤 공부해서 지도자 자격증을 땄다. 은퇴 뒤 길이 하나 더 열렸다.' : '퇴근 후 공부해서 전문 자격증을 땄다.', enumerable: true });
+  by('o_startup').fit = (j, id) => !OPP_ATHLETE.includes(id);
+  by('o_band').fit = (j, id) => !['musician', 'idol'].includes(id);
+  // 선수·프로게이머에게만 오는 기회
+  WK_OPP.push(
+    { id: 'o_allstar', name: '올스타전에 뽑혔어요', icon: '⭐', age: [24, 36], fit: (j, id) => OPP_ATHLETE.includes(id), perf: 3, st: { lead: 1, body: 1 }, life: { happy: 6 }, get story() { return S.wk.job === 'gamer' ? '팬 투표로 올스타전에 나갔다. 팬들과 함께 웃은 하루였다.' : '팬 투표로 올스타전에 나갔다. 경기장에서 내 이름이 크게 울렸다.'; } },
+    { id: 'o_charity', name: '자선 경기·어린이 교실 열기', icon: '🤗', age: [24, 40], fit: (j, id) => OPP_ATHLETE.includes(id), st: { care: 2 }, vol: 1, life: { happy: 4, social: 3 }, get story() { return S.wk.job === 'gamer' ? '어린이 게임 교실을 열어 "규칙 지키며 즐기기"를 알려 줬다.' : '동네 아이들과 무료 교실을 열었다. 한 아이가 "저도 선수 될래요!" 했다.'; } },
+    { id: 'o_abroad', name: '해외 팀 단기 이적 제안', icon: '🛫', age: [24, 32], fit: (j, id) => OPP_ATHLETE.includes(id), perf: 2, st: { inquiry: 2 }, life: { social: -3 }, story: '해외 팀에서 한 시즌을 뛰었다. 말은 서툴렀지만 새로운 전술을 배웠다.' },
+  );
+})();
+
 // ---------- 3턴마다 큰 프로젝트 (주사위) ----------
 // 받으면 이번 2년 카드를 하나 덜 고른다. 성공하면 성과가 크게, 실패해도 배움이 남는다.
 const WK_PROJECT = {

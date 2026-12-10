@@ -217,7 +217,7 @@ function wkStartTurn() {
 function wkDeal() {
   const w = S.wk, TL = wkTasksNow(w.job, w.level), tasks = shuffle(TL).slice(0, 2).map(t => `task:${TL.indexOf(t)}`);
   const gen = shuffle(WK_CARDS.filter(c => !c.need || (c.need === 'kids' ? w.kids && !w.kidOut : wkAge() >= 45))).slice(0, 3).map(c => c.id);
-  const opp = typeof WK_OPP !== 'undefined' ? shuffle(WK_OPP.filter(o => !(w.oppUsed || []).includes(o.id) && wkAge() >= o.age[0] && wkAge() <= o.age[1] && (!o.need || (o.need === 'family' ? w.partner || w.kids : activeFriends().length > 0)))) : [];
+  const opp = typeof WK_OPP !== 'undefined' ? shuffle(WK_OPP.filter(o => !(w.oppUsed || []).includes(o.id) && wkAge() >= o.age[0] && wkAge() <= o.age[1] && (!o.fit || o.fit(wjob(w.job) || {}, w.job)) && (!o.need || (o.need === 'family' ? w.partner || w.kids : activeFriends().length > 0)))) : [];
   w.hand = w.paused ? shuffle(WK_CARDS.filter(c => !c.perf || c.id === 'w_skill')).slice(0, 5).map(c => c.id) : [...tasks, ...gen.slice(0, 2), ...(opp[0] ? ['opp:' + opp[0].id] : gen.slice(2, 3))];
   if (w.kids && !w.paused && !w.hand.includes('w_kids')) w.hand[w.hand.length - 1] = 'w_kids';
   S.phase = 'wkPlan'; save(); render();
