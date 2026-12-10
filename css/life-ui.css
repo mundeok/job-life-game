@@ -81,3 +81,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #276eb4; outlin
 .term-grow { margin: 0 0 14px; padding: 10px 14px; border-radius: 9px; background: #eef6e6; border: 1px solid #b9cfa8; color: #2e5139; }
 .term-grow .tg-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .term-grow .tg-chip { background: #fff; border: 1px solid #c9dbbb; border-radius: 999px; padding: 2px 10px; font-size: 15px; font-weight: 600; }
+/* 지금 사는 곳과 학교 (jobreal.js) */
+.hud .hud-where { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 2px; }
+.hud .hud-where span { background: rgba(255,255,255,.92); color: #1f4a3a; border-radius: 999px; padding: 4px 12px; font-size: 16px; font-weight: 600; }
+.hud .hud-where b { font-weight: 800; }

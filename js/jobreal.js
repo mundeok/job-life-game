@@ -429,3 +429,21 @@ rtPlanGo = growAround(rtPlanGo);
 ACTIONS.yaFocus = growAround(ACTIONS.yaFocus);
 // 새 학교 카드 묶음 정리 화면의 새 카드도 오를 힘을 숨긴다
 PHASES.deck = (f => function () { return f.apply(this, arguments).replace(/<small>[^<]*<\/small>(?=<\/button>)/g, ''); })(PHASES.deck);
+
+// ================= 6) 지금 사는 곳과 다니는 학교를 맨 위에 늘 보이게 (2026-12-10 선생님) =================
+function whereLine() {
+  if (!S || S.phase === 'end' || S.phase === 'birth') return '';
+  const place = typeof placeFull === 'function' ? placeFull() : '';
+  const at = [];
+  if (S.rt) at.push('🌿 은퇴 후 생활');
+  else if (S.wk) at.push(`💼 ${typeof wkTitle === 'function' ? wkTitle() : ''}`);
+  else if (S.ya) { const y = S.ya; at.push(`${y.path ? (YA_PATHS[yaYearType()] || YA_PATHS[y.path] || {}).icon || '🧭' : '🧭'} ${yaLabel()}${y.major && /대학|전문대/.test(yaLabel()) ? ` · ${y.major}` : ''}`); }
+  else if (S.phase === 'child' || S.turn < 0) at.push('🏠 집과 어린이집·유치원');
+  else { const age = ageOf(S.turn), sc = typeof schoolNow === 'function' ? schoolNow(age) : null; at.push(`🏫 ${sc || schoolLabel(age).split(' ')[0]} ${schoolLabel(age).split(' ')[1]}`); }
+  const home = S.ya || S.wk || S.rt ? '고향' : '사는 곳';
+  return `<div class="hud-where"><span>📍 ${home} <b>${esc(place)}</b></span><span>${esc(at.join(''))}</span></div>`;
+}
+hud = (f => function () {
+  const h = f.apply(this, arguments), w = whereLine();
+  return w ? h.replace(/<\/header>\s*$/, `${w}</header>`) : h;
+})(hud);
