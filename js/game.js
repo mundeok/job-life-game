@@ -322,7 +322,7 @@ function renderBirth() {
   $app.innerHTML = `<div class="screen center">
     <h1>👶 ${esc(S.name)}이(가) 태어났어요!</h1>
     <div class="reveal" style="text-align:left">
-      <div class="card"><div class="big-ic">${r.icon}</div><h3>태어난 곳: ${typeof placeFull === 'function' ? placeFull() : r.name}</h3><p class="muted">${r.icon} ${r.name} 동네 · ${r.desc}</p></div>
+      <div class="card"><div class="big-ic">${r.icon}</div><h3>태어난 곳: ${typeof placeFull === 'function' ? placeFull() : r.name}</h3><p class="muted">${r.icon} ${r.name} 동네 · ${(typeof placeDesc === 'function' && placeDesc()) || r.desc}</p></div>
       <div class="card"><div class="big-ic">🏠</div><h3>${f.name}</h3><p class="muted">가족과 함께 자라며 첫 경험을 쌓아요.</p></div>
       <div class="card"><div class="big-ic">🃏</div><h3>나의 성격 카드</h3>
         <div class="chips">${S.cards.map(c => `<span class="chip">${CARDS[c].icon} ${CARDS[c].name}</span>`).join('')}</div>
