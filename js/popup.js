@@ -25,3 +25,13 @@ function popClose(now) {
 }
 renderGame = (f => function () { const r = f.apply(this, arguments); popApply(); return r; })(renderGame);
 growShow = (f => function () { const r = f.apply(this, arguments); popApply(); return r; })(growShow);
+
+// 2026-12-10 선생님(축구선수 플레이): "이미 취업한 상태인데 '5장 직업 생활'이 나오네. 의미 없는 부분 같아."
+// → 진로 준비 때 이미 일하고 있으면(꿈 직업·회사 모두) 26살 무렵의 "직업 생활" 넘김 화면과 5장 카드를 건너뛰고 하던 일을 그대로 이어 간다.
+yaFinish = (f => function () {
+  if (!(S && S.ya && S.ya.job)) return f.apply(this, arguments);
+  const fl = flash, mo = moment;
+  flash = function (a) { if (a === '직업 생활') return; return fl.apply(this, arguments); };
+  moment = function (icon, title) { if (/5장/.test(String(title))) return; return mo.apply(this, arguments); };
+  try { return f.apply(this, arguments); } finally { flash = fl; moment = mo; }
+})(yaFinish);

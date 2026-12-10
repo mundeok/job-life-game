@@ -156,3 +156,42 @@ PHASES.wkPlan = (f => function () {
 ACTIONS.wkPlanPick = v => { const p = wfPlans()[+v]; if (!p) return; UI.wkPlanSel = +v; UI.wkPick = [...p.ids]; refreshPlay(); };
 ACTIONS.wkManual = () => { UI.wkManual = true; UI.wkPlanSel = null; UI.wkPick = []; refreshPlay(); };
 wkDeal = (f => function () { UI.wkPlanSel = null; UI.wkManual = false; return f.apply(this, arguments); })(wkDeal);
+
+// ---------- "큰 프로젝트"를 직업에 맞는 말로 (2026-12-10 선생님: "축구선수인데 큰 프로젝트? 다른 단어로 대체하자") ----------
+const WF_PROJ_WORD = {
+  sport: { n: '큰 목표', q: '이번 시즌 큰 목표를 세워 볼래요?', take: '에 도전한다', no: '이번엔 평소대로 뛴다', noMsg: '🙅 이번엔 큰 목표 대신 내 몸 상태에 맞춰 뛰기로 했다.' },
+  stage: { n: '큰 무대', q: '큰 무대에 도전해 볼래요?', take: '에 도전한다', no: '이번엔 하던 무대에 집중한다', noMsg: '🙅 이번엔 큰 무대 대신 하던 무대에 집중하기로 했다.' },
+  create: { n: '큰 작품', q: '큰 작품을 시작해 볼래요?', take: '을(를) 시작한다', no: '이번엔 하던 작품에 집중한다', noMsg: '🙅 이번엔 큰 작품 대신 하던 작품에 집중하기로 했다.' },
+  shift: { n: '큰 임무', q: '큰 임무를 맡아 볼래요?', take: '을(를) 맡는다', no: '이번엔 맡지 않는다', noMsg: '🙅 이번엔 큰 임무 대신 늘 하던 일에 집중하기로 했다.' },
+  shop: { n: '큰 도전', q: '가게에 큰 도전을 해 볼래요?', take: '에 도전한다', no: '이번엔 하던 대로 한다', noMsg: '🙅 이번엔 큰 도전 대신 하던 대로 가게를 꾸리기로 했다.' },
+};
+// 직업 무리에 맞는 일(어느 직업에나 쓰던 '팀 프로젝트'·'일하는 방법 바꾸기' 대신)
+const WF_PROJ_MORE = {
+  sport: [[0, '새 기술 하나를 시즌 안에 완성하기'], [0, '한 시즌 모든 경기 출전하기'], [1, '유소년 선수 멘토 되기'], [1, '팀 주장단 맡기'], [2, '해외 리그 단기 도전'], [2, '시즌 최우수 선수 도전'], [3, '은퇴 전 마지막 우승 도전']],
+  stage: [[0, '첫 단독 무대 열기'], [0, '새 장르 무대 도전'], [1, '전국 순회 공연'], [1, '해외 무대 초청 공연'], [2, '내 이름을 건 큰 공연'], [3, '후배들과 함께하는 기념 공연']],
+  create: [[0, '새 장르 작품 도전'], [0, '공모전 대상 도전'], [1, '긴 시리즈 작품 시작'], [1, '다른 작가와 함께 만드는 작품'], [2, '내 작품 전시회 열기'], [3, '평생 작업을 모은 작품집']],
+};
+wkProjPick = (f => function () {
+  const w = S.wk, g = wfGroup(w.job), more = WF_PROJ_MORE[g];
+  if (!more) return f.apply(this, arguments);
+  const done = w.projDone || [];
+  let own = (WK_PROJECT[w.job] || []).filter(n => !done.includes(n));
+  if (w.job === 'athlete') {
+    if (w.level >= 2) own = own.filter(n => n !== '국가대표 선발전');
+    own = own.concat(S.flags && S.flags.sportBaseball ? ['시즌 3할 타율 도전'] : S.flags && S.flags.sportSoccer ? ['시즌 10골 도전'] : []).filter(n => !done.includes(n));
+  }
+  const pool = shuffle(own).slice(0, 1).concat(shuffle(more.filter(([lv, n]) => w.level >= lv && !done.includes(n)).map(x => x[1])));
+  const out = pool.slice(0, 2);
+  return out.length ? out : ['시즌 우승 도전'];
+})(wkProjPick);
+PHASES.wkProject = (f => function () {
+  let h = f.apply(this, arguments);
+  const W = WF_PROJ_WORD[wfGroup(S.wk.job)]; if (!W) return h;
+  return h.replace('큰 프로젝트를 맡아 볼래요?', W.q).replace(/」을\(를\) 맡는다/g, '」' + W.take).replace('이번엔 맡지 않는다', W.no);
+})(PHASES.wkProject);
+ACTIONS.wkProj = (f => function (v) {
+  const r = f.apply(this, arguments);
+  const W = WF_PROJ_WORD[wfGroup(S.wk.job)];
+  if (W && v === 'no') { const m = S.rep.msgs; const i = m.lastIndexOf('🙅 이번엔 큰 프로젝트 대신 내 속도로 일하기로 했다.'); if (i >= 0) m[i] = W.noMsg; }
+  return r;
+})(ACTIONS.wkProj);
