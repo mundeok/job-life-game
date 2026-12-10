@@ -4,7 +4,7 @@
 //   - 해마다 축구선수만 겪는 장면 1개. 선택지는 선수의 생각이 담긴 문장, 고르기 전엔 단서 칩(🕐·🚌·👫·💰)만.
 //   - 고른 것은 다음 해에 사람·기회·결과로 돌아온다(📌 지난 선택).
 //   - 주전·국가대표·주장이 되면 연봉 협상: 월급이 크게 오른다(국가대표는 신인의 약 5배).
-//   - 은퇴는 갑자기 끝나지 않게: 31살 무렵부터 "몸의 신호" → 은퇴 시기를 내가 고르고(늦어도 37살) → 은퇴 경기 → 두 번째 진로.
+//   - 은퇴는 갑자기 끝나지 않게: 31살 무렵부터 "몸의 신호" → 은퇴 시기를 내가 고르고(늦어도 36~37살) → 은퇴 경기 → 두 번째 진로.
 // (workfit.js 다음에 불러와요)
 'use strict';
 
@@ -156,8 +156,8 @@ const PRO_BODY = {
   },
   opts: () => {
     const a = proAge(), out = [];
-    if (a < 37) out.push(po('"아직 뛸 수 있어. 훈련 방법을 바꿔서 몸을 지키며 계속 뛸래."', ['🧘 몸 관리', '🏟️ 한 시즌 더'], { life: { health: 3 }, st: { detail: 1 } }, { retire: 1 }, '회복 운동과 식단을 바꿨다. 한 시즌을 더 뛰었다.'));
-    if (a < 37) out.push(po('"뛰면서 은퇴 뒤를 준비할래. 지도자 자격증 공부를 시작하자."', ['📘 지도자 자격증', '🕐 쉬는 날'], { st: { lead: 1, inquiry: 1 } }, { retire: 2, sp: 1 }, '쉬는 날마다 지도자 자격증 수업을 들었다.'));
+    if (a < 35) out.push(po('"아직 뛸 수 있어. 훈련 방법을 바꿔서 몸을 지키며 계속 뛸래."', ['🧘 몸 관리', '🏟️ 한 시즌 더'], { life: { health: 3 }, st: { detail: 1 } }, { retire: 1 }, '회복 운동과 식단을 바꿨다. 한 시즌을 더 뛰었다.'));
+    if (a < 35) out.push(po('"뛰면서 은퇴 뒤를 준비할래. 지도자 자격증 공부를 시작하자."', ['📘 지도자 자격증', '🕐 쉬는 날'], { st: { lead: 1, inquiry: 1 } }, { retire: 2, sp: 1 }, '쉬는 날마다 지도자 자격증 수업을 들었다.'));
     out.push(po('"지금이 가장 멋지게 마무리할 때야. 이번 시즌 끝으로 은퇴할래."', ['🏟️ 은퇴 경기', '👋 팬들과 인사'], { life: { happy: 2 } }, { retire: 9 }, '구단에 은퇴 뜻을 전했다. 마지막 시즌이 시작됐다.'));
     return out;
   },
@@ -174,27 +174,27 @@ const PRO_FAREWELL = {
 
 // ---------- 고르기 ----------
 function proPickState(id, o) { const P = proS(); P.done.push(id); if (o.p.k != null) P.pend = { id, k: o.p.k, at: proAge() + 1, text: o.t }; }
-function proCommon(o) {
+function proCommon(o, noMsg) {
   const P = proS(), p = o.p || {};
   if (p.role) P.role = p.role;
   if (p.club) P.club = p.club;
   if (p.two) P.two = 1;
   if (p.nat) P.nat = 1;
   if (p.sp) P.sp = (P.sp || 0) + 1;
-  if (o.msg) S.rep.msgs.push(`⚽ ${o.msg}`);
+  if (o.msg && !noMsg) S.rep.msgs.push(`⚽ ${o.msg}`);
 }
 function proNow() {
   const P = proS(), a = proAge();
   if (P.pend && P.pend.at <= a) return 'back';
   if (S.wk && P.retire === 9) return 'farewell';
-  if (S.wk && a >= 37 && !S.wk.athDone2) return 'farewell';
+  if (S.wk && a >= 36 && !S.wk.athDone2) return 'farewell';
   if (S.wk && a >= 31 && (P.retire === 0 || a - (P.bodyAt || 0) >= 2 || a >= 35)) return 'body';
   const sc = PRO.find(s => !P.done.includes(s.id) && s.cond());
   return sc ? sc.id : null;
 }
 function proDef(id) {
   const P = proS();
-  if (id === 'back') { const sc = PRO.find(s => s.id === P.pend.id), b = sc.back(P.pend.k); return { icon: sc.icon, title: b.title, opts: b.opts, tag: `📌 지난해 나는: ${P.pend.text.replace(/^"|"$/g, '')}` }; }
+  if (id === 'back') { const sc = PRO.find(s => s.id === P.pend.id), b = sc.back(P.pend.k); return { icon: sc.icon, title: b.title.replace(/^📌\s*/, ''), opts: b.opts, tag: `📌 지난해 나는: ${P.pend.text.replace(/^"|"$/g, '')}` }; }
   if (id === 'body') return { icon: PRO_BODY.icon, title: PRO_BODY.title(), opts: PRO_BODY.opts(), tag: '🦵 선수의 시간' };
   if (id === 'farewell') return { icon: PRO_FAREWELL.icon, title: PRO_FAREWELL.title(), opts: PRO_FAREWELL.opts(), tag: '👋 은퇴 경기' };
   const sc = PRO.find(s => s.id === id); return sc ? { icon: sc.icon, title: sc.title(), opts: sc.opts(), tag: '⚽ 축구선수의 한 해' } : null;
@@ -229,14 +229,21 @@ wkChoose = (f => function (i) {
       else if (id === 'body') { P.bodyAt = proAge(); P.retire = p.retire || P.retire; }
       else if (id === 'farewell') { w.athDone2 = true; w.athDone = false; w.athHold = false; P.retired = wkAge(); S.log.push({ age: wkAge(), t: '👋 은퇴 경기' }); if (typeof moment === 'function') moment('👋', '선수 생활 마무리', `${wkAge()}살, 마지막 휘슬이 울렸어요.`); }
       else proPickState(id, o);
-      proCommon(o);
+      proCommon(o, true);
       if (p.payUp) { const before = wkMonthPay(); w.payBonus = (w.payBonus || 0) + p.payUp; S.rep.msgs.push(`💰 새 계약: 한 달 월급 ${won(before)} → ${won(wkMonthPay())}`); }
     }
     try { return f.apply(this, arguments); } finally { UI.proCache = null; }
   }
   return f.apply(this, arguments);
 })(wkChoose);
-// 은퇴 경기 다음 턴에 두 번째 진로 장면(원래 것)이 바로 나오게
+// 은퇴 경기 다음 턴에 두 번째 진로 장면(원래 것)이 바로 나오게(계획 화면보다 먼저)
+wkDeal = (f => function () {
+  const w = S.wk;
+  if (w && w.job === 'athlete' && S.pro && S.pro.retired && !w.secondAsked) {
+    w.secondAsked = true; w.athDone = true; w.ev = 'second'; S.phase = 'wkEvent'; save(); render(); return;
+  }
+  return f.apply(this, arguments);
+})(wkDeal);
 wkPickEvent = (f => function () {
   const w = S.wk;
   if (w && w.job === 'athlete' && S.pro && S.pro.retired && !w.athDone && !w.secondAsked && wkAge() > S.pro.retired) {
@@ -251,12 +258,14 @@ PHASES.wkEvent = (f => function () {
   const w = S.wk;
   if (!(w && typeof w.ev === 'string' && w.ev.startsWith('pro:'))) return h;
   const d = wkEventDef();
-  d.choices.forEach(c => {
-    const chips = c.e.clue && c.e.clue.length ? `<span class="dp-clues small">${c.e.clue.map(x => `<span class="dp-clue">${x}</span>`).join('')}</span>` : '';
+  d.choices.forEach((c, i) => {
+    const chips = c.e.clue && c.e.clue.length ? c.e.clue.map(x => `<span class="dp-clue">${x}</span>`).join('') : '';
     const money = c.e.cash ? `<span class="dp-clue">${c.e.cash > 0 ? '💰 +' : '💸 '}${won(Math.abs(c.e.cash))}</span>` : '';
-    h = h.replace(`${wkFill(c.t)}<small>`, `${wkFill(c.t)}${chips}${money}<small>`);
+    if (!chips && !money) return;
+    const key = `data-a="wkChoose" data-v="${i}">`, a = h.indexOf(key); if (a < 0) return;
+    const b = h.indexOf('</button>', a); if (b < 0) return;
+    h = h.slice(0, b) + `<span class="dp-clues small" style="display:block">${chips}${money}</span>` + h.slice(b);
   });
-  if (d.tag) h = h.replace('<div class="ic">', `<div class="back-tag">${d.tag}</div><div class="ic">`);
   return h;
 })(PHASES.wkEvent);
 
@@ -271,8 +280,9 @@ wkEndTurn = (f => function () {
       const after = wkMonthPay(), last = S.feed[S.feed.length - 1];
       const line = `💰 연봉 협상: 한 달 월급 ${won(before)} → ${won(after)}${w.level === 2 ? ' (국가대표 수당·광고도 들어와요)' : ''}`;
       if (last) last.lines.push(line);
+      w.payNote = { t: w.t, text: line + (w.level === 2 ? `<br>📺 광고 제안도 들어왔어요: 광고비 ${won(50000000)}` : '') };
       if (w.level === 2) { addCash(50000000); S.wallet.received += 50000000; if (last) last.lines.push(`📺 국가대표가 되자 광고 제안이 들어왔다. 광고비 ${won(50000000)}.`); }
-      save();
+      save(); if (S.phase === 'wkPlan') render();
     }
     return res;
   }

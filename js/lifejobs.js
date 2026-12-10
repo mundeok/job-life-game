@@ -161,7 +161,7 @@ const OPP_ATHLETE = ['athlete', 'gamer'];
   Object.defineProperty(cert, 'name', { get: () => S && S.wk && OPP_ATHLETE.includes(S.wk.job) ? '지도자 자격증 따기' : '전문 자격증 시험', enumerable: true });
   Object.defineProperty(cert, 'story', { get: () => S && S.wk && OPP_ATHLETE.includes(S.wk.job) ? '훈련이 끝난 뒤 공부해서 지도자 자격증을 땄다. 은퇴 뒤 길이 하나 더 열렸다.' : '퇴근 후 공부해서 전문 자격증을 땄다.', enumerable: true });
   by('o_startup').fit = (j, id) => !OPP_ATHLETE.includes(id);
-  by('o_band').fit = (j, id) => !['musician', 'idol'].includes(id);
+  by('o_band').fit = (j, id) => !['musician', 'idol', 'athlete', 'gamer'].includes(id);
   // 선수·프로게이머에게만 오는 기회
   WK_OPP.push(
     { id: 'o_allstar', name: '올스타전에 뽑혔어요', icon: '⭐', age: [24, 36], fit: (j, id) => OPP_ATHLETE.includes(id), perf: 3, st: { lead: 1, body: 1 }, life: { happy: 6 }, get story() { return S.wk.job === 'gamer' ? '팬 투표로 올스타전에 나갔다. 팬들과 함께 웃은 하루였다.' : '팬 투표로 올스타전에 나갔다. 경기장에서 내 이름이 크게 울렸다.'; } },

@@ -52,12 +52,12 @@ wkCard = (f => function (id) {
 // ---------- 손패: 기본 일·큰 일은 빼고, 고민이 되는 카드만 ----------
 function wfAuto() {
   const w = S.wk; if (!w || w.paused) return null;
-  const tasks = wkTasksNow(w.job, w.level), fl = typeof wkFlowNow === 'function' ? wkFlowNow() : null;
+  const all = wkTasksNow(w.job, w.level), tasks = all.filter(t => !all.some(u => u !== t && u[0] !== t[0] && u[0].includes(t[0]))), fl = typeof wkFlowNow === 'function' ? wkFlowNow() : null;
   const st = {};
   tasks.forEach(t => { for (const k in t[2]) st[k] = (st[k] || 0) + t[2][k] / 3; });
   if (fl) for (const k in fl[3]) st[k] = (st[k] || 0) + fl[3][k] / 2;
   for (const k in st) st[k] = Math.max(1, Math.round(st[k]));
-  return { tasks, fl, st, perf: 1 };
+  return { tasks, fl, st, perf: 0.5 };
 }
 wkDeal = (f => function () {
   const r = f.apply(this, arguments);
@@ -66,6 +66,7 @@ wkDeal = (f => function () {
     w.hand = w.hand.filter(id => !id.startsWith('task:') && !id.startsWith('flow:'));
     const more = shuffle(WK_CARDS.filter(c => !w.hand.includes(c.id) && (!c.need || (c.need === 'kids' ? w.kids && !w.kidOut : wkAge() >= 45))));
     while (w.hand.length < 5 && more.length) w.hand.push(more.shift().id);
+    if (!w.hand.includes('w_over')) { const i = w.hand.findIndex(id => !id.startsWith('opp:') && id !== 'w_kids'); if (i >= 0) w.hand[i] = 'w_over'; }
     save(); render();
   }
   return r;
@@ -127,10 +128,11 @@ function wfPlans() {
   const w = S.wk; if (!w || !w.hand) return [];
   const n = Math.min(wkEnergy(), w.hand.length), C = id => wkCard(id);
   const isLife = id => { const d = C(id); return !(d.perf > 0 || d.skill || d.study || d.mentor || ['w_skill', 'w_grad', 'w_junior'].includes(id)); };
-  const work = w.hand.filter(id => !isLife(id)), life = w.hand.filter(isLife);
+  const pri = id => id === 'w_over' ? 0 : id === 'w_skill' ? 1 : 2;
+  const work = w.hand.filter(id => !isLife(id)).sort((x, y) => pri(x) - pri(y)), life = w.hand.filter(isLife);
   const kids = w.hand.includes('w_kids') ? ['w_kids'] : [];
   const take = (first, second) => { const out = []; [...first, ...second].forEach(id => { if (out.length < n && !out.includes(id)) out.push(id); }); return out; };
-  const A = take(work, life), B = take([...work.slice(0, 1), ...kids, ...life], work), Cc = take([...kids, ...life], work);
+  const A = take(work, life), B = take([...work.slice(-1), ...kids, ...life], work), Cc = take([...kids, ...life], work);
   const names = WF_PLAN_NAME[wfGroup(w.job)] || WF_PLAN_NAME[''];
   const plans = [[names[0], A], [names[1], B], [names[2], Cc]];
   const seen = new Set(), out = [];
@@ -138,7 +140,8 @@ function wfPlans() {
   return out;
 }
 PHASES.wkPlan = (f => function () {
-  const h = f.apply(this, arguments), w = S.wk;
+  let h = f.apply(this, arguments); const w = S.wk;
+  if (w && w.payNote && w.payNote.t === w.t) h = h.replace('</h2>', `</h2><div class="dp-chance" style="margin:8px 0;font-size:18px">${w.payNote.text}</div>`);
   if (UI.wkManual || !w || !w.hand) return h;
   const plans = wfPlans(); if (plans.length < 2) return h;
   const a = h.indexOf('<div class="choice-grid">'), b = h.indexOf('<div class="row" style="justify-content:flex-end');
@@ -148,7 +151,7 @@ PHASES.wkPlan = (f => function () {
     const lines = p.ids.map(id => { const d = wkCard(id); return `<span style="display:block;font-size:15px">${d.icon} ${wkFill(d.name)}${d.opp ? ` <small style="color:var(--accent)">⏳ 이번뿐${d.cost ? ` · ${won(d.cost)}` : ''}</small>` : ''}</span>`; }).join('');
     return `<button class="choice ${on ? 'on' : ''}" data-a="wkPlanPick" data-v="${i}"><b>${p.name}</b>${lines}</button>`;
   }).join('')}</div><p style="text-align:right;margin:4px 0"><button class="btn ghost small" data-a="wkManual">✋ 하나씩 직접 고르기</button></p>`;
-  return (h.slice(0, a) + cards + h.slice(b)).replace(/<p class="muted">\d년 동안 무엇에 힘을 쏟을까요\? \d개를 골라요\./, '<p class="muted">');
+  return (h.slice(0, a) + cards + h.slice(b)).replace(/\d개 더 골라요/, '올해 계획을 하나 골라요').replace(/<p class="muted">\d년 동안 무엇에 힘을 쏟을까요\? \d개를 골라요\./, '<p class="muted">');
 })(PHASES.wkPlan);
 ACTIONS.wkPlanPick = v => { const p = wfPlans()[+v]; if (!p) return; UI.wkPlanSel = +v; UI.wkPick = [...p.ids]; refreshPlay(); };
 ACTIONS.wkManual = () => { UI.wkManual = true; UI.wkPlanSel = null; UI.wkPick = []; refreshPlay(); };
