@@ -336,14 +336,15 @@ const SP_PLANS = [
   { k: 'push', icon: '🥅', t: '감독님께 부탁해 2군 경기까지 뛰며 경기 감각을 끌어올린다.', clue: ['🏟️ 경기 두 배', '👀 감독님 눈'], st: { body: 2, detail: 1 }, perf: 3, life: { health: -3 }, story: '1군과 2군을 오가며 한 해에 마흔 경기를 넘게 뛰었다.' },
   { k: 'push', icon: '🦶', t: '한 시즌 내내 약한 왼발만 따로 연습해서 두 발을 다 쓰는 선수가 된다.', clue: ['🦶 약한 발', '🕐 매일 30분'], st: { body: 1, creative: 2 }, perf: 2, life: { happy: -1 }, story: '처음엔 공이 엉뚱한 데로 날아갔다. 시즌 끝, 왼발로 첫 골을 넣었다.' },
   { k: 'mid', icon: '🤝', t: '팀 훈련엔 온 힘을 다하고, 쉬는 날엔 후배들과 슈팅 내기를 한다.', clue: ['👫 후배들', '😄 즐겁게'], st: { body: 1, care: 1, lead: 1 }, perf: 1, life: { social: 3 }, mentor: 1, story: '슈팅 내기에서 진 사람이 음료수를 샀다. 후배들이 나를 "형·언니"보다 "코치님"이라 불렀다.' },
-  { k: 'mid', icon: '📼', t: '경기 분석 수업을 듣고, 주말 저녁은 가족과 함께 보낸다.', clue: ['📊 분석 공부', '🏠 주말 저녁'], st: { inquiry: 2 }, perf: 1, life: { happy: 3, social: 2 }, story: '경기를 보는 눈이 넓어졌다. 일요일 저녁 밥상은 늘 시끌벅적했다.' },
+  { k: 'mid', icon: '📼', t: '분석관과 함께 내 경기 영상을 다시 보며, 잘한 장면과 아쉬운 장면을 공책에 정리한다.', clue: ['📊 경기 분석', '📓 내 경기 공책'], st: { inquiry: 2, detail: 1 }, perf: 1, story: '공을 받기 전에 고개를 드는 횟수가 늘었다. 공책이 두 권째가 됐다.' },
   { k: 'mid', icon: '🧑‍🏫', t: '개인 코치에게 한 달에 두 번 자세를 교정받는다.', clue: ['💸 600만 원', '🔧 자세 교정'], st: { body: 2, detail: 2 }, perf: 2, cash: -6000000, story: '달릴 때 상체가 흔들리는 버릇을 고쳤다. 공 차는 소리가 달라졌다.' },
   { k: 'mid', icon: '✈️', t: '해외 진출을 꿈꾸며 저녁마다 외국어 수업을 듣는다.', clue: ['🗣️ 외국어', '🕐 저녁 1시간'], st: { inquiry: 2, lead: 1 }, perf: 1, story: '외국인 동료와 처음으로 농담을 주고받았다.' },
   { k: 'rest', icon: '😴', t: '쉬는 날엔 휴대폰을 끄고 푹 잔다. 스트레칭과 마사지로 몸을 회복한다.', clue: ['🛌 푹 자기', '🧘 회복'], life: { health: 8, happy: 3 }, story: '다친 곳 없이 한 시즌을 마쳤다. 몸이 가볍다는 말을 처음 해 봤다.' },
-  { k: 'rest', icon: '🧒', t: '쉬는 날엔 동네 어린이 축구 교실에서 봉사하고, 저녁은 가족과 먹는다.', clue: ['🧒 동네 아이들', '🏠 가족'], st: { care: 2 }, life: { happy: 4, social: 4 }, vol: 1, story: '아이들이 내 이름을 부르며 달려왔다. 축구를 처음 좋아했던 마음이 떠올랐다.' },
-  { k: 'rest', icon: '🎣', t: '월급 일부는 적금에 넣고, 남는 시간엔 낚시와 여행으로 머리를 식힌다.', clue: ['🏦 적금', '🎣 취미'], invest: 1, life: { happy: 5 }, story: '바다에서 낚싯대를 드리우고 있으니 다음 경기 걱정이 잊혔다.' },
+  { k: 'rest', icon: '🧒', t: '쉬는 날엔 동네 어린이 축구 교실에서 아이들에게 공 차는 법을 가르친다.', clue: ['🧒 동네 아이들', '⚽ 재능 나눔'], st: { care: 2 }, life: { happy: 4, social: 4 }, vol: 1, story: '아이들이 내 이름을 부르며 달려왔다. 축구를 처음 좋아했던 마음이 떠올랐다.' },
+  { k: 'rest', icon: '🥗', t: '구단 영양사와 식단을 짜고, 잠자는 시간과 몸무게를 매일 기록한다.', clue: ['🥗 식단', '📓 몸 기록'], st: { detail: 2 }, life: { health: 6 }, perf: 1, story: '야식을 끊고 일찍 잤다. 후반 막판에도 숨이 덜 찼다.' },
   { k: 'rest', icon: '📘', t: '은퇴 뒤를 생각해 쉬는 날마다 지도자 자격증 공부를 조금씩 한다.', clue: ['📘 지도자 자격증', '🕐 쉬는 날'], st: { lead: 2, inquiry: 1 }, life: { health: 2 }, minAge: 27, story: '자격증 책에 밑줄이 늘었다. 언젠가 내가 가르칠 아이들을 떠올렸다.' },
-  { k: 'rest', icon: '⚽', t: '훈련 없는 날은 아이와 공원에서 공을 차고, 저녁엔 그림책을 읽어 준다.', clue: ['🧒 내 아이', '🌳 공원'], st: { care: 1 }, life: { happy: 6 }, kidTime: 1, needKids: 1, story: '아이가 처음으로 내 패스를 받아 찼다. 경기장 골보다 기뻤다.' },
+  { k: 'rest', icon: '🧘', t: '다치지 않으려고 요가와 필라테스를 배우고, 훈련 전후 스트레칭을 두 배로 늘린다.', clue: ['🧘 유연성', '🩹 부상 예방'], st: { body: 1, detail: 1 }, life: { health: 7, happy: 1 }, story: '햄스트링이 뻐근한 날이 줄었다. 한 시즌 동안 한 번도 다치지 않았다.' },
+  { k: 'rest', icon: '🧠', t: '중요한 경기 전마다 스포츠 심리 상담을 받고, 떨릴 때 쓰는 나만의 루틴을 만든다.', clue: ['🧠 마음 훈련', '🔁 경기 전 루틴'], st: { inquiry: 1, lead: 1 }, life: { happy: 4 }, perf: 1, story: '승부차기 전에 숨을 세 번 쉬는 루틴이 생겼다. 떨려도 발이 흔들리지 않았다.' },
 ];
 const spOn = () => proOn() && S.wk && !S.wk.paused && !S.wk.athDone2;
 function spDeal() {
@@ -352,7 +353,6 @@ function spDeal() {
   const last = w.spLast || [];
   const pickK = k => { const pool = SP_PLANS.map((p, i) => i).filter(i => SP_PLANS[i].k === k && ok(SP_PLANS[i])); const fresh = pool.filter(i => !last.includes(i)); return pick(fresh.length ? fresh : pool); };
   w.spOpts = ['push', 'mid', 'rest'].map(pickK);
-  if (w.kids && !w.kidOut && Math.random() < 0.5) { const ki = SP_PLANS.findIndex(p => p.needKids); w.spOpts[2] = ki; }
   w.spLast = w.spOpts.slice();
 }
 wkDeal = (f => function () { const r = f.apply(this, arguments); if (S.wk && S.phase === 'wkPlan' && spOn()) { spDeal(); save(); render(); } return r; })(wkDeal);
@@ -371,7 +371,7 @@ PHASES.wkPlan = (f => function () {
   const a = h.indexOf('<p style="margin:8px 0;font-weight:700">'), b = h.indexOf('<div class="row" style="justify-content:flex-end');
   if (a < 0 || b < 0) return h;
   const sel = UI.wkPick || [];
-  const cards = `<p style="margin:8px 0;font-weight:700">훈련과 경기 말고, 올해는 어떻게 보낼까요? 하나를 골라요.</p><div class="answer-list">${ids.map(id => {
+  const cards = `<p style="margin:8px 0;font-weight:700">훈련과 경기 말고, 올해는 무엇에 더 힘을 쏟을까요? 하나를 골라요.</p><div class="answer-list">${ids.map(id => {
     const d = wkCard(id), on = sel.length === 1 && sel[0] === id;
     const p = id.startsWith('sp:') ? SP_PLANS[+id.slice(3)] : null;
     const chips = p ? p.clue.map(x => `<span class="dp-clue">${x}</span>`).join('') : `<span class="dp-clue">⏳ 이번뿐인 기회</span>${d.cost ? `<span class="dp-clue">💸 ${won(d.cost)}</span>` : ''}`;
