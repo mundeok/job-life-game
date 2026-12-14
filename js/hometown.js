@@ -89,7 +89,7 @@ function placePickBody(st) {
 }
 
 // ---------- 지역 특색 기회 카드 ----------
-// sido: 그 시·도에서 태어났을 때, place: 그 시·군·구에서 태어났을 때만 나온다. 실제 지명·축제·명소만 쓰고 회사 이름은 쓰지 않는다.
+// sido: 그 시·도에서 태어났을 때, place: 그 시·군·구에서 태어났을 때만 나온다. 실제 지명·축제·명소, 2026-12-14부터 실제 회사 이름도 쓴다.
 const HOME_OPP = [
   // 서울
   { id: 'h_seoulPalace', name: '고궁 수문장 교대식 보기', icon: '🏯', a: [8, 15], m: 0, tag: '서울', sido: '서울', st: { inquiry: 2, detail: 1 }, story: '경복궁 앞에서 수문장 교대식을 보고 조선 시대 궁궐 이야기를 들었다.' },
@@ -111,7 +111,7 @@ const HOME_OPP = [
   { id: 'h_daejeonRedClay', name: '계족산 황톳길 맨발 걷기', icon: '🦶', a: [8, 19], m: 1, tag: '대전', sido: '대전', st: { body: 2 }, life: { health: 2 }, story: '부드러운 황톳길을 맨발로 걸으니 발바닥이 간질간질했다.' },
   // 울산
   { id: 'h_ulsanWhale', name: '장생포 고래박물관', icon: '🐋', a: [8, 15], m: 0, tag: '울산', sido: '울산', st: { inquiry: 2 }, life: { happy: 1 }, story: '고래 뼈 모형 앞에서 고래가 얼마나 큰지 실감했다.' },
-  { id: 'h_ulsanFactory', name: '자동차 공장 견학', icon: '🚗', a: [11, 19], m: 0, tag: '울산', sido: '울산', dream: 2, st: { body: 1, detail: 1 }, story: '로봇 팔이 자동차를 조립하는 모습을 유리창 너머로 봤다.' },
+  { id: 'h_ulsanFactory', name: '현대자동차 울산공장 견학', icon: '🚗', a: [11, 19], m: 0, tag: '울산', sido: '울산', dream: 2, st: { body: 1, detail: 1 }, story: '로봇 팔이 자동차를 조립하는 모습을 유리창 너머로 봤다.' },
   // 세종
   { id: 'h_sejongGov', name: '정부세종청사 옥상정원 걷기', icon: '🏢', a: [10, 19], m: 1, tag: '세종', sido: '세종', st: { lead: 2 }, story: '나라 일을 하는 건물 위에 이렇게 긴 정원이 있는 줄 몰랐다.' },
   { id: 'h_sejongLib', name: '국립세종도서관 하루', icon: '📚', a: [8, 19], m: 0, tag: '세종', sido: '세종', st: { inquiry: 2, creative: 1 }, story: '책 모양 건물 안에서 하루 종일 책을 읽었다.' },
@@ -145,13 +145,13 @@ const HOME_OPP = [
 
   // 시·군·구 특색
   { id: 'p_pohangSunrise', name: '호미곶 새해 해맞이', icon: '🌅', a: [8, 19], m: 2, tag: '포항', place: '경북 포항시', st: { care: 1, lead: 1 }, life: { happy: 2 }, story: '상생의 손 너머로 해가 떠오르자 사람들이 다 같이 박수를 쳤다.' },
-  { id: 'p_pohangSteel', name: '제철소 견학', icon: '🔥', a: [11, 19], m: 0, tag: '포항', place: '경북 포항시', dream: 2, st: { inquiry: 1, body: 1 }, story: '빨갛게 녹은 쇠가 길게 펴지는 모습을 보고 입이 떡 벌어졌다.' },
+  { id: 'p_pohangSteel', name: '포스코 포항제철소 견학', icon: '🔥', a: [11, 19], m: 0, tag: '포항', place: '경북 포항시', dream: 2, st: { inquiry: 1, body: 1 }, story: '빨갛게 녹은 쇠가 길게 펴지는 모습을 보고 입이 떡 벌어졌다.' },
   { id: 'p_pohangSea', name: '영일대 바닷가 모래 놀이', icon: '🏖️', a: [8, 13], m: 1, tag: '포항', place: '경북 포항시', st: { creative: 2, body: 1 }, life: { happy: 1 }, story: '친구들과 모래로 커다란 성을 쌓았다.' },
   { id: 'p_gyeongjuStar', name: '첨성대 옆 별 보기', icon: '✨', a: [9, 19], m: 0, tag: '경주', place: '경북 경주시', st: { inquiry: 3 }, story: '신라 사람들이 하늘을 살피던 첨성대 옆에서 망원경으로 달을 봤다.' },
   { id: 'p_gyeongjuBike', name: '대릉원 자전거 문화재 투어', icon: '🚲', a: [10, 19], m: 1, tag: '경주', place: '경북 경주시', st: { body: 2, inquiry: 1 }, life: { happy: 1 }, story: '커다란 왕릉 사이를 자전거로 달리며 문화재 해설을 들었다.' },
   { id: 'p_andongMask', name: '탈춤 축제 탈 만들기', icon: '👺', a: [8, 16], m: 2, tag: '안동', place: '경북 안동시', st: { creative: 3 }, story: '종이로 나만의 탈을 만들어 축제 거리를 걸었다.' },
   { id: 'p_ulleungDokdo', name: '독도박물관 견학', icon: '🏝️', a: [9, 19], m: 0, tag: '울릉', place: '경북 울릉군', st: { inquiry: 2, care: 1 }, story: '독도에 사는 바다새와 독도를 지키는 사람들 이야기를 들었다.' },
-  { id: 'p_gumiTech', name: '전자 공장 견학', icon: '📱', a: [11, 19], m: 0, tag: '구미', place: '경북 구미시', dream: 2, st: { detail: 1 }, story: '휴대폰 부품이 만들어지는 깨끗한 공장을 둘러봤다.' },
+  { id: 'p_gumiTech', name: '구미 전자 공장 견학', icon: '📱', a: [11, 19], m: 0, tag: '구미', place: '경북 구미시', dream: 2, st: { detail: 1 }, story: '휴대폰 부품이 만들어지는 깨끗한 공장을 둘러봤다.' },
   { id: 'p_suwonHwaseong', name: '수원 화성 성곽 한 바퀴', icon: '🏰', a: [9, 19], m: 0, tag: '수원', place: '경기 수원시', st: { body: 2, inquiry: 1 }, story: '정조 임금 때 쌓은 성곽 길을 한 바퀴 다 걸었다.' },
   { id: 'p_jeonjuBibim', name: '비빔밥 만들기 체험', icon: '🍲', a: [8, 15], m: 0, tag: '전주', place: '전북 전주시', st: { creative: 1, care: 1 }, life: { happy: 1 }, story: '여러 색 나물을 올려 내 손으로 비빔밥을 만들었다.' },
   { id: 'p_yeosuExpo', name: '여수 엑스포 해양공원', icon: '🌊', a: [8, 19], m: 1, tag: '여수', place: '전남 여수시', st: { inquiry: 2 }, life: { happy: 1 }, story: '밤바다 분수 쇼를 보고 바다 도시의 미래를 상상했다.' },

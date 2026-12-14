@@ -195,3 +195,34 @@ ACTIONS.wkProj = (f => function (v) {
   if (W && v === 'no') { const m = S.rep.msgs; const i = m.lastIndexOf('🙅 이번엔 큰 프로젝트 대신 내 속도로 일하기로 했다.'); if (i >= 0) m[i] = W.noMsg; }
   return r;
 })(ACTIONS.wkProj);
+
+// ---------- '공모전'을 직업에 맞는 대회로 (2026-12-14 선생님: "요리사 하고 있는데 공모전 출품은 아니지 않나") ----------
+// [이름, 이야기, 포트폴리오 한 줄]. 없는 직업은 원래대로 공모전(웹툰·작곡·디자인처럼 정말 공모전을 하는 직업).
+const AWARD_WORD = {
+  chef: ['요리 경연 대회 출전', '새 메뉴를 들고 요리 대회에 나갔다. 심사위원이 국물을 두 번 떠먹었다.', '🍳 요리 대회 출전'],
+  baker: ['제과제빵 경연 대회 출전', '대회장에서 세 시간 동안 케이크를 쌓았다. 손이 떨렸지만 끝까지 해냈다.', '🥐 제과제빵 대회 출전'],
+  smartfarm: ['농산물 품평회 출품', '내 온실에서 키운 딸기를 품평회에 냈다. 당도 측정기 숫자가 올라갔다.', '🍓 농산물 품평회 출품'],
+  hairdresser: ['헤어 디자인 대회 출전', '모델 머리를 두 시간 안에 완성하는 대회에 나갔다.', '💇 헤어 대회 출전'],
+  makeup: ['메이크업 경연 대회 출전', '주제에 맞춰 모델 얼굴에 이야기를 그려 넣었다.', '💄 메이크업 대회 출전'],
+  architect: ['건축 설계 공모전 출품', '동네 도서관 설계안을 밤새 다듬어 냈다.', '📐 설계 공모전 출품'],
+  gamedev: ['인디 게임 대회 출품', '짧은 게임을 완성해 대회에 냈다. 처음 해 본 사람들이 웃었다.', '🕹️ 게임 대회 출품'],
+  ai: ['AI 경진대회 출전', '동네 문제를 푸는 AI를 만들어 대회에 나갔다.', '🤖 AI 경진대회 출전'],
+  robot: ['로봇 경진대회 출전', '팀과 만든 로봇이 대회장 경기장을 끝까지 달렸다.', '🦾 로봇 대회 출전'],
+};
+(function () {
+  const jobNow = () => S && (S.wk && !S.wk.paused ? S.wk.job : S.ya && S.ya.job && S.ya.job !== 'office' ? S.ya.job : S.dream);
+  const aw = () => AWARD_WORD[jobNow()];
+  const o = WK_OPP.find(x => x.id === 'o_award');
+  if (o) {
+    const n0 = o.name, s0 = o.story;
+    Object.defineProperty(o, 'name', { configurable: true, enumerable: true, get: () => (aw() || [n0])[0] });
+    Object.defineProperty(o, 'story', { configurable: true, enumerable: true, get: () => (aw() || [0, s0])[1] });
+  }
+  const y = YA_CARDS.find(x => x.id === 'y_contest');
+  if (y) {
+    const n0 = y.name, s0 = y.story, p0 = y.port;
+    Object.defineProperty(y, 'name', { configurable: true, enumerable: true, get: () => (aw() || [n0])[0] });
+    Object.defineProperty(y, 'story', { configurable: true, enumerable: true, get: () => (aw() || [0, s0])[1] });
+    Object.defineProperty(y, 'port', { configurable: true, enumerable: true, get: () => (aw() || [0, 0, p0])[2] });
+  }
+})();
