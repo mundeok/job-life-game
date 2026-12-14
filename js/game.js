@@ -1142,6 +1142,16 @@ function finish() {
   S.turn = TURNS - 1;
   const got = [];
   const give = id => { if (!got.includes(id)) got.push(id); };
+  titleChecks(give);
+  S.ending = pickEnding();
+  B.done = (B.done || 0) + 1;
+  S.newTitles = got.filter(id => !B.titles[id]);
+  S.titles = got;
+  got.forEach(id => B.titles[id] = true); saveBook();
+  S.phase = 'end'; save(); render();
+}
+// 칭호 조건 검사(엔딩과 titlepop.js의 플레이 중 알림이 함께 씀)
+function titleChecks(give) {
   const vals = STATS.map(x => S.stats[x.id]);
   if (S.dreamChanges >= 3) give('dreamChange');
   if (vals.every(v => v >= 60)) give('hexagon');
@@ -1167,12 +1177,6 @@ function finish() {
   if ((S.missionsDone || 0) >= 12) give('missionPro');
   hiddenTitles(give);
   if (typeof lifeTitles === 'function') lifeTitles(give);
-  S.ending = pickEnding();
-  B.done = (B.done || 0) + 1;
-  S.newTitles = got.filter(id => !B.titles[id]);
-  S.titles = got;
-  got.forEach(id => B.titles[id] = true); saveBook();
-  S.phase = 'end'; save(); render();
 }
 
 function moneyEndCard() {

@@ -102,3 +102,18 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #276eb4; outlin
 @keyframes popIn { from { opacity: 0; transform: translate(-50%, -40%) scale(.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 .choice-reply .grow-talk { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fffaf0; border: 1px solid #e0c890; color: #4a3a1a; font-size: 16px; line-height: 1.6; }
 .choice-reply .grow-talk b { display: block; font-size: 14px; color: #8a6420; margin-bottom: 2px; }
+
+/* 칭호 획득 알림 (titlepop.js) */
+.title-pop { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; gap: 12px; align-items: center;
+  background: linear-gradient(135deg, #fff8dc, #ffe9a8); border: 3px solid #e0a800; border-radius: 18px; padding: 12px 40px 12px 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: min(92vw, 520px); cursor: pointer; animation: tpIn .45s cubic-bezier(.2,1.4,.4,1); }
+.title-pop.g-희귀 { border-color: #3b82f6; background: linear-gradient(135deg, #eef5ff, #cfe2ff); }
+.title-pop.g-전설 { border-color: #a855f7; background: linear-gradient(135deg, #f8efff, #e6ccff); }
+.title-pop.g-숨은 { border-color: #10b981; background: linear-gradient(135deg, #ecfdf5, #c8f5e2); }
+.title-pop .tp-ic { font-size: 40px; }
+.title-pop .tp-top { font-size: 14px; font-weight: 700; color: #8a5a00; }
+.title-pop .tp-name { font-size: 22px; font-weight: 800; }
+.title-pop .tp-hint { font-size: 14px; color: #555; }
+.title-pop .pop-x { position: absolute; top: 6px; right: 12px; color: #777; }
+.title-pop.leave { opacity: 0; transform: translate(-50%, -20px); transition: all .4s; }
+@keyframes tpIn { from { opacity: 0; transform: translate(-50%, -30px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
