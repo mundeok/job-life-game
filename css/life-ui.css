@@ -132,3 +132,27 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #276eb4; outlin
 .life-sum .ls-shine small { color: #8a5a00; font-weight: 700; }
 .life-sum .ls-shine div { font-size: 17px; font-weight: 700; margin-top: 2px; }
 .life-sum .ls-start { font-size: 15px; margin: 10px 0 0; line-height: 1.6; }
+.event-card.cb-card { border: 2px solid #4f8fd6; background: linear-gradient(180deg, #eef5ff, #fff); }
+.tale-end .te-title { font-size: 20px; font-weight: 800; margin: 4px 0 6px; color: #8a5a00; }
+.cb-end .te-title { color: #2c5f9e; }
+.event-card.rv-card { border: 2px solid #e07a3f; background: linear-gradient(180deg, #fff1e8, #fff); }
+.rv-end .te-title { color: #b4531c; }
+.rv-end .timeline { max-height: 220px; }
+/* 직업 미니게임 (mini.js) */
+.mini-card { text-align: center; }
+.mini-bar { position: relative; height: 34px; border-radius: 17px; background: #e8e3d6; margin: 18px 6px 10px; overflow: hidden; }
+.mini-zone { position: absolute; top: 0; bottom: 0; background: #7cc47f; }
+.mini-dot { position: absolute; top: 3px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #e06a2c; box-shadow: 0 0 0 3px #fff; left: 0; }
+.mini-big { font-size: 22px; padding: 14px 40px; }
+.mini-signal { display: block; width: 100%; min-height: 150px; border-radius: 16px; border: none; font-size: 26px; font-weight: 800; background: #f1d6c4; color: #6b3a1c; margin: 10px 0; cursor: pointer; }
+.mini-signal.go { background: #5fbf6a; color: #fff; }
+.mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 360px; margin: 8px auto; }
+.mini-tile { font-size: 32px; padding: 10px 0; border-radius: 12px; border: 2px solid #ddd; background: #fff; cursor: pointer; }
+.mini-tile.ok { background: #d8f0d4; border-color: #5fbf6a; }
+.mini-tile.no { opacity: .4; }
+.mini-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.mini-match .choice { display: block; width: 100%; margin-bottom: 8px; }
+.mini-match .choice.on { border-color: #e06a2c; background: #fff1e8; }
+.mini-match .choice.ok { background: #d8f0d4; opacity: .7; }
+.mini-order { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.mini-score { font-size: 40px; margin: 10px 0; }

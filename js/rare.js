@@ -364,6 +364,9 @@ function lifeSummaryCard() {
     ['🎖️', '얻은 칭호', `${(S.titles || []).length}개`],
   ];
   if (S.careerTale && S.careerTale.end != null && typeof CareerTales !== 'undefined') rows.push(['📖', '직업 특별 엔딩', CareerTales.db[S.careerTale.id][3 + S.careerTale.end]]);
+  if (S.rt && S.rt.goal2 && S.rt.goal2.end) rows.push(['🌳', '인생 2막', S.rt.goal2.end]);
+  if (S.rival && S.rival.end) rows.push(['🤝', '같은 꿈 친구', `${S.rival.name} · ${S.rival.end}`]);
+  if (S.cb && S.cb.end != null) rows.push(['🔄', '역전 엔딩', S.cb.title]);
   if (rares.length) rows.push(['✨', '아주 드문 일', rares.join(', ')]);
   return `<div class="card life-sum">
     <div class="ls-top"><div class="ls-nick">${lifeNickname()}</div><div class="ls-name">${esc(S.name)}의 ${lastAge}년 인생</div></div>
