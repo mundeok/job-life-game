@@ -1,0 +1,17 @@
+let count = 0;
+for (const id in CareerTales.db) for (let i = 0; i < 2; i++) for (let j = 0; j < 2 + i; j++) {
+  S = { wk: { job: id, t: 2 }, phase: 'wkPlan', rep: { msgs: [] }, log: [] };
+  if (!PHASES.wkPlan().includes('talePick')) throw Error(id + ' 첫 장면');
+  ACTIONS.talePick('0-' + i);
+  S.wk.t = 6;
+  const h = PHASES.wkPlan();
+  if (!h.includes('talePick') || !h.includes(TALE_NEXT[id][i][j].slice(1, 8))) throw Error(id + ' 두 번째 선택');
+  ACTIONS.talePick('1-' + j);
+  if (S.careerTale.end !== i * 2 + j) throw Error(id + ' 엔딩 번호');
+  const title = CareerTales.db[id][3 + i * 2 + j];
+  if (!PHASES.lifeLast().includes(title) || PHASES.wkPlan() !== 'plan') throw Error(id + ' 엔딩 화면');
+  if (!B.tales[id + ':' + (i * 2 + j)]) throw Error(id + ' 도감');
+  count++;
+}
+if (!endingBook().includes(count + ' / ' + count)) throw Error('도감 개수');
+console.log('PASS ' + count);

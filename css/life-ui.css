@@ -117,3 +117,18 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #276eb4; outlin
 .title-pop .pop-x { position: absolute; top: 6px; right: 12px; color: #777; }
 .title-pop.leave { opacity: 0; transform: translate(-50%, -20px); transition: all .4s; }
 @keyframes tpIn { from { opacity: 0; transform: translate(-50%, -30px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+/* 초희귀 사건·인생 요약 카드 (rare.js) */
+.event-card.rare-card { border: 2px solid #d9a521; background: linear-gradient(180deg, #fff8e1, #fff); box-shadow: 0 0 0 4px #fbe9b0; }
+.back-tag.rare-tag { background: #fbe9b0; color: #8a5a00; }
+.life-sum { border: 3px solid #d9a521; background: linear-gradient(160deg, #fff8e1 0%, #fff 55%, #eef6ff 100%); max-width: 560px; margin: 0 auto 16px; }
+.life-sum .ls-top { text-align: center; padding: 6px 0 10px; border-bottom: 1px dashed #d9a521; }
+.life-sum .ls-nick { font-size: 26px; font-weight: 800; color: #8a5a00; }
+.life-sum .ls-name { font-size: 17px; color: #555; margin-top: 2px; }
+.life-sum .ls-rows { margin: 10px 0; }
+.life-sum .ls-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 2px; font-size: 16px; }
+.life-sum .ls-row span { color: #666; flex: none; }
+.life-sum .ls-row b { text-align: right; }
+.life-sum .ls-shine { background: #fff3c4; border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
+.life-sum .ls-shine small { color: #8a5a00; font-weight: 700; }
+.life-sum .ls-shine div { font-size: 17px; font-weight: 700; margin-top: 2px; }
+.life-sum .ls-start { font-size: 15px; margin: 10px 0 0; line-height: 1.6; }
