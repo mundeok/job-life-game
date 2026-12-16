@@ -78,7 +78,7 @@ ACTIONS.yaFailPick = function (v) {
     if (typeof portAdd === 'function') portAdd(`📌 ${name}`);
     return _yaFailPickE('retry');
   }
-  if (k && v === 'work') { S.flags.keepPrep = jid; S.log.push({ age: yaAge(), t: `🌙 ${EF[k].keep}` }); return _yaFailPickE(v); }
+  if (k && v === 'work') { S.flags.keepPrep = jid; S.flags.keepPrepAge = yaAge(); S.log.push({ age: yaAge(), t: `🌙 ${EF[k].keep}` }); return _yaFailPickE(v); }
   return _yaFailPickE(v);
 };
 examInfo = (f => function (kind) {
@@ -86,3 +86,43 @@ examInfo = (f => function (kind) {
   if (kind === 'exam' && r && r.jid && y && y.efFix && y.efFix.jid === r.jid) { r.bonus += 1; r.parts.push(`📌 ${y.efFix.name} 1`); }
   return r;
 })(examInfo);
+
+// ===== 퇴근 뒤 이어 온 준비가 몇 년 뒤 돌아온다 =====
+// 떨어진 뒤 "회사에서 일하며 꿈 준비를 이어 간다"를 골랐으면, 일한 지 3턴 뒤(28~45살) 꼭 한 번 그 준비가 돌아온다.
+function kpDue() {
+  const w = S.wk, f = S.flags || {}, jid = f.keepPrep;
+  if (!w || !jid || f.kpDone || jid !== S.dream || w.ev === 'second') return false;
+  if ((w.jobs || []).includes(jid) || w.job === jid || (typeof tooLate === 'function' && tooLate(jid))) return false;
+  const a = wkAge(); return a >= 28 && a <= 45 && w.t >= 2 && a - (f.keepPrepAge || 25) >= 3;
+}
+function kpDef() {
+  const jid = S.flags.keepPrep, j = job(jid), k = efKey(jid), keep = k ? EF[k].keep : '꿈 준비를 이어 간다', yrs = Math.max(1, wkAge() - (S.flags.keepPrepAge || 25));
+  return {
+    icon: '🌙', title: `${yrs}년 동안 퇴근 뒤에 이어 온 ${j.name} 준비`,
+    tag: `📌 ${S.flags.keepPrepAge || 25}살 때 나는: 시험에 떨어진 뒤 "${keep}"`,
+    choices: [
+      { t: `"지금이 그때야." ${j.name}에 다시 도전한다 (직업을 바꿔요)`, e: { dreamGo: 1 }, msg: '' },
+      { t: `회사 일과 ${j.name} 준비를 함께 이어 간다`, e: { st: { [j.main]: 3 }, life: { happy: 2 } }, msg: `주말마다 쌓은 준비가 공책 세 권이 됐다. 기회는 또 올 거라 믿었다.` },
+      { t: `준비는 소중한 추억으로 두고 지금 일에 마음을 쏟는다`, e: { st: { detail: 2 }, life: { happy: 3 } }, msg: `오래 품은 꿈 덕분에 지금 일도 더 꼼꼼히 하게 됐다. 후회는 없었다.` },
+    ],
+  };
+}
+wkPickEvent = (f => function () {
+  if (kpDue()) { const w = S.wk; w.ev = 'kp'; S.phase = 'wkEvent'; save(); render(); return; }
+  return f.apply(this, arguments);
+})(wkPickEvent);
+wkEventDef = (f => function () {
+  const w = S.wk;
+  if (w && w.ev === 'kp') return UI.kpCache || kpDef();
+  return f.apply(this, arguments);
+})(wkEventDef);
+wkChoose = (f => function (i) {
+  const w = S.wk;
+  if (w && w.ev === 'kp') {
+    UI.kpCache = kpDef(); S.flags.kpDone = true;
+    S.log.push({ age: wkAge(), t: `📌 퇴근 뒤 이어 온 ${job(S.flags.keepPrep).name} 준비가 돌아옴` });
+    if (+i === 2) S.flags.keepPrep = null;
+    try { return f.apply(this, arguments); } finally { UI.kpCache = null; }
+  }
+  return f.apply(this, arguments);
+})(wkChoose);
