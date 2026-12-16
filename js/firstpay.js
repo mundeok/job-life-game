@@ -5,7 +5,8 @@ function fpS() { return S.firstPay || (S.firstPay = { done: false, k: null, t: 0
 function fpMine() { const m = typeof wkMonthPay === 'function' ? wkMonthPay() : 0; return m ? paySlip(m).mine : 0; }
 function fpDue() {
   const w = S.wk, F = fpS(); if (!w || w.paused || w.ev === 'second') return null;
-  if (!F.done && wkAge() <= 40 && fpMine() > 0) return 'fp';
+  // 진로 준비 때 이미 '첫 월급' 이야기(ya_firstPay)를 했으면 다시 나오지 않게
+  if (!F.done && wkAge() <= 40 && fpMine() > 0 && !S.flags.yaFirstPay) return 'fp';
   if (F.done && !F.back && F.k != null && w.t >= F.t + 7 && wkAge() <= 50) return 'fpb';
   return null;
 }
