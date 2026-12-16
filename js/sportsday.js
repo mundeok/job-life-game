@@ -67,3 +67,6 @@ PHASES.event = (f => function () {
   if (!ev || ev.sd !== 1 || sdS().k == null) return h;
   return h.replace('🔁 예전에 한 선택이 돌아왔어요', `📌 4학년 운동회 때 나는 ${SD_PICK[sdS().k]}`);
 })(PHASES.event);
+// 같은 해에 운동회가 두 번 나오지 않게: 10~11살엔 한정 카드 '운동회'를 빼요.
+(() => { const L = LIMITED.find(x => x.id === 'sportsDay'); if (L) { const w = L.when; L.when = (s, a, m) => a !== 10 && a !== 11 && w(s, a, m); } })();
+(() => { const E = EVENTS.find(x => x.id === 'sportsDay'); if (E) { const c = E.cond; E.cond = s => s.age !== 10 && s.age !== 11 && c(s); } })();
