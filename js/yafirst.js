@@ -73,7 +73,7 @@ yaPickEvent = (f => function () {
     F.g = yfGroup(); y.ev = 'ya_first'; y.evFriend = activeFriends().length ? pick(activeFriends()) : 0;
     S.phase = 'yaEvent'; save(); render(); return;
   }
-  if (y && F.k != null && !F.back && y.t >= 2 && !y.done.includes('ya_firstB')) {
+  if (y && F.k != null && !F.back && y.t >= 2 && !isMil() && !y.done.includes('ya_firstB')) {
     y.ev = 'ya_firstB'; y.evFriend = activeFriends().length ? pick(activeFriends()) : 0;
     S.phase = 'yaEvent'; save(); render(); return;
   }
