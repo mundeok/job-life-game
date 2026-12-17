@@ -157,6 +157,12 @@
 - 선생님이 공동 개발 지침을 정함: 선생님 총괄, GPT 기획·그래픽·UI·콘텐츠 연출, Claude 핵심 시스템·시뮬레이션·밸런스·저장. 공유 문서는 `docs/GAME_ARCHITECTURE.md` `docs/GAME_STATE.md` `docs/GPT_INTEGRATION.md` `docs/DEV_LOG.md` `docs/ROADMAP.md`. 작업할 때마다 DEV_LOG 맨 위에 기록하고 ROADMAP 상태를 고친다. 새 기능·상태·파일을 만들면 GAME_STATE·GAME_ARCHITECTURE도 함께 고친다.
 - GPT 파일은 `js/g-*.js`·`css/g-ui.css`, 상태·함수 이름은 `g` 접두어. GPT zip에는 `BASE.txt`(기준 커밋).
 
+## 플레이 측정·이야기 감독·인연 수첩 (2026-12-17)
+- 선생님 결정: GitHub는 `main` 하나, GPT는 바뀐 파일만 zip → Claude가 합치고 확인 뒤 반영. 순서: 측정 → 반복성·밸런스 → 인연 수첩 → 친구·라이벌 어른 인생·재회 → 은퇴 뒤 인생 2막 프로젝트.
+- 자동 플레이 `tests/autoplay.cjs`(진짜 버튼을 누름) + `tests/analyze.cjs`. 140판×2 결과는 `docs/PLAYTEST_2026-12-17.md`: 한 판 누름 약 460번·글자 약 7만 5천 자(실측), 예상 3.5~6.5시간(가정). 같은 직업끼리도 직업 생활 장면 약 40%가 다름.
+- `js/pace.js` 이야기 감독: 직업 생활에서 큰 장면(`wk_`·`ws` 아닌 키) 다음 턴은 평범한 해(`PACE_LIFE`: 만남·아이·집·옛 친구 연락 먼저, 46살 전 40%). 전에는 큰 장면이 몰려 가족 1%·아이 0%였음 → 47%·34%.
+- `js/bond.js` 인연 수첩(`S.bond`): 친구 3명·라이벌·첫 사수·가르친 신입. 스무 살 무렵 사람마다 앞날(`BOND_LIFE`)을 정해 그 나이에 "📮 ○○ 소식"(턴에 2개까지), 어른이 되면 우정 -1/턴(단짝 제외), "오랜만에 ○○ 생각"(`wk_bondCall`, 2번까지), 은퇴 다섯 번째 턴 무렵 "내 인생의 사람들" 모임(`rt_bondMeet`). 오른쪽 패널 버튼 → 수첩 창(`bondOpen`). 그림·디자인은 GPT가 `bondPortrait`·`.bond-*`로(GPT_INTEGRATION 8-1).
+
 ## 파일
 - `index.html`: 로컬 실행용 (더블클릭으로 열림). `serve.ps1`: 미리보기용 정적 서버(포트 8742).
 - `js/data.js`: 능력치, 직업 21개(jobs2.js가 28개 더해 49개), 유년기 장면(`CHILDHOOD`, `CHILD_HINT`), 활동 카드, 한정 카드, 행운 카드, 성격 카드, 칭호 58개(숨은 칭호 8개 포함), 용돈·물건 값. 숫자와 문장은 여기서 고친다.

@@ -251,6 +251,34 @@ avatar = (f => function (age) {
 - 배경은 CSS만으로: `.life-game.stage-work>.hud:before { background-image: url('../assets/bg/office.webp'); }`
 - 성별에 따라 다른 캐릭터를 만들지 않는다(성별 고정관념 원칙). 복장·머리 모양을 고를 수 있게 하는 건 괜찮다.
 
+## 8-1. 인연 수첩 꾸미기 (2026-12-17)
+
+인연 수첩(`js/bond.js`)은 데이터·로직과 화면을 나눠 두었다. GPT는 **아래 세 가지만** 바꾸면 된다.
+
+1. **자료**: `bondView()` → 사람 배열. 고치지 말고 읽기만.
+   ```js
+   { pid: 'f0', kind: 'desk', role: '1학년 첫 짝꿍', icon: '✏️', name: '민준', age: 75, since: 8,
+     how: '1학년 첫날 옆자리에 앉았어요', close: 62, stage: '친한 친구', stageIcon: '😊',
+     far: false, moved: false, bf: true, job: '운동선수', dream: '운동선수',
+     look: { face: 0~5, hair: 0~7, color: 0~5, acc: 0~3 },   // 이름으로 정해져 판마다 같음
+     life: [{ age: 39, t: '세종특별자치시로 이사했대요.', k: 'move' }, …], next: true }
+   ```
+   `kind`: friend·desk·rival·sasu·junior. `life[].k`: job·move·family·kid·award·shop·study·abroad·late·marathon·retire·grand·garden·call·meet.
+2. **초상화**: `bondPortrait(v)` 하나만 감싸면 된다. 지금은 이모지 동그라미.
+   ```js
+   // js/g-bond.js (GPT 파일) — 그림이 없으면 원래 이모지
+   bondPortrait = (f => function (v) {
+     const stage = v.age < 14 ? 'kid' : v.age < 20 ? 'teen' : v.age < 60 ? 'adult' : 'senior';
+     return `<img class="bond-face g-face" src="assets/char/face-${v.look.face}-${stage}.webp" alt=""
+       onerror="this.outerHTML=${JSON.stringify(f.apply(this, arguments)).replace(/"/g, '&quot;')}">`;
+   })(bondPortrait);
+   ```
+3. **수첩 모양**: `css/bond.css`의 클래스를 `css/g-ui.css`에서 덮어쓴다.
+   `.bond-book`(어두운 배경) `.bond-paper`(수첩 종이) `.bond-head` `.bond-person`(한 사람, `.far` 연락 뜸함, `.kind-desk` 등) `.bond-face` `.bond-info` `.bond-name` `.bond-how` `.bond-job` `.bond-close .bar b`(가까움 막대) `.bond-life`(소식 목록) `.bond-entry`(오른쪽 패널 버튼) `.bond-sum`(엔딩 한 줄).
+   책장 넘기기처럼 화면을 통째로 바꾸고 싶으면 `bondBookHtml`을 감싸서 `bondView()`로 새 HTML을 만들면 된다. 단추 `data-a="bondClose"`는 남겨 둔다.
+
+- 연출을 붙일 수 있는 때: 📮 소식은 턴 끝 인생 피드 줄(`📮 ○○ 소식:`), 다시 연락 장면 `S.wk.ev === 'wk_bondCall'`, 75살 모임 `S.rt.ev === 'rt_bondMeet'`(고른 뒤 `S.bond.meet`가 생김).
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.

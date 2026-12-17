@@ -110,6 +110,23 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 - 우정 바꾸기: `addFriend(i, v)`. 이벤트 선택의 `e.friend`도 같다.
 - 라이벌 `S.rival`(rival.js): 12~13살에 같은 꿈 친구로 등장, 6번 다시 만남. `picks`(겨루기·배우기·함께하기)로 엔딩.
 - 사수 선배 `S.sasu`, 롤모델·선배는 장면 글에만 나온다.
+- **인연 수첩 `S.bond`** (bond.js, 2026-12-17):
+  ```js
+  S.bond = {
+    p: { f0: 사람, f1, f2, rv: 라이벌, ss: 첫 사수, jr: 내가 가르친 신입 },
+    order: ['f0', 'f1', 'f2', 'rv', 'ss', 'jr'],   // 수첩 순서
+    made: true,      // 스무 살 무렵 사람들의 앞날을 정했는지
+    calls: 0~2,      // "오랜만에 ○○ 생각이 났어요" 장면을 본 수, asked: [친구 번호]
+    meet: { age, k: 'talk'|'photo'|'far'|'next', n: 모인 사람 수, who: [pid] } | null,
+  };
+  사람 = { pid, kind: 'friend'|'desk'|'rival'|'sasu'|'junior', name, since: 만난 나이, how: 만난 사연,
+          fi: 친구 번호(친구만, 우정은 S.friends[fi].score), close: 가까움(친구가 아닐 때),
+          job, dream, older: 나와 나이 차, look: { face, hair, color, acc } (초상화용 0~7 숫자),
+          life: [{ age, t, k, me? }],   // 이미 일어난 일(me: 1이면 나와 함께한 일)
+          plan: [{ age, k, t, done }] } // 앞으로 일어날 일(그 나이가 되면 life로 옮기며 📮 소식)
+  ```
+  화면용 자료는 `bondView()`(사람마다 role·icon·age·close·stage·far·moved·bf·job·dream·look·life)를 쓴다.
+- 이야기 감독 `S.wk.pace = { big: 마지막 큰 장면 턴, quiet: 평범한 해로 바꾼 수 }` (pace.js).
 - 가족: `S.wk.partner` `kids` `kidOut`, 부모님 `S.parentHope`. 결혼·아이는 **언제나 선택**이다.
 
 ## 4. 직업 생활 이벤트 키 `S.wk.ev`
@@ -127,6 +144,10 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `gdb` `vl` `kp` | gradday.js, values.js, examfail.js | 졸업 앨범, 스무 살 가치, 퇴근 뒤 꿈 준비 |
 | `wp:0` `wp:1` `wpm` | workplace.js | 일터 장면, 일터 옮기기 |
 | `xp` `lt` `sl` `wo` `er` `cr` | xpback ~ crossroads | 경험·뒤늦은 꿈·슬럼프·이름 짓기·시대·갈림길 |
+| `wk_bondCall` | bond.js | 오랜만에 옛 친구 생각(평소 장면으로 침) |
+
+- 이야기 감독(pace.js)은 `wk_`·`ws`로 시작하는 키를 "평소 장면", 나머지를 "큰 장면"으로 본다. 새 큰 장면은 다른 접두어를 쓰면 저절로 간격이 생긴다.
+- 은퇴 이야기 `S.rt.ev`: `RT_EVENTS`의 id(예: `rt_bondMeet` 인연 수첩 모임, 75살 무렵 꼭).
 
 새 키를 만들 때는 **다른 모듈과 겹치지 않는 접두어**를 쓴다(예: GPT는 `g_…`).
 

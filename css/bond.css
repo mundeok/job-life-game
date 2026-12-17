@@ -1,0 +1,22 @@
+/* 인연 수첩 (js/bond.js). 기본 모양만: GPT가 수첩 디자인·초상화를 입힐 때 이 파일(또는 css/g-ui.css)에서 덮어쓴다. */
+.bond-entry .btn { width: 100%; }
+.bond-book { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(35, 48, 43, .55); padding: 14px; }
+.bond-paper { background: var(--panel); border-radius: 20px; padding: 18px 20px; width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow); }
+.bond-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bond-head h2 { margin: 0; color: var(--brand); }
+.bond-person { display: flex; gap: 12px; padding: 12px 0; border-top: 1px dashed var(--line); }
+.bond-person.far { opacity: .75; }
+.bond-face { flex: 0 0 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 32px; background: var(--brand-soft); }
+.bond-face.col-1 { background: var(--accent-soft); }
+.bond-face.col-2 { background: #e3e6f6; }
+.bond-face.col-3 { background: #f6e3ea; }
+.bond-face.col-4 { background: #e9f3d9; }
+.bond-face.col-5 { background: #f3efd9; }
+.bond-info { flex: 1; min-width: 0; }
+.bond-name small, .bond-how, .bond-job small { color: var(--ink-soft); }
+.bond-how, .bond-job, .bond-close { font-size: 14px; margin-top: 2px; }
+.bond-close .bar { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: var(--line); vertical-align: middle; overflow: hidden; }
+.bond-close .bar b { display: block; height: 100%; background: var(--accent); }
+.bond-life { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+.bond-life i { font-style: normal; color: var(--ink-soft); margin-right: 4px; }
+.bond-sum { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--brand-soft); font-size: 15px; }

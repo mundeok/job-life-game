@@ -1,0 +1,181 @@
+// 자동 플레이 봇: node tests/autoplay.cjs [판 수] [--job 직업id] [--mode random|focus] [--par 3] [--out 파일.json]
+// 사람처럼 화면의 버튼을 눌러 한평생을 끝까지 하고, 판마다 아래를 기록한다.
+//  - 누른 횟수·본 화면 수·화면 글자 수(단계별): "실제 측정값"
+//  - 본 장면 목록(단계별): 인생 다양성 비교용
+//  - 결과 요약(직업·꿈·행복·칭호·특별 엔딩 등)
+// 시계는 Playwright 가짜 시계로 빨리 감는다(주사위·넘김 화면·팝업 기다림 없음). 미니게임은 건너뛴다(누른 횟수엔 시작·끝 2번으로 셈).
+// 분석: node tests/analyze.cjs 결과.json
+'use strict';
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+const SHOT = opt('shot', ''); // 화면 사진을 남길 폴더(인연 수첩·엔딩)
+const N = +(args.find(a => /^\d+$/.test(a)) || 10);
+const JOB = opt('job', ''), MODE = opt('mode', 'random'), PAR = +opt('par', 3), OUT = opt('out', '');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const MAX_STEPS = 4000;
+
+// ---- 화면 안에서 한 걸음 (브라우저 쪽) ----
+function pageStep(cfg) {
+  const R = { did: null, text: '', key: '', stage: '', ev: null, done: false };
+  const skip = new Set(['home', 'book', 'bookTab', 'bookJob', 'bookClose', 'journalOpen', 'journalPage', 'journalClose', 'tutOff', 'reborn', 'retry11', 'chapterStop', 'wkManual', 'keep', 'lsOpen', 'lsClose', 'lsSave', 'lsHobby', 'bondOpen', 'bondClose']);
+  const GO = new Set(['planGo', 'yaPlanGo', 'wkPlanGo', 'rtPlanGo']);
+  const PICK = { card: () => (UI.plan || []).length, yaPick: () => (UI.yaPick || []).length, wkPick: () => (UI.wkPick || []).length, rtPick: () => (UI.rtPick || []).length };
+  const cap = { card: () => energyNow(), yaPick: () => yaEnergy(), wkPick: () => wkEnergy(), rtPick: () => rtEnergy() };
+  const vis = el => !el.disabled && el.offsetParent !== null;
+  if (typeof S !== 'undefined' && S && S.phase === 'end') {
+    R.done = true; R.text = (document.getElementById('app') || {}).innerText || '';
+    return R;
+  }
+  if (!S || UI.screen === 'title') {
+    const b = document.querySelector('[data-a="continue"]') || document.querySelector('[data-a="start"]');
+    if (b) { b.click(); return Object.assign(R, { did: b.dataset.a }); }
+  }
+  const nm = document.getElementById('nm'); if (nm && !nm.value) { nm.value = '봇' + Math.floor(Math.random() * 90 + 10); nm.dispatchEvent(new Event('input')); }
+  const ct = document.getElementById('capText'); if (ct && !ct.value) ct.value = '꿈을 꼭 이루자';
+  const wo = document.getElementById('woName'); if (wo && !wo.value && Math.random() < 0.5) wo.value = '나의 첫 작품';
+  const play = document.getElementById('play') || document.getElementById('app');
+  R.text = play ? play.innerText : '';
+  const pop = document.querySelector('.choice-reply'); if (pop) R.pop = pop.innerText;
+  R.stage = typeof lifeStage === 'function' && S ? lifeStage(S) : 'setup';
+  R.phase = S ? S.phase : 'setup';
+  // 지금 보고 있는 장면 이름
+  if (S) {
+    if (S.phase === 'event' && S.cur) R.ev = 's:' + (S.cur.id || S.cur.title || '?');
+    else if (S.phase === 'yaEvent' && S.ya) R.ev = 'y:' + (S.ya.ev || '?');
+    else if (S.phase === 'wkEvent' && S.wk) R.ev = 'w:' + (S.wk.ev === 'wk_job' ? 'wk_job:' + S.wk.jobEvKey : String(S.wk.ev).replace(/:.*$/, ':')) ;
+    else if (S.phase === 'rtEvent' && S.rt) R.ev = 'r:' + (S.rt.ev || '?');
+    else if (!['plan', 'yaPlan', 'wkPlan', 'rtPlan', 'dice', 'luck', 'moment', 'mini'].includes(S.phase)) R.ev = 'p:' + S.phase;
+    R.key = [S.phase, S.turn, S.ya && S.ya.t, S.wk && S.wk.t, S.rt && S.rt.t, R.ev].join('|');
+  }
+  if (!S) R.key = 'setup|' + (UI.setup ? UI.setup.step : '') + '|' + UI.screen;
+  // 꿈 고정
+  if (cfg.job && S && S.phase === 'dream' && S.dream !== cfg.job && typeof ACTIONS.dreamSet === 'function') {
+    UI.dreamSel = cfg.job; ACTIONS.dreamSet(); return Object.assign(R, { did: 'dreamSet' });
+  }
+  if (S && S.phase === 'mini') { const b = document.querySelector('[data-a="miniSkip"]'); if (b) { b.click(); return Object.assign(R, { did: 'miniSkip' }); } }
+  const mo = document.querySelector('.moment');
+  if (mo) { const b = [...mo.querySelectorAll('[data-a]')].find(x => vis(x) && !skip.has(x.dataset.a)); if (b) { b.click(); return Object.assign(R, { did: b.dataset.a }); } }
+  const tut = document.querySelector('[data-a="tutOk"]'); if (tut) { tut.click(); return Object.assign(R, { did: 'tutOk', free: 1 }); }
+  let btns = [...document.querySelectorAll('#app [data-a]')].filter(b => vis(b) && !skip.has(b.dataset.a));
+  if (!btns.length) return Object.assign(R, { did: null });
+  // 학기 미션 먼저
+  const ms = btns.filter(b => b.dataset.a === 'missionPick');
+  if (ms.length && S && !S.mission) { const b = ms[Math.floor(Math.random() * ms.length)]; b.click(); return Object.assign(R, { did: 'missionPick' }); }
+  const go = btns.find(b => GO.has(b.dataset.a));
+  const picks = btns.filter(b => PICK[b.dataset.a]);
+  // 문장 하나 고르는 계획(올해 계획)
+  const one = btns.filter(b => ['jpPick', 'spPick', 'wkPlanPick'].includes(b.dataset.a));
+  if (one.length && go && UI.__oneAt !== R.key) { UI.__oneAt = R.key; const b = one[Math.floor(Math.random() * one.length)]; b.click(); return Object.assign(R, { did: b.dataset.a }); }
+  if (go && picks.length) {
+    const a = picks[0].dataset.a, n = PICK[a](), c = cap[a]();
+    const chosen = a === 'card' ? UI.plan || [] : a === 'yaPick' ? UI.yaPick || [] : a === 'wkPick' ? UI.wkPick || [] : UI.rtPick || [];
+    const free = picks.filter(b => !chosen.includes(b.dataset.v));
+    if (n < c && free.length) {
+      let b;
+      if (cfg.mode === 'focus' && a === 'card' && S.dream) {
+        const main = job(S.dream).main;
+        const score = el => { const hc = S.hand.find(x => x.k === el.dataset.v), d = hc && cardDef(hc); return (hc && (hc.dream || hc.type === 'career') ? 5 : 0) + ((d && d.st && d.st[main]) || 0) + Math.random(); };
+        b = free.sort((x, y) => score(y) - score(x))[0];
+      } else b = free[Math.floor(Math.random() * free.length)];
+      b.click(); return Object.assign(R, { did: a });
+    }
+    go.click(); return Object.assign(R, { did: go.dataset.a });
+  }
+  if (go && !go.disabled) { go.click(); return Object.assign(R, { did: go.dataset.a }); }
+  // 같은 화면에서 아직 안 눌러 본 종류의 버튼을 먼저(고르기 → 확인 순서로 사람처럼)
+  const used = UI.__used && UI.__used.k === R.key ? UI.__used.s : (UI.__used = { k: R.key, s: [] }).s;
+  let rest = btns.filter(b => !GO.has(b.dataset.a) && b.dataset.a !== 'missionPick');
+  if (!rest.length) rest = btns;
+  const fresh = rest.filter(b => !used.includes(b.dataset.a));
+  const pool = fresh.length ? fresh : rest;
+  const b = pool[Math.floor(Math.random() * pool.length)];
+  used.push(b.dataset.a);
+  b.click(); return Object.assign(R, { did: b.dataset.a });
+}
+
+function pageSummary() {
+  const w = S.wk || {}, y = S.ya || {}, r = S.rt || {};
+  const yearsBy = {}; // 가장 오래 한 직업
+  (w.jobs || []).forEach(j => yearsBy[j] = (yearsBy[j] || 0) + 1);
+  return {
+    name: S.name, gender: S.gender, place: S.place ? S.place.sido + ' ' + S.place.name : S.region, kind: S.region,
+    childDream: S.childDream, dream: S.dream, dreamChanges: S.dreamChanges, gift: S.gift || null, genius: S.genius,
+    jobs: w.jobs || [], mainJob: w.job, firstJob: (w.jobs || [])[0] || y.job || null, level: w.level, top: w.level >= 3,
+    dreamDone: !!(S.dream && (w.jobs || []).includes(S.dream)),
+    partner: !!w.partner, kids: !!w.kids, house: !!w.house, hireAge: S.hireAge || null,
+    stats: S.stats, life: S.life, net: typeof netWorth === 'function' ? netWorth() : 0,
+    lastAge: r.lastAge, titles: (S.titles || []).length, ending: S.ending || null,
+    tale: S.careerTale && S.careerTale.end != null ? S.careerTale.id + ':' + S.careerTale.end : null,
+    rare: S.rare && S.rare.got ? S.rare.got.join(',') : '', rival: S.rival ? S.rival.picks : null,
+    backs: (S.backs || []).length, era: S.era ? S.era.list : null, cross: S.cross ? S.cross.kind || S.cross.k || null : null,
+    wp: S.wp ? Object.keys(S.wp).map(j => j + ':' + S.wp[j].k) : [], late: S.late ? S.late.end || null : null,
+    slump: !!(S.flags && S.flags.slumpDone), comeback: S.cb ? S.cb.end != null : false, goal2: r.goal2 || null,
+    friends: (S.friends || []).map(f => ({ score: f.score, job: f.job || null, moved: !!f.moved })),
+    bond: S.bond ? { n: S.bond.order.length, news: S.bond.order.reduce((a, k) => a + S.bond.p[k].life.filter(x => !x.me).length, 0), calls: S.bond.calls, meet: S.bond.meet ? S.bond.meet.n : 0, kinds: S.bond.order.map(k => S.bond.p[k].kind).join(',') } : null,
+  };
+}
+
+async function playOne(browser, idx, job) {
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 200)));
+  await page.clock.install();
+  await page.goto(URL);
+  await page.clock.runFor(500);
+  const G = { idx, job: job || null, mode: MODE, clicks: 0, screens: 0, chars: 0, popChars: 0, by: {}, evs: [], seq: [], steps: 0, stuck: 0, errors };
+  let lastKey = '', lastText = '', same = 0, lastPop = '';
+  for (let i = 0; i < MAX_STEPS; i++) {
+    let r;
+    try { r = await page.evaluate(pageStep, { job, mode: MODE }); }
+    catch (e) { errors.push('step: ' + String(e.message).slice(0, 160)); await page.clock.runFor(1500); continue; }
+    G.steps++; G.cnt = G.cnt || {}; G.cnt[r.phase + ':' + r.did] = (G.cnt[r.phase + ':' + r.did] || 0) + 1; (G.dids = G.dids || []).push(r.phase + ':' + r.did); if (G.dids.length > 60) G.dids.shift();
+    if (SHOT && !G.shot && r.phase && /^rt/.test(r.phase) && await page.evaluate(() => S.rt && S.rt.t >= 6)) {
+      G.shot = 1; await page.evaluate(() => ACTIONS.bondOpen()); await page.clock.runFor(300);
+      await page.locator('.bond-paper').screenshot({ path: path.join(SHOT, `bond-${idx}.png`) }).catch(() => {});
+      await page.evaluate(() => ACTIONS.bondClose());
+    }
+    if (r.done) { G.endChars = r.text.length; if (SHOT) await page.screenshot({ path: path.join(SHOT, `end-${idx}.png`), fullPage: true }).catch(() => {}); break; }
+    const st = r.stage || 'setup', B = G.by[st] || (G.by[st] = { clicks: 0, screens: 0, chars: 0 });
+    if (r.text && r.text !== lastText) {
+      // 새 화면: 앞 화면과 겹치지 않는 부분만 새로 읽은 글로 센다(카드 고를 때 같은 화면을 다시 그리는 것 빼기)
+      const fresh = r.key !== lastKey ? r.text.length : Math.max(0, r.text.length - lastText.length);
+      if (r.key !== lastKey) { G.screens++; B.screens++; }
+      G.chars += fresh; B.chars += fresh; lastText = r.text;
+    }
+    if (r.pop && r.pop !== lastPop) { G.popChars += r.pop.length; B.chars += r.pop.length; lastPop = r.pop; }
+    if (r.ev && r.key !== lastKey) { G.evs.push(r.ev); G.seq.push([st, r.ev]); }
+    if (r.did && !r.free) { G.clicks++; B.clicks++; if (r.did === 'miniSkip') { G.clicks++; B.clicks++; } }
+    if (r.key === lastKey && !r.did) same++; else same = 0;
+    lastKey = r.key;
+    if (same > 30) { errors.push('stuck at ' + r.key); break; }
+    if (G.steps > 1500 && !G.dump) { G.dump = await page.evaluate(() => ({ btns: [...document.querySelectorAll('#app [data-a]')].map(b => b.dataset.a + '=' + b.dataset.v + (b.disabled ? '(off)' : '') + ':' + b.innerText.slice(0, 30)), ui: JSON.stringify({ plan: UI.plan, wkPick: UI.wkPick, jp: UI.jpSel, mission: S.mission, mo: S.missionOpts && S.missionOpts.length }) })); }
+    await page.clock.runFor(r.did === 'roll' || r.phase === 'dice' ? 1500 : 900);
+  }
+  try { G.sum = await page.evaluate(pageSummary); } catch (e) { errors.push('summary: ' + e.message); }
+  G.finished = await page.evaluate(() => !!(S && S.phase === 'end')).catch(() => false);
+  await ctx.close();
+  return G;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const jobs = JOB ? JOB.split(',') : [null];
+  const todo = []; for (let i = 0; i < N; i++) todo.push(jobs[i % jobs.length]);
+  const out = []; let next = 0; const t0 = Date.now();
+  await Promise.all(Array.from({ length: PAR }, async () => {
+    while (next < todo.length) {
+      const i = next++, g = await playOne(browser, i, todo[i]);
+      out.push(g);
+      process.stderr.write(`#${i} ${g.finished ? '끝' : '못 끝냄'} ${g.sum ? g.sum.mainJob : ''} 누름 ${g.clicks} 화면 ${g.screens} 글자 ${g.chars} 오류 ${g.errors.length}\n`);
+    }
+  }));
+  await browser.close();
+  const file = OUT || path.join(require('os').tmpdir(), `autoplay-${Date.now()}.json`);
+  fs.writeFileSync(file, JSON.stringify(out));
+  console.log(`${out.length}판, ${((Date.now() - t0) / 1000).toFixed(0)}초 → ${file}`);
+  console.log(`끝까지 ${out.filter(g => g.finished).length}판, 오류 있는 판 ${out.filter(g => g.errors.length).length}`);
+})();

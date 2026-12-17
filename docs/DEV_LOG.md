@@ -16,15 +16,28 @@
 - 다음 개발자가 알 것:
 ```
 
-## 협업 방식 (2026-12-17 제안, 선생님 확인 전)
+## 협업 방식 (2026-12-17 선생님 결정)
 
-- **기준은 GitHub `main`**: 선생님이 플레이하는 게시 버전과 같다. 작업 시작 전 최신 `main`과 이 문서·ROADMAP을 읽는다.
-- **브랜치는 둘로 시작**: `main`(배포) + 각자 작업 브랜치(Claude는 세션마다 `claude/…`, GPT는 `gpt/…`). `develop`은 두 쪽이 같은 주에 큰 기능을 동시에 할 때만 만든다. 1인 선생님이 관리하기에 다섯 개는 많다.
-- **GPT가 GitHub에 직접 올릴 수 없으면**: zip + `BASE.txt`(기준 커밋) → 선생님이 이 프로젝트에 올림 → Claude가 기준 커밋과 비교해 새 브랜치에 합치고, 자동 플레이로 확인한 뒤 `main`에 넣고 게시한다. 이번처럼 zip 전체를 다시 만들면 Claude가 고친 것과 섞이기 쉬우니, **바뀐 파일만** 담아도 된다.
-- **같은 파일을 동시에 고치지 않는다.** GPT는 `g-`로 시작하는 새 파일과 `css/g-ui.css`, `assets/` 위주로, Claude는 엔진·상태·밸런스 위주로. 공통 파일(GPT_INTEGRATION 10장)을 고칠 땐 미리 이 기록에 적는다.
-- **합치기 전 확인**: `index.html`·`artifact-page.html` 스크립트 목록이 같은지, `node tests/tales.cjs`, 자동 플레이 몇 판(오류 0), 저장해 둔 예전 판 이어 하기.
+- **브랜치는 `main` 하나.** 선생님이 플레이하는 게시 버전과 같다. 작업 시작 전 최신 `main`과 이 문서·ROADMAP을 읽는다.
+- **GPT → zip**: GPT는 바꾸거나 새로 만든 파일만 zip으로 준다(`BASE.txt`에 기준 커밋). Claude가 기존 코드와 합치고 자동 플레이로 정상 작동을 확인한 뒤 `main`에 반영하고 게임 링크에 게시한다.
+- **GPT는 그래픽·UI·애니메이션·연출**에 집중. Claude는 새로 만든 상태 변수와 함수를 GAME_STATE·GAME_ARCHITECTURE·이 기록에 계속 적는다.
+- **같은 파일을 동시에 고치지 않는다.** GPT는 `g-`로 시작하는 새 파일과 `css/g-ui.css`, `assets/` 위주로. 공통 파일(GPT_INTEGRATION 10장)을 고칠 땐 미리 이 기록에 적는다.
+- **합치기 전 확인**: `index.html`·`artifact-page.html` 스크립트 목록이 같은지, `node tests/tales.cjs`, `node tests/autoplay.cjs 12 --par 3`(오류 0), 저장해 둔 예전 판 이어 하기.
 
 ---
+
+## 2026-12-17 · Claude · 플레이 측정 140판×2 · 이야기 감독 · 인연 수첩
+- 기준 커밋: `b1ec092`
+- 추가·수정 기능:
+  - 자동 플레이 봇 `tests/autoplay.cjs`(실제 화면 버튼을 누름, `--job` `--mode focus` `--par` `--out` `--shot`)와 분석 `tests/analyze.cjs`. 보고서 `docs/PLAYTEST_2026-12-17.md`.
+  - 이야기 감독 `js/pace.js`(+ `js/pace-base.js`): 직업 생활에서 큰 장면 다음 턴은 평범한 해로(가족·집·옛 친구 연락 먼저). 전에는 큰 장면이 몰려 결혼·아이·집 고민이 거의 안 나왔음.
+  - 인연 수첩 `js/bond.js` + `css/bond.css`: 어릴 적 친구 3명(첫 짝꿍 표시)·라이벌·첫 사수·내가 가르친 신입. 사람마다 스무 살 무렵 자기 인생(직업·이사·가족·상·가게·은퇴·손주 …)이 정해지고 그 나이에 "📮 ○○ 소식"이 피드에 옴. 어른이 되면 우정이 조금씩 멀어지고 "오랜만에 ○○ 생각이 났어요"(`wk_bondCall`, 2번까지)로 다시 연락. 은퇴 75살 무렵 "내 인생의 사람들" 모임(`rt_bondMeet`). 오른쪽 패널 "📒 인연 수첩" 버튼, 엔딩 요약 카드 아래 한 줄.
+- 변경 파일: `index.html` `artifact-page.html`(스크립트 3개·CSS 1개 추가), 새 파일 `js/pace-base.js` `js/pace.js` `js/bond.js` `css/bond.css` `tests/autoplay.cjs` `tests/analyze.cjs` `docs/PLAYTEST_2026-12-17.md` `docs/playtest/*`
+- 새 상태 변수: `S.wk.pace`(big·quiet), `S.bond`(GAME_STATE 3장), 친구 `S.friends[i].job`이 스무 살 무렵 정해짐.
+- 새 함수: `bondView()` `bondPortrait(v)` `bondBookHtml()` `bondSync()` `bondMakeLives()` `bondNews(msgs)` `ACTIONS.bondOpen/bondClose`, `paceQuiet()` `paceLifeFirst()`, 상수 `PACE_LIFE` `WK_PICK_ORDINARY`.
+- 기존 시스템 영향: `wkPickEvent`(pace가 바깥에서 감쌈), `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard`(bond가 감쌈). 저장 키는 그대로, 예전 판도 이어 하기 됨(없는 상태는 처음 쓸 때 만듦).
+- 테스트 결과: 고치기 전 140판·고친 뒤 140판 오류 0, 인연 수첩 넣은 뒤 24판 오류 0(모든 판 수첩 5~6명, 소식 16~27개, 다시 연락 2번, 모임 1번).
+- 다음 개발자가 알 것: 수첩 디자인은 `bondView()`가 주는 자료와 `bondPortrait()`·`.bond-*` 클래스만 바꾸면 된다(GPT_INTEGRATION 8-1). 수첩 창은 `#app` 바깥(`body`)에 붙는다.
 
 ## 2026-12-17 · Claude · 공동 개발 공유 문서 5개
 - 기준 커밋: `83b54ec`

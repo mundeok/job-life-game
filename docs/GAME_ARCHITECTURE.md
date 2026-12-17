@@ -121,7 +121,10 @@ wkPickEvent = (f => function () {
 | `gradday.js` `sportsday.js` `election.js` `festa.js` `deskmate.js` | 졸업식·운동회·선거·학예회·첫 짝꿍 | `pickEvent` |
 | `backlog.js` | 📌 돌아온 장면 모으기 `S.backs` | `renderGame` 뒤 |
 | `workplace.js` `xpback.js` `latedream.js` `slump.js` `works.js` `era.js` `crossroads.js` | 일터·경험 재활용·뒤늦은 꿈·슬럼프·대표작 앨범·시대 변화·갈림길 | `wkPickEvent` 등 |
-| `balance.js` | 밸런스 손보기(📌 보너스 상한 등) | 맨 마지막 |
+| `pace-base.js` | 평소 장면 고르기 함수를 `WK_PICK_ORDINARY`로 붙잡아 둠 | polish.js 바로 뒤 |
+| `balance.js` | 밸런스 손보기(📌 보너스 상한 등) | `rtEndTurn` 등 |
+| `pace.js` | 이야기 감독: 큰 장면 다음 턴은 평범한 해(가족·집·옛 친구 먼저, `PACE_LIFE`) | `wkPickEvent` 맨 바깥 |
+| `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
 
 ## 5. 화면 전환 방식
 
@@ -154,3 +157,12 @@ renderGame ◄── lifemore, jobreal, popup, titlepop, backlog
 - 특별 엔딩 갈래 검사: `node tests/tales.cjs`.
 - 자동 플레이: 지금까지 Claude가 클라우드 임시 폴더에서 Playwright 봇으로 돌렸다(저장소에는 아직 없음 → ROADMAP의 첫 Claude 작업).
 - 게시: `artifact-page.html`을 페이지로, `assets/` `css/` `js/`를 함께 같은 게임 링크에 다시 게시한다.
+
+### 자동 플레이 (2026-12-17)
+```
+node tests/autoplay.cjs 12 --par 3                       # 무작위 12판, 오류 확인
+node tests/autoplay.cjs 80 --job athlete,chef --mode focus --out /tmp/b.json   # 꿈 고정
+node tests/analyze.cjs /tmp/a.json /tmp/b.json > report.md # 시간·겹침·같은 직업 비교
+node tests/autoplay.cjs 1 --shot /tmp/shots              # 인연 수첩·엔딩 사진
+```
+봇은 `index.html`을 file://로 열고 진짜 버튼(`[data-a]`)을 누른다. 한 판 약 10~20초. 파일을 고치는 동안 돌리면 섞인 코드로 잴 수 있으니 끝난 뒤에 고친다.
