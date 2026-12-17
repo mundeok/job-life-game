@@ -114,7 +114,7 @@ function pageSummary() {
     wp: S.wp ? Object.keys(S.wp).map(j => j + ':' + S.wp[j].k) : [], late: S.late ? S.late.end || null : null,
     slump: !!(S.flags && S.flags.slumpDone), comeback: S.cb ? S.cb.end != null : false, goal2: r.goal2 || null,
     friends: (S.friends || []).map(f => ({ score: f.score, job: f.job || null, moved: !!f.moved })),
-    bond: S.bond ? { n: S.bond.order.length, news: S.bond.order.reduce((a, k) => a + S.bond.p[k].life.filter(x => !x.me).length, 0), calls: S.bond.calls, meet: S.bond.meet ? S.bond.meet.n : 0, kinds: S.bond.order.map(k => S.bond.p[k].kind).join(',') } : null,
+    bond: S.bond ? { n: S.bond.order.length, news: S.bond.order.reduce((a, k) => a + S.bond.p[k].life.filter(x => !x.me).length, 0), calls: S.bond.calls, meet: S.bond.meet ? S.bond.meet.n : 0, kinds: S.bond.order.map(k => S.bond.p[k].kind).join(','), together: S.bond.together ? S.bond.together.k : null, with: S.rt && S.rt.goal2 ? S.rt.goal2.with || null : null, withEnd: S.rt && S.rt.goal2 ? S.rt.goal2.withEnd || null : null } : null,
   };
 }
 

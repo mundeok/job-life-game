@@ -71,7 +71,7 @@ function bondMakeLives() {
     const p = B.p[pid];
     if (p.kind === 'sasu' || p.kind === 'junior') continue;
     if (p.fi != null) { const f = S.friends[p.fi]; if (!f.job) f.job = Math.random() < 0.55 ? f.dream : pick(JOBS).id; p.job = f.job; p.dream = f.dream; }
-    else if (p.kind === 'rival') { p.job = Math.random() < 0.7 ? p.dream : pick(JOBS).id; }
+    else if (p.kind === 'rival') { p.job = p.dream; } // 라이벌 만남 장면(rival.js)은 같은 일을 하는 사람으로 그린다
     const start = 22 + rnd(6);
     p.plan.push({ age: start, k: 'job', t: p.job === p.dream ? `꿈이던 ${bondJobName(p.job)}이(가) 됐대요!` : `${bondJobName(p.job)} 일을 시작했대요. (어릴 적 꿈은 ${bondJobName(p.dream)})` });
     const got = {};
