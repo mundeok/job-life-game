@@ -1,0 +1,278 @@
+# GPT 기능을 안전하게 붙이는 방법 (GPT_INTEGRATION)
+
+> GPT가 만든 화면·콘텐츠를 기존 게임에 붙일 때 지킬 방법과 코드 예시. 2026-12-17 기준(커밋 `83b54ec`).
+> 먼저 `GAME_ARCHITECTURE.md`(구조)와 `GAME_STATE.md`(상태)를 읽는다.
+
+## 0. 다섯 가지 약속
+
+1. **새 기능은 새 파일 하나로.** `js/g-기능이름.js`(GPT 파일은 `g-`로 시작)를 만들고 `index.html`·`artifact-page.html` **둘 다** 맨 끝(`balance.js` 앞)에 `<script>`를 넣는다. 스타일은 `css/g-ui.css`를 `life-ui.css` 뒤에 붙인다.
+2. **원래 함수는 고치지 말고 감싼다**(1장). 꼭 고쳐야 하면 DEV_LOG에 "공통 파일 수정"으로 적는다.
+3. **새 상태는 처음 쓸 때 만든다**: `S.gX || (S.gX = {...})`. `newGame()`·`SAVE_KEY`는 건드리지 않는다.
+4. **이름 앞에 `g`를 붙인다**: 함수 `gMyThing`, 상태 `S.gMy`, `B.gMy`, 화면 `PHASES.gMy`, 행동 `ACTIONS.gMy`, 이벤트 키 `S.wk.ev = 'g_my'`. 다른 모듈과 이름이 겹치지 않는다.
+5. **고르기 전에 능력치 숫자를 보여 주지 않는다.** 단서(🕐 시간·🚌 장소·👫 사람·💸 돈)와 돈 금액만 보인다. 고른 뒤에 `UI.choiceReply`로 결과를 보여 준다.
+
+그리고 「지킬 원칙」(CLAUDE.md): 성별 고정관념 없음, 죽음·폭력·심각한 질병·이혼·극단적 가난·범죄·파산은 다루지 않음, 나쁜 일엔 회복 선택지, 승패·순위 없음, 실제 게임·코인·정당 이름 금지, 6학년 눈높이 쉬운 말.
+
+## 1. 기본 도구: 함수 감싸기
+
+```js
+// 원래 함수 앞에서 가로채기
+someFunc = (f => function () {
+  if (조건) { /* 내 일 */ return; }
+  return f.apply(this, arguments);
+})(someFunc);
+
+// 원래 함수 뒤에 덧붙이기 (화면 HTML 뒤에 내 카드 붙이기 등)
+endingCard = (f => function () { return f.apply(this, arguments) + gMyCard(); })(endingCard);
+```
+
+- 감쌀 수 있는 것: `function`으로 선언한 전역 함수, `PHASES.x`, `ACTIONS.x`.
+- 감쌀 수 없는 것: `const`로 만든 함수(`job`, `wjob`, `pick`, `rnd`, `wkAge`, `rtAge`, `yaCard` 등).
+- 나중에 읽힌 파일이 바깥쪽이다. GPT 파일은 끝에 붙으므로 **가장 먼저 실행된다** → 조건을 좁게 잡아야 다른 장면을 막지 않는다.
+- 감싼 코드 안에서 오류가 나면 게임이 멈춘다. 꾸미기만 하는 코드는 `try { … } catch (e) {}`로 감싼다(backlog.js 예).
+
+## 2. 새 화면 추가하기
+
+화면 = `PHASES`의 함수 하나(HTML 문자열을 돌려줌) + 버튼이 부를 `ACTIONS`.
+
+```js
+// js/g-album.js — 예: 성장기 졸업 학기에 "사진 한 장 고르기" 화면
+function gAlbumS() { return S.gAlbum || (S.gAlbum = { pics: [] }); }
+
+PHASES.gAlbum = function () {
+  return `<div class="card event-card"><div class="ic">📸</div>
+    <h2>졸업 사진 한 장을 골라요</h2>
+    <div class="choice-grid">
+      ${['운동장', '교실', '급식실'].map((p, i) =>
+        `<button class="choice" data-a="gAlbumPick" data-v="${i}">${p}</button>`).join('')}
+    </div></div>`;
+};
+ACTIONS.gAlbumPick = function (v) {
+  gAlbumS().pics.push({ age: ageOf(S.turn), v: +v });
+  UI.choiceReply = '사진첩에 한 장이 늘었어요!';   // 결과 팝업
+  S.phase = 'plan';                                // 다음 화면으로 돌려보내기
+  save(); render();
+};
+
+// 언제 보여 줄지: 성장기 턴 시작을 감싼다
+startTurn = (f => function () {
+  const r = f.apply(this, arguments);
+  if (S.turn === 23 && !gAlbumS().pics.length) { S.phase = 'gAlbum'; save(); render(); }
+  return r;
+})(startTurn);
+```
+
+- 화면에서 나갈 때는 **원래 흐름의 화면으로 돌려보내야** 게임이 이어진다(성장기 `plan`, 진로 준비 `yaPlan`, 직업 생활 `wkPlan`, 은퇴 `rtPlan`). 확실하지 않으면 Claude에게 "어디로 돌아가야 하나"를 묻는다.
+- 오른쪽 패널·피드·HUD는 `renderGame()`이 알아서 붙인다. `PHASES` 함수는 가운데 `#play` 내용만 만든다.
+- 화면 전체를 덮는 연출(전환 애니메이션 등)은 `document.body`에 따로 `div`를 붙였다 떼는 방식이 안전하다(titlepop.js의 `titlePopNext()` 참고).
+
+## 3. 기존 화면 디자인 바꾸기
+
+**1순위는 CSS만 바꾸기**다. HTML을 바꾸면 다른 모듈이 깨질 수 있다.
+
+```css
+/* css/g-ui.css — life-ui.css 뒤에 붙임 */
+.life-game.stage-work .hud { /* 직업 생활 단계만 */ }
+.card.event-card h2 { font-family: 'Galmuri11', sans-serif; }
+.choice { min-height: 56px; }   /* 태블릿 큰 버튼 */
+```
+
+- 단계별 꾸밈: 바깥 `div`에 `stage-child` `stage-school` `stage-prepare` `stage-work` `stage-retired` `stage-ending` 클래스가 붙는다(`lifeStage()`).
+- **바꾸면 안 되는 HTML 표시(다른 모듈이 문자열로 찾아서 고침)**:
+
+| 표시 | 찾는 모듈 |
+|---|---|
+| `<div class="card event-card">` · `</h2>` · `</p>` | deep3, rare, rival, gift, festa, sportsday 등 (제목 아래 📌 줄 끼우기) |
+| `class="back-tag"`, 글이 `📌`로 시작 | backlog.js (돌아온 장면 모으기), `rare-tag` 제외 |
+| `class="choice" data-a="…" data-v="…"` | 클릭 처리, 여러 모듈 |
+| `<small style="display:block" class="muted"></small>`, `<small></small>` | jobreal.js (빈 능력치 칸 지우기) |
+| `<div class="answer-list">` · `<div class="ls-rows">` | yastory, lifeset |
+| `.board-main .choice-reply` | popup.js (결과 팝업) |
+| `#play` · `#feed` · `#app` | game.js |
+
+- 모양을 크게 바꿔야 하면, HTML을 고치는 대신 **렌더 뒤에 DOM을 꾸미는 방식**을 쓴다:
+
+```js
+renderGame = (f => function () {
+  const r = f.apply(this, arguments);
+  try { gDecorate(); } catch (e) {}       // 예: 카드에 직업 그림 붙이기
+  return r;
+})(renderGame);
+function gDecorate() {
+  const h = document.querySelector('#play .event-card h2');
+  if (h && S.wk && !h.dataset.g) { h.dataset.g = 1; h.insertAdjacentHTML('beforebegin', `<img class="g-job-pic" src="assets/job/${S.wk.job}.webp" alt="">`); }
+}
+```
+
+- 전면 개편(레이아웃 자체를 바꾸기)이 필요하면 한 번에 하지 말고, 화면 하나씩 바꾼 뒤 Claude가 자동 플레이로 확인한다. 2026-11-30에 "인생 피드·오른쪽 패널을 수첩 팝업으로 숨기기"는 선생님이 빼기로 했다(**화면 방식 유지 원칙**: 손패 6장, 인생 피드, 학년 전환 화면, 오른쪽 육각형·지갑·지표·꿈 로드맵).
+
+## 4. 이벤트 발생 시점 감지하기
+
+지금은 따로 "이벤트 알림 장치"가 없어서 아래처럼 감싸서 감지한다.
+
+| 알고 싶은 때 | 감쌀 곳 |
+|---|---|
+| 화면이 바뀜(아무 화면) | `renderGame` 뒤에서 `S.phase` 비교 |
+| 성장기 학기 시작 / 끝 | `startTurn` / `endTurn` |
+| 성장기 이벤트 선택 | `choose(i)` (`S.cur`가 그 이벤트) |
+| 진로 준비 해 시작 / 시험 결과 | `yaStartYear` / `yaRollDone` |
+| 직업 생활 턴 시작 / 끝 | `wkStartTurn` / `wkEndTurn` |
+| 직업 생활 이벤트 선택 | `wkChoose(i)` (`S.wk.ev`가 이벤트 키) |
+| 승진 | `wkEndTurn` 앞뒤의 `S.wk.level` 비교 |
+| 축하 카드 | `moment(icon, title, sub)` |
+| 은퇴 시작 / 삶의 끝 | `startRetire` / `lifeEnd` |
+| 엔딩 화면 | `finish` / `renderEnd` |
+
+```js
+// 예: 화면이 바뀔 때마다 효과음
+let gLastPhase = null;
+renderGame = (f => function () {
+  const r = f.apply(this, arguments);
+  if (S && S.phase !== gLastPhase) { gLastPhase = S.phase; try { gSound(S.phase); } catch (e) {} }
+  return r;
+})(renderGame);
+
+// 예: 승진하는 순간 연출
+wkEndTurn = (f => function () {
+  const before = S.wk.level, r = f.apply(this, arguments);
+  if (S.wk && S.wk.level > before) try { gLevelUpFx(S.wk.level); } catch (e) {}
+  return r;
+})(wkEndTurn);
+```
+
+> 제안: 이 감싸기를 Claude가 `js/hooks.js` 한 파일로 모아 `GameHooks.on('levelUp', fn)` 같은 알림 장치를 만들면, GPT는 엔진 함수를 직접 감싸지 않아도 된다(ROADMAP "Claude 담당 예정").
+
+## 5. 미니게임 호출과 결과 전달
+
+지금 구조(mini.js): 직업 생활 3턴마다(`w.t % 3 === 2`) `wkStartTurn`을 가로채 `S.phase = 'mini'`, `UI.mini = miniNew(직업)`. 결과는 `M.score`(0~3) 하나뿐이고 `ACTIONS.miniEnd`가 `성과 +score×0.5`, `주 능력치 +score`로 반영한다.
+
+**GPT가 새 미니게임을 만들 때의 약속**: 미니게임은 "점수 0~3을 돌려주는 독립 화면"으로 만들고, 게임 상태(`S`)는 직접 바꾸지 않는다. 반영은 기존 `miniEnd`가 한다.
+
+```js
+// js/g-mini-cook.js — 예: 요리사 전용 새 미니게임 'g_cook'
+miniType = (f => function (jid) { return jid === 'chef' ? 'g_cook' : f.apply(this, arguments); })(miniType);
+miniNew = (f => function (jid) {
+  const M = f.apply(this, arguments);
+  if (M.t === 'g_cook') { M.title = '🍳 재료 썰기'; M.how = '선을 따라 3번 썰어요!'; M.cuts = 0; }
+  return M;
+})(miniNew);
+PHASES.mini = (f => function () {
+  const M = UI.mini;
+  if (!M || M.t !== 'g_cook' || M.stage === 'done') return f.apply(this, arguments); // 결과 화면은 원래 것
+  return `<div class="card event-card"><div class="back-tag">⚡ 오늘의 순간</div><h2>${M.title}</h2>
+    <p>${M.how}</p><button class="choice" data-a="gCut">썰기 (${M.cuts}/3)</button></div>`;
+})(PHASES.mini);
+ACTIONS.gCut = function () {
+  const M = UI.mini; M.cuts++; if (Math.random() < 0.7) M.score++;
+  if (M.cuts >= 3) return miniFinish();   // 점수 0~3 확정 → 결과 화면 → miniEnd가 반영
+  refreshPlay();
+};
+```
+
+- 다른 시기(성장기·은퇴)에도 미니게임을 부르고 싶으면 Claude에게 요청한다(호출 시점과 돌아갈 화면, 반영 방식은 Claude 담당).
+- 꼭 지킬 것: 건너뛰기 버튼(`miniSkip`), 15초 안팎, 틀려도 훈계 없음, 타이머는 `miniStop()`이 끌 수 있게 `M.raf`·`M.to`·`M.iv`에 저장.
+
+## 6. 특별 엔딩 조건 확인하기
+
+| 엔딩 | 상태 | 조건이 정해지는 곳 | 화면 |
+|---|---|---|---|
+| 숨은 엔딩 14개 | `S.ending` | `HIDDEN_ENDINGS[].cond`(growth.js, lifejobs.js가 앞에 8개 더함), `pickEnding()` | `endingCard()` |
+| 직업 특별 엔딩 255 | `S.careerTale` `{ id: 직업, first, end }`, `B.tales` | tale-play.js (일한 지 3턴 째 위기 → 4턴 뒤 두 번째 선택) | `PHASES.lifeLast` 앞 카드, `endingBook()` |
+| 역전 엔딩 150 | `S.cb`, `B.comebacks` | comeback.js | `endingCard`, `endingBook` |
+| 뒤늦게 이룬 꿈 200 | `S.late.end`, `B.lates` | latedream.js | 요약 카드, `endingBook` |
+| 라이벌 엔딩 | `S.rival.picks` | rival.js `RV_END` | 요약 카드 |
+| 인생 2막 | `S.rt.goal2` | retire2.js | 엔딩 이름 |
+
+**연출만 바꿀 때**(GPT 담당): 상태는 읽기만 하고 카드 HTML을 덧붙이거나 CSS로 꾸민다.
+
+```js
+// 엔딩 화면 맨 위에 직업 특별 엔딩 일러스트 붙이기
+endingCard = (f => function () {
+  const t = S.careerTale, pic = t && t.end != null ? `<img class="g-tale-pic" src="assets/tale/${t.id}-${t.end}.webp" alt="">` : '';
+  return pic + f.apply(this, arguments);
+})(endingCard);
+```
+
+**새 엔딩·조건을 만들 때**: 글(시나리오)은 GPT가 쓰고, 조건·상태·저장은 Claude가 붙인다. 숨은 엔딩 하나는 이 모양이다:
+
+```js
+HIDDEN_ENDINGS.unshift({ id: 'gStarTeacher', icon: '🌟', name: '별을 키운 선생님',
+  cond: () => S.wk && S.wk.jobs.includes('teacher') && (S.jobTalk || {}).done === true,   // ← 조건은 Claude가 검토
+  text: '내가 가르친 아이가 …' });
+```
+
+## 7. 칭호와 도감에 추가하기
+
+```js
+// 1) 칭호 정의 (g: '일반'·'희귀'·'전설'·'숨은')
+TITLES.push({ id: 'gPhotographer', name: '추억 수집가', g: '희귀', hint: '사진첩에 사진 10장' });
+
+// 2) 획득 조건: titleChecks를 감싼다 — 플레이 중 알림(titlepop.js)과 엔딩 둘 다 이 함수를 쓴다
+titleChecks = (f => function (give) {
+  f.apply(this, arguments);
+  if (((S.gAlbum || {}).pics || []).length >= 10) give('gPhotographer');
+})(titleChecks);
+
+// 3) 새 수집 도감 탭: endingBook 뒤에 붙인다 (칭호 탭 아래쪽에 나옴)
+endingBook = (f => function () {
+  const got = B.gPhotos || {};
+  return f.apply(this, arguments) + `<h3>📸 사진첩 ${Object.keys(got).length} / 30</h3>…`;
+})(endingBook);
+// 모을 때: B.gPhotos = B.gPhotos || {}; B.gPhotos[id] = 1; saveBook();
+```
+
+- 칭호 id는 한 번 정하면 바꾸지 않는다(`B.titles`에 저장되어 있음).
+- 끝 모습으로만 정해지는 칭호는 `TITLE_END_ONLY`(titlepop.js)에 넣어야 플레이 중에 미리 뜨지 않는다.
+- 직업 도감은 `B.jobs`. 직업을 발견시키려면 `discover(id)`.
+
+## 8. 캐릭터·배경 이미지 넣기
+
+- 지금 그림 파일은 `assets/life-town.webp`(표지·HUD), `assets/schoolyard.webp`(성장기 HUD) 두 개뿐이다. 캐릭터는 이모지 `avatar(age)`(game.js), 직업은 `job(id).icon`.
+- 폴더 약속(제안):
+
+```
+assets/char/   성장 단계 캐릭터   baby.webp kid.webp teen.webp adult.webp senior.webp
+assets/job/    직업 복장          {직업 id}.webp   (예: athlete.webp, chef.webp — id는 GAME_STATE 6장)
+assets/bg/     배경               school.webp campus.webp office.webp retire.webp …
+assets/tale/   특별 엔딩 그림      {직업 id}-{0~4}.webp
+```
+
+- 파일은 **webp, 가로 1024px 이하, 한 장 200KB 이하**(게시 용량과 학교 태블릿 속도). 픽셀아트는 작게 그리고 CSS `image-rendering: pixelated`로 키운다.
+- 그림이 없을 때도 게임이 돌아가야 한다: `<img … onerror="this.remove()">` 또는 CSS 배경으로 넣기.
+- 캐릭터 바꾸기 예(이모지 → 그림, 없으면 이모지 유지):
+
+```js
+avatar = (f => function (age) {
+  const k = age <= 7 ? 'baby' : age <= 13 ? 'kid' : age <= 19 ? 'teen' : age < 60 ? 'adult' : 'senior';
+  return `<img class="g-avatar" src="assets/char/${k}.webp" alt="${f.apply(this, arguments)}" onerror="this.replaceWith(this.alt)">`;
+})(avatar);
+```
+
+- 배경은 CSS만으로: `.life-game.stage-work>.hud:before { background-image: url('../assets/bg/office.webp'); }`
+- 성별에 따라 다른 캐릭터를 만들지 않는다(성별 고정관념 원칙). 복장·머리 모양을 고를 수 있게 하는 건 괜찮다.
+
+## 9. 효과음
+
+- 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.
+- 소리 파일은 `assets/sfx/*.mp3`, 한 개 50KB 이하.
+
+## 10. 고치기 전에 Claude와 먼저 이야기할 파일·함수
+
+| 파일·함수 | 까닭 |
+|---|---|
+| `game.js`의 `render` `renderGame` `hud` `sidePanel` `feedPanel` | 5개 모듈이 감싸고, 여러 모듈이 HTML을 문자열로 고친다 |
+| `game.js`의 `save` `loadSave` `newGame` `SAVE_KEY` | 저장이 깨지면 학생들 이어 하기가 사라진다 |
+| `life.js`의 `wkPickEvent` `wkEventDef` `wkChoose` `wkEndTurn` | 20개 넘는 모듈이 감싼다. 순서·조건이 얽혀 있다 |
+| `game.js`의 `pickEvent` `choose` `endTurn` `startTurn` | 성장기 꼭 나오는 장면(졸업식·운동회·선거 등)이 여기 걸려 있다 |
+| `young.js`의 `yaRollDone` `yaFinish` | 취업 판정, 직업 생활로 넘어가는 곳 |
+| `data.js` `STATS` `JOBS`, `life.js` `WK_*` 숫자 | 밸런스. 바꾸면 Claude가 자동 플레이로 다시 확인 |
+| `index.html`·`artifact-page.html`의 `<script>` 순서 | 순서가 바뀌면 감싸기 순서가 바뀐다. 끝에 추가만 |
+| `jobreal.js` `popup.js` `titlepop.js` `backlog.js` | 화면 HTML·DOM을 읽어서 동작한다 |
+
+## 11. 넘겨줄 때 (GPT → 저장소)
+
+GPT가 GitHub에 직접 올리기 어려우면 zip으로 넘긴다. 그때 꼭:
+
+1. zip 안에 `BASE.txt` 한 줄: **어느 커밋 위에서 고쳤는지**(예: `83b54ec`). 그래야 Claude가 정확히 비교해 합칠 수 있다.
+2. 새 파일과 고친 파일 목록, `DEV_LOG.md`에 적을 내용(DEV_LOG 양식).
+3. 공통 파일(10장)을 고쳤다면 어디를 왜 고쳤는지.

@@ -1,0 +1,194 @@
+# 게임 상태 (GAME_STATE)
+
+> 전역 상태 `S`·`B`·`UI`와 주요 데이터 구조. 2026-12-17 기준(커밋 `83b54ec`).
+> 새 상태를 만들면 이 문서와 `DEV_LOG.md`에 함께 적는다.
+
+## 1. 저장과 불러오기
+
+| 이름 | localStorage 키 | 내용 | 함수 (game.js) |
+|---|---|---|---|
+| `S` | `jlg_save_v3` (`SAVE_KEY`) | 지금 하는 한 판 전체 | `save()` `loadSave()` `clearSave()` |
+| `B` | `jlg_book_v1` (`BOOK_KEY`) | 여러 판에 걸친 도감·기록 | `loadBook()` `saveBook()` |
+| 11살 기록 | `jlg_age11` (`AGE11_KEY`, story.js) | 엔딩의 "11살의 나로 다른 꿈 도전" | story.js |
+| 안내 | `B.tut` `B.tutOff` | 첫 판 안내 말풍선 | tutorial.js |
+
+- `save()`는 `JSON.stringify(S)` 통째 저장이다. **그래서 `S`에는 함수·DOM·순환 참조를 넣지 않는다.** 화면에만 필요한 값은 `UI`에 둔다.
+- **`SAVE_KEY`를 바꾸면 모든 학생의 이어 하기가 사라진다.** 바꿔야 하면 선생님께 먼저 알린다.
+- **저장 호환 원칙(가장 중요)**: 예전 저장에는 새 상태가 없다. 새 상태는 `newGame()`에 넣지 말고, 처음 쓸 때 만든다.
+
+```js
+function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 저장에서도 안전
+```
+  모든 최근 모듈(`S.peak`, `S.cross`, `S.late`, `S.echo`, `S.pro` …)이 이 방식을 쓴다.
+- `B`도 같다: `B.tales = B.tales || {}` 처럼 쓰기 전에 만든다. `loadBook()`은 `jobs` `titles` `quiz` `plays`만 기본값을 준다.
+
+## 2. `S` 이번 판 상태
+
+### 2-1. 기본 정보 (`newGame`, game.js)
+
+| 필드 | 뜻 |
+|---|---|
+| `v` | 상태 판 번호(지금 2) |
+| `name` `gender` | 이름, 성별(`'여자'`/`'남자'` — **군 복무 이벤트에만** 쓴다) |
+| `childDream` | 시작할 때 고른 어릴 적 꿈(직업 id 또는 `'none'`) |
+| `dream` `dreamChanges` `dreamTurn` `prevDream` `dreamHist` | 지금 꿈(직업 id), 바꾼 횟수, 정한 턴, 예전 꿈 |
+| `phase` | 지금 화면 이름 → `PHASES[phase]` (GAME_ARCHITECTURE 2장) |
+| `turn` | 성장기 턴 0~23 (유년기·탄생은 -1 이하). 나이는 `ageOf(turn)` = 8 + turn/2 |
+| `region` `place` `school` | 동네 모습(`city`·`farm`·`sea`·`mountain`), 태어난 시·군·구 `{ sido, name, … }`, 학교 이름 `{ e: 초, m: 중, h: 고 }` |
+| `family` `econ` `parentHope` | 가족 종류, 용돈 사정(넉넉·보통·아껴 씀), 부모님의 바람 |
+| `cards` `startCards` | 성격 카드 id 목록(강점만. 단점 카드는 만들지 않는다) |
+| `talent` `genius` `talentFound` `talentSleep` | 숨은 재능 능력치(×1.25), 천재 0.5%(×1.6) |
+| `gift` `giftSleep` | 타고난 직업 재능(약 2%, 직업 id) — gift.js |
+| `stats` | 능력치 6개 `{ body, inquiry, creative, care, lead, detail }` 0~100 |
+| `life` | 삶의 지표 `{ health, happy, social }` 0~100 (돈은 `wallet`) |
+| `friends` `bf` | 친구 3명 배열, 단짝 번호 (3장) |
+| `wallet` | 돈 (5장) |
+| `flags` | 이야기 기억용 참/거짓 모음(예: `captain`, `hwTeach`, `sportSoccer`) |
+| `flagAt` `flagFriend` | flag가 생긴 턴, 그때 함께한 친구 번호 → "돌아오는 선택"이 씀 |
+| `counts` `consec` `lastActs` `maxStreak` | 활동 카드를 낸 횟수(활동 id별), 연속 횟수 |
+| `seen` `recent` `lastEvent` | 이미 본 이벤트(반복 막기) |
+| `hand` `kept` `lastHand` `mission` `missionOpts` | 이번 학기 손패, 📌 남긴 카드, 학기 미션 |
+| `cur` | 지금 보여 주는 성장기 이벤트 |
+| `rep` | 이번 턴 보고서 `{ stories, msgs, notes, st, life }` → 턴이 끝나면 `feed`로 |
+| `lastRep` | 지난 턴에 자란 힘 요약("🌱 지난 학기에 키운 힘") |
+
+### 2-2. 기록 (엔딩·요약 카드가 읽음)
+
+| 필드 | 모양 | 쓰는 곳 |
+|---|---|---|
+| `log` | `[{ age, t }]` | 엔딩 연표. 큰 일마다 `S.log.push({ age, t: '🏅 …' })` |
+| `feed` | `[{ age, sem, label, lines: [] }]` 최근 60개 | 왼쪽 인생 피드 |
+| `moments` | `[{ icon, title, sub, chapter }]` | 축하 카드 `moment()` |
+| `shine` | `[{ age, icon, t, rare? }]` | 요약 카드 "가장 빛났던 순간" |
+| `backs` | `[{ k, age, tag, now }]` 최대 40 | 📌 돌아온 장면 (backlog.js가 화면의 `.back-tag`에서 모음) |
+| `titleGot` | 칭호 id 배열 | 플레이 중 얻은 칭호 (titlepop.js) |
+| `titles` `newTitles` `ending` | 엔딩에서 확정 | `finish()` |
+| `portfolio` | 진로 포트폴리오 | career.js |
+| `capsule` | `{ job, text }` | 10살 타임캡슐 |
+
+### 2-3. 생애 단계별 상태
+
+**진로 준비 `S.ya`** (young.js `startYoung`): `t`(0~), `path`(대학·전문대·훈련·취업·프로), `values`(가치 2개), `job`(합격한 직업), `examJob` `examT` `tries` `roll`, `mil`(군 복무), `major`, `done`(본 이야기), `log`, 그리고 모듈별 `edc`(그해 사정) `efFix` `ydBy` `story`.
+
+**직업 생활 `S.wk`** (life.js `startWork`):
+
+| 필드 | 뜻 |
+|---|---|
+| `t` | 직업 생활 턴(0~21). 나이 `wkAge()` = t<10 ? 26+t : 36+(t-10)*2 |
+| `job` `jobs` `changes` | 지금 직업 id, 거쳐 온 직업, 바꾼 횟수 |
+| `level` `perf` | 단계 0~3(`WK_LEVELS[job]`), 성과(다음 단계 기준 `WK_PERF`) |
+| `ev` | 이번 턴 이벤트 키 (4장) |
+| `done` `jobEvDone` | 본 이벤트 |
+| `partner` `single` `kids` `kidOut` `paused` `house` | 가족·육아·집 (모두 플레이어가 고름) |
+| `slump` `lastUpT` `era` `proj` `payBonus` `secondName` | 슬럼프, 마지막 승진 턴, 시대, 큰 프로젝트, 이직 보너스, 두 번째 진로 |
+| `rec` `years` | 커리어 기록 |
+
+**은퇴 `S.rt`** (life.js `startRetire`): `t`(0~7, 나이 `rtAge()` = 60 + t*3), `done`, `give` `vol` `learn` `second` `hometown` `goal2`(인생 2막) `lastDay`(마지막 출근 날), `lastAge`(마지막 나이 85~100).
+
+### 2-4. 모듈별 상태 (모두 처음 쓸 때 만들어짐)
+
+| 필드 | 파일 | 뜻 |
+|---|---|---|
+| `deep` `pro` | deep3.js, deep3pro.js | 꿈 이야기 장면, 축구 프로 생활 |
+| `rocket` `limUsed` | again.js | 물로켓 기록, 다시 뽑힌 행사 |
+| `rare` `lateGenius` | rare.js | 초희귀 사건 |
+| `careerTale` | tale-play.js | 직업 특별 엔딩 진행 |
+| `cb` `echo` `rival` | comeback.js, echo.js, rival.js | 역전 엔딩, 어릴 적 선택 귀환, 라이벌 `{ name, job, sp, stage, picks }` |
+| `miniFor` | mini.js | 미니게임 한 턴 |
+| `peak` `peak2` `firstPay` `jobTalk` `sasu` | peak.js, slump.js, firstpay.js, jobtalk.js, sasu.js | 직업 생활 큰 순간 |
+| `grad` `sports` `elect` `festa` `desk` | gradday.js 등 | 성장기 꼭 나오는 행사 |
+| `yaFirst` `yaIntern` `yaGrad` `vals` | yafirst.js 등 | 진로 준비 장면 |
+| `wp` `xp` `late` `works` `era` `cross` | workplace.js ~ crossroads.js | 일터, 경험 재활용, 뒤늦은 꿈, 대표작, 시대, 갈림길 |
+| `hireAge` | jobreal.js | 처음 일을 시작한 나이 |
+
+## 3. 친구·라이벌·사람
+
+- `S.friends[i] = { name, dream, score, moved?, job? }`
+  - `score` 우정 0~100 → `friendStage(score)`: 아는 사이·친구·친한 친구·단짝.
+  - `moved: true`면 전학 간 친구(편지만). 살아 있는 친구는 `activeFriends()`.
+  - `job`은 어른이 된 뒤 직업(동료·라이벌·동창회 장면에 씀).
+- 우정 바꾸기: `addFriend(i, v)`. 이벤트 선택의 `e.friend`도 같다.
+- 라이벌 `S.rival`(rival.js): 12~13살에 같은 꿈 친구로 등장, 6번 다시 만남. `picks`(겨루기·배우기·함께하기)로 엔딩.
+- 사수 선배 `S.sasu`, 롤모델·선배는 장면 글에만 나온다.
+- 가족: `S.wk.partner` `kids` `kidOut`, 부모님 `S.parentHope`. 결혼·아이는 **언제나 선택**이다.
+
+## 4. 직업 생활 이벤트 키 `S.wk.ev`
+
+| 키 | 파일 | 장면 |
+|---|---|---|
+| `wk_…` | life.js, lifemore.js 등 | 공통·나이대 이벤트(`WK_EVENTS`의 id) |
+| `wk_job` `wk_hard` | life.js | 직업별 장면·고충 |
+| `second` | life.js | 선수 은퇴 후 두 번째 진로 |
+| `cb:…` `echo:…` `rv:…` | comeback.js, echo.js, rival.js | 역전·어릴 적 선택·라이벌 |
+| `pk` `pkb` | peak.js | 가장 높은 곳 / 📌 돌아옴 |
+| `fp` `fpb` | firstpay.js | 첫 월급 |
+| `tk` `tkb` | jobtalk.js | 모교 진로 수업 |
+| `ss` `ssb` | sasu.js | 첫 사수 |
+| `gdb` `vl` `kp` | gradday.js, values.js, examfail.js | 졸업 앨범, 스무 살 가치, 퇴근 뒤 꿈 준비 |
+| `wp:0` `wp:1` `wpm` | workplace.js | 일터 장면, 일터 옮기기 |
+| `xp` `lt` `sl` `wo` `er` `cr` | xpback ~ crossroads | 경험·뒤늦은 꿈·슬럼프·이름 짓기·시대·갈림길 |
+
+새 키를 만들 때는 **다른 모듈과 겹치지 않는 접두어**를 쓴다(예: GPT는 `g_…`).
+
+## 5. 돈 `S.wallet`
+
+```js
+{ cash, savings, debt, house, received, spent, donated, interest, gifts }
+```
+- 단위는 **원**. 화면에는 `won(n)`으로(예: "1억 2,000만 원").
+- 넣고 빼기: `addCash(v)`, 모자라면 `canPay(c)`·`payFrom(c)`(현금 → 통장 순). 순자산 `netWorth()`.
+- 월급 `WK_PAY[job]`(만 원/년) × `LEVEL_PAY[level]`, 생활비·빚 갚기는 `wkEndTurn()`.
+- 원칙: 돈은 순위·점수가 아니다. 투자 상품엔 실제 회사 이름을 쓰지 않고 확률을 화면에 공개한다.
+
+## 6. 직업 데이터
+
+- 직업 id 50개: `JOBS`(data.js 21개) + `JOBS2`(jobs2.js 28개) + `store`(매장 매니저). 회사원은 `office`(`OFFICE`), 두 번째 진로 8개는 `SIDE_JOBS`(lifejobs.js), 숨은 직업 `HIDDEN_JOBS`.
+- 찾기: 성장기 `job(id)`, 어른이 된 뒤 `wjob(id)`(office·두 번째 진로 포함).
+- 직업 하나의 모양(data.js):
+
+```js
+{ id: 'athlete', name: '운동선수', icon: '⚽', type: '현실형',
+  main: 'body', sub: 'lead',            // 주·보조 능력치
+  desc, good, hard,                     // 설명
+  road: ['…', '…', '…', '…', '프로 입단 테스트'],  // 꿈 로드맵 5단계
+  quiz: { q, a } }
+```
+- 같은 id로 여러 표가 이어진다: `WK_LEVELS`(직급 4단계), `WK_PAY`, `WK_TASKS`(일 3장), `WK_HARD`, `WK_JOB_EV`, `JOB_STAT`(직업다운 능력치 이름), `REAL_ENTRY`(취업 나이·어려움), `CAREER_CARDS`, `JOB_DAY`, `PK`·`LD`·`CR` 등. **새 직업을 넣으면 이 표들을 모두 채워야 한다**(jobs2.js `registerJobs2` 참고).
+- 직업 무리 `WF_GROUP`(workfit.js): 선수·무대·창작·교대 근무·가게 → 말투를 맞출 때 쓴다.
+
+## 7. 능력치와 재능
+
+- 6개: `body`💪 체력·손재주, `inquiry`🔬 탐구력, `creative`🎨 창의력, `care`🤝 배려심, `lead`📣 리더십, `detail`📋 꼼꼼함.
+- 올리기는 반드시 `addStat(id, v)`(재능·성격 배율 `mult()`, 높을수록 천천히 `slow()`). 지표는 `addLife(k, v)`(`lifeSlow()`).
+- 한꺼번에: `applyEff({ st: { body: 2 }, life: { happy: 3 }, dream: 1 })`(성장기), `wkApply({ st, life, perf }, msgs)`(직업 생활).
+- **고르기 전에 오를 능력치를 보여 주지 않는다**(선생님 결정). 고른 뒤에만 "🌱 자란 힘" 팝업.
+
+## 8. `B` 도감·영구 기록
+
+| 필드 | 뜻 |
+|---|---|
+| `plays` `done` | 시작한 판, 끝낸 판 |
+| `jobs` | 발견한 직업 `{ id: true }` (`discover(id)`) |
+| `titles` | 얻은 칭호 `{ id: true }` |
+| `endings` | 숨은 엔딩 |
+| `tales` | 직업 특별 엔딩 255갈래 |
+| `comebacks` | 역전 엔딩 150 |
+| `lates` | 뒤늦게 이룬 꿈 200 |
+| `quiz` | 맞힌 직업 퀴즈 수 |
+| `tut` `tutOff` | 안내 |
+
+다회차 해금 `UNLOCKS`(growth.js)는 `B`를 읽어 판단한다(시작 용돈·태어날 곳 고르기·행운 2번·성격 카드 1장).
+
+## 9. `UI` 화면 상태 (저장 안 됨)
+
+| 필드 | 뜻 |
+|---|---|
+| `screen` | `'title'` `'setup'` `'game'` `'book'` |
+| `plan` `keep` | 고른 카드, 📌 남길 카드 |
+| `flash` | 넘김 화면 |
+| `choiceReply` `growLine` `growTalk` | 결과 팝업 글 |
+| `mini` | 미니게임 진행 |
+| `bookTab` `bookSel` | 도감 탭 |
+| `…Cache` (`pkCache`, `slCache` …) | 고른 순간 장면을 잠깐 붙잡아 두는 값 |
+
+새로고침하면 `UI`는 사라진다. 그래도 게임이 이어지도록, **꼭 기억해야 하는 진행은 `S`에** 둔다.
