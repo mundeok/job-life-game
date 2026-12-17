@@ -49,6 +49,9 @@ function slDue() {
   if (w.lastUpT == null) w.lastUpT = w.t;
   const a = wkAge(), still = w.t - w.lastUpT;
   if (a < 32 || a > 52 || w.t < 5 || w.level >= 3 || still < 4) return null;
+  // 판마다 한 번만 정함: 약 절반의 인생에만 슬럼프가 찾아온다(밸런스 검증 2026-12-17)
+  if (L.roll == null) L.roll = Math.random() < 0.5;
+  if (!L.roll) return null;
   return still >= 6 || Math.random() < 0.35 ? 'start' : null;
 }
 // 다음 단계에 오른 턴 기억(멈춘 시간 세기)

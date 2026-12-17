@@ -533,7 +533,7 @@ function rtEndTurn() {
   if (S.wallet.debt > 0) { const p = Math.min(S.wallet.debt, S.wallet.savings); S.wallet.debt -= p; S.wallet.savings -= p; }
   S.wallet.received += 30000000; S.wallet.spent += 30000000; // 연금과 생활비 (3년)
   addLife('health', -Math.max(0, Math.min(1 + Math.floor(r.t / 3), S.life.health - 25))); // 나이 들어 조금씩 줄지만 25 아래로는 나이 때문에 줄지 않음
-  addLife('happy', -lifeDrop(S.life.happy, 0));
+  addLife('happy', -lifeDrop(S.life.happy, 2)); // 2026-12-17 밸런스: 은퇴 뒤 장면이 늘어 끝 행복이 90 가까이 돼서 조금 더 줄어들게
   addLife('social', -lifeDrop(S.life.social, 0));
   S.feed.push({ age: rtAge(), label: '은퇴 후', lines: [...S.rep.stories, ...S.rep.msgs] });
   S.feed = S.feed.slice(-90);

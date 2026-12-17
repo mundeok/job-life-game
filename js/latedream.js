@@ -101,6 +101,9 @@ function ltDue() {
   if (L.jid) return null;
   const a = wkAge(); if (a < 40 || a > 54 || w.t < 4) return null;
   if (!ltSrc().length) return null;
+  // 판마다 한 번만 정함: 약 40%의 인생에만 찾아온다(밸런스 검증 2026-12-17)
+  if (L.roll == null) L.roll = Math.random() < 0.4;
+  if (!L.roll) return null;
   return a >= 50 || Math.random() < 0.3 ? 'start' : null;
 }
 function ltTag(src, j) {
