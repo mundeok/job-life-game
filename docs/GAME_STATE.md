@@ -126,6 +126,8 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
           plan: [{ age, k, t, done }] } // 앞으로 일어날 일(그 나이가 되면 life로 옮기며 📮 소식)
   ```
   화면용 자료는 `bondView()`(사람마다 role·icon·age·close·stage·far·moved·bf·job·dream·look·life)를 쓴다.
+- 함께 하는 일 `S.bond.together = { fi: 친구 번호, k: 0 응원·1 일부·2 처음부터 함께, idea: 'class'|'fest'|'make'|'help', age }` (bond2.js).
+- 인생 2막 함께할 사람 `S.rt.goal2.with` = 수첩 사람 id(`f0`·`rv`·`ss`·`jr` …) 또는 `'none'`, 마치면 `S.rt.goal2.withEnd` = 그 사람 이름.
 - 이야기 감독 `S.wk.pace = { big: 마지막 큰 장면 턴, quiet: 평범한 해로 바꾼 수 }` (pace.js).
 - 가족: `S.wk.partner` `kids` `kidOut`, 부모님 `S.parentHope`. 결혼·아이는 **언제나 선택**이다.
 
@@ -145,6 +147,7 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `wp:0` `wp:1` `wpm` | workplace.js | 일터 장면, 일터 옮기기 |
 | `xp` `lt` `sl` `wo` `er` `cr` | xpback ~ crossroads | 경험·뒤늦은 꿈·슬럼프·이름 짓기·시대·갈림길 |
 | `wk_bondCall` | bond.js | 오랜만에 옛 친구 생각(평소 장면으로 침) |
+| `wk_bondTogether` | bond2.js | 옛 친구와 두 직업을 합친 일 |
 
 - 이야기 감독(pace.js)은 `wk_`·`ws`로 시작하는 키를 "평소 장면", 나머지를 "큰 장면"으로 본다. 새 큰 장면은 다른 접두어를 쓰면 저절로 간격이 생긴다.
 - 은퇴 이야기 `S.rt.ev`: `RT_EVENTS`의 id(예: `rt_bondMeet` 인연 수첩 모임, 75살 무렵 꼭).

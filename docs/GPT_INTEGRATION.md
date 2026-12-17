@@ -277,6 +277,7 @@ avatar = (f => function (age) {
    `.bond-book`(어두운 배경) `.bond-paper`(수첩 종이) `.bond-head` `.bond-person`(한 사람, `.far` 연락 뜸함, `.kind-desk` 등) `.bond-face` `.bond-info` `.bond-name` `.bond-how` `.bond-job` `.bond-close .bar b`(가까움 막대) `.bond-life`(소식 목록) `.bond-entry`(오른쪽 패널 버튼) `.bond-sum`(엔딩 한 줄).
    책장 넘기기처럼 화면을 통째로 바꾸고 싶으면 `bondBookHtml`을 감싸서 `bondView()`로 새 HTML을 만들면 된다. 단추 `data-a="bondClose"`는 남겨 둔다.
 
+- 인생 2막 "누구와 함께할까?" 화면은 `PHASES.rtBondWith`, 장면마다 `.back-tag.bond-with` 줄이 붙는다(여기에 `bondPortrait(bondView().find(v => v.pid === S.rt.goal2.with))`를 넣으면 초상화가 함께 나온다).
 - 연출을 붙일 수 있는 때: 📮 소식은 턴 끝 인생 피드 줄(`📮 ○○ 소식:`), 다시 연락 장면 `S.wk.ev === 'wk_bondCall'`, 75살 모임 `S.rt.ev === 'rt_bondMeet'`(고른 뒤 `S.bond.meet`가 생김).
 
 ## 9. 효과음
