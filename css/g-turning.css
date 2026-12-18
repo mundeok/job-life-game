@@ -1,0 +1,28 @@
+.gs-ready:has(#play .gt-scene)>.gs-view{display:none}
+#play .gt-scene{--ink:#16395e;--light:#23796b;--accent:#ffdf79;container-type:inline-size}
+#play .gt-class{--ink:#16413f;--light:#337967}
+#play .gt-game{--ink:#302051;--light:#6146ae;--accent:#7cf4e9}
+.gt-banner{display:flex;align-items:center;justify-content:space-between;border-radius:16px;overflow:hidden;background:linear-gradient(115deg,var(--ink) 18%,var(--light));color:white;text-align:left;margin:0 0 10px}
+.gt-banner>div{padding:12px 0 12px clamp(12px,4cqw,25px);word-break:keep-all}
+.gt-banner small,.gt-banner strong{display:block;line-height:1.35}
+.gt-banner small{font-size:clamp(12px,2.6cqw,15px);font-weight:700;color:var(--accent)}
+.gt-banner strong{font-size:clamp(17px,4.6cqw,28px);margin-top:4px}
+.gt-banner svg{width:38%;max-width:220px;flex:none;align-self:flex-end}
+#play .gt-scene>.ic{display:none}
+#play .gt-scene .gt-pair{display:grid;grid-template-columns:1fr;gap:10px;align-items:stretch}
+#play .gt-option{margin:0;text-align:left;background:#fffefa;color:#243243;border:2px solid #cfd8d7;border-radius:14px;padding:12px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+#play .gt-option:before{content:'A';display:inline-grid;place-items:center;width:24px;height:24px;background:var(--ink);color:white;border-radius:7px;margin-right:7px;font:800 15px sans-serif}
+#play .gt-option~.gt-option:before{content:'B'}
+.gt-option .fork-gl>span{padding:5px 8px;border-radius:7px;background:#e3f5ec;color:#145341;margin-top:5px}
+.gt-option .fork-gl>span+span{background:#fff0d9;color:#754116}
+#play .gt-option:is(:focus-visible,:active){border-color:var(--light);box-shadow:0 0 0 2px var(--light)}
+@container (min-width:550px){#play .gt-scene .gt-pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(hover:hover){#play .gt-option:hover{border-color:var(--light);background:#f8fcff}}
+@media(prefers-reduced-motion:no-preference){
+ .gt-banner svg{animation:gt-arrive .32s ease-out}
+ @keyframes gt-arrive{from{transform:translateX(14px);opacity:.4}}
+}
+@media(max-width:600px){
+ body:has(#play .gt-scene) #toast.show{top:8px;bottom:auto;width:94vw;max-width:94vw;border-radius:12px;font-size:14px;line-height:1.4;padding:9px 12px;pointer-events:none;transition:none}
+}
+#play .gt-ball{--ink:#462442;--light:#ad4941}

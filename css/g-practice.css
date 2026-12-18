@@ -1,0 +1,65 @@
+.gp-invite{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:10px 14px;border:1px solid #b3d7ca;border-radius:15px;background:linear-gradient(110deg,#e7f6ec,#fff6d9);text-align:left;color:#194d42;word-break:keep-all}
+.gp-invite small{display:block;font-size:14px;margin-top:3px}
+.gp-invite .btn{flex:none;min-height:44px}
+.gp-modal{box-sizing:border-box;width:min(94vw,470px);max-width:none;max-height:92dvh;margin:auto;border:3px solid #173d43;border-radius:22px;padding:0 14px 12px;color:#193a44;background:#fffdf4;box-shadow:0 12px 50px #10233155;text-align:center;font:600 16px/1.45 system-ui,sans-serif;word-break:keep-all}
+.gp-modal::backdrop{background:#102731ae}
+.gp-modal header,.gp-progress{display:flex;align-items:center;justify-content:space-between}
+.gp-modal header{background:#153d46;color:white;padding:7px 14px;margin:0 -14px 14px;font-size:20px}
+.gp-modal button{font:inherit;cursor:pointer;color:inherit;min-height:44px;border:2px solid #aec7bd;background:white;border-radius:12px;touch-action:manipulation;padding:6px}
+.gp-modal header button{color:white;background:#29535c;border:none;font-size:15px;padding:8px 13px}
+.gp-modal button:focus-visible{outline:3px solid #ff9c34;outline-offset:1px}
+.gp-modal p{margin:10px 0}
+.gp-progress b,.gp-used{background:#c9f1dc;color:#0d6045;padding:3px 9px;border-radius:8px}
+.gp-note{min-height:2.9em;padding-top:10px;color:#175644}
+.gp-field{padding:16px 0 0;position:relative;height:220px;background:repeating-linear-gradient(90deg,#20895e 0 42px,#29986c 42px 84px);border-radius:14px;overflow:hidden}
+.gp-field:before{content:'';position:absolute;inset:40% 9% 20%;border:2px solid #ffffffa0;transform:perspective(200px) rotateX(35deg)}
+.gp-goal{display:flex;position:relative;border:5px solid white;border-bottom:none;margin:0 4px;border-radius:7px 7px 0 0;background-color:#194951;background-image:linear-gradient(#ffffff38 1px,transparent 1px),linear-gradient(90deg,#ffffff38 1px,transparent 1px);background-size:11px 11px}
+.gp-goal button{flex:1;padding:5px 0 58px;background:transparent;color:white;border:none;border-radius:0;text-shadow:0 1px 2px #000}
+.gp-goal button+button{border-left:2px dashed #ffffff9c}
+.gp-goal button:hover{background:#ffffff26}
+.gp-keeper,.gp-ball{position:absolute;transform:translateX(-50%);pointer-events:none;font-size:36px;bottom:0}
+.gp-ball{bottom:5px;left:50%;filter:drop-shadow(0 5px 2px #14342d99);transition:left .32s,bottom .32s,transform .32s}
+.gp-shot{bottom:54%;transform:translateX(-50%) rotate(200deg) scale(.72)}
+.gp-row{display:flex;gap:5px;margin-top:10px}
+.gp-row button{flex:1;min-width:0;font-size:15px;padding:9px 1px;white-space:nowrap}
+.gp-row button:active,.gp-row .gp-right{background:#cbf4d6;border-color:#137453}
+.gp-sample{display:flex;align-items:center;justify-content:center;gap:20px;background:repeating-linear-gradient(0deg,#e8d5af 0 1px,#f6e7c7 1px 21px);padding:8px;border-radius:13px;color:#57382d}
+.gp-modal svg{display:block;height:94px;margin:0 auto}
+.gp-sample svg{margin:0;transform:rotate(9deg)}
+.gp-order{padding:10px 3px;font-size:14px;background:#ffefd3;border-radius:9px}
+.gp-used{padding:2px;text-decoration:line-through}
+.gp-plate{height:142px;display:grid;place-items:end center;background:radial-gradient(ellipse 46% 17% at 50% 82%,#f8fffa 82%,#96c6cc 83% 92%,transparent 94%);padding-bottom:20px}
+.gp-stack{display:flex;flex-direction:column-reverse;width:140px;align-items:center}
+.gp-food,.gp-bread{display:block;width:93%;height:14px;box-shadow:inset 0 -4px #0002;border-radius:8px;border:1px solid #60321266}
+.gp-bread{background:#efac53;height:18px;border-radius:6px 6px 16px 16px}
+.gp-top{height:32px;border-radius:48px 48px 6px 6px;background:radial-gradient(ellipse 3px 2px,#fff1ab 90%,transparent) 0 0/21px 14px,#eeab4d}
+.gp-f0{background:#ee493a}
+.gp-f1{background:#ffcb28;transform:rotate(-3deg);border-radius:2px}
+.gp-f2{background:radial-gradient(ellipse 18% 100% at 50% 100%,#ffaa00 95%,#fffef8);height:19px}
+.gp-f3{background:#70bd46;border-radius:45%;width:99%;border:3px dashed #408443}
+.gp-row .gp-food{width:74%;margin:3px auto 7px}
+.gp-end strong{display:block;font-size:34px;margin-top:25px}
+.gp-end button{margin:6px;padding:9px}
+.gp-end [data-a=gpExit]{background:#17594d;color:white}
+@media(prefers-reduced-motion:reduce){.gp-ball{transition:none}}
+.gx-time{padding:28px 12px 16px;background:repeating-linear-gradient(90deg,#186c56 0 30px,#1e775d 30px 60px);border-radius:16px}
+.gp-idol .gx-time{background:radial-gradient(ellipse at top,#964fa8,#2e215c 80%)}
+.gx-track{height:62px;position:relative;margin:0 8px 25px;border-radius:9px;background:linear-gradient(90deg,#143945 36.5%,#ffdb69 36.5% 63.5%,#143945 63.5%);border:2px solid white}
+.gx-track span{position:absolute;top:50%;transform:translate(-50%,-50%);font:bold 34px sans-serif;color:white;text-shadow:0 2px 4px #201037;-webkit-text-stroke:1px #402648}
+.gx-time button{width:75%;font-weight:800;font-size:19px;padding:12px}
+.gx-time .gx-now{background:#ffdf72;border-color:#efa61e}
+.gx-scan,.gx-map{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:5px;padding:8px;background:#17364a;border-radius:15px;max-width:340px;margin:auto}
+.gx-scan button,.gx-map button{padding:1px;aspect-ratio:1;min-height:0;font-size:clamp(21px,6vw,32px);border:none;color:#233e66;background:#edfbff}
+.gx-scan button.gp-right{background:#ffe276;box-shadow:0 0 0 3px #ffac2f}
+.gx-scan button svg{width:100%;height:auto}
+.gx-map button:disabled{background:#c1d7de;color:#88a5ab;opacity:1;cursor:default}
+.gx-map button:enabled{background:white;color:#186bb1}
+.gx-air{height:235px;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(#bdeeff,#ebffd4);border-radius:15px}
+.gx-air div{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px dashed #86bdb3}
+.gx-air span{font-size:26px;line-height:45px;height:45px;color:#508589}
+.gp-drone button:disabled{opacity:.42}
+.gx-panels{display:grid;gap:9px}
+.gx-panels button{padding:14px 8px;border:2px solid #302442;box-shadow:3px 3px #302442;text-align:left}
+.gx-panels button:disabled{background:#daeedc;color:#235543;box-shadow:none}
+.gx-panels button:first-letter{font-size:26px}
+.gx-drone{display:inline-block;vertical-align:middle;width:42px;height:42px;background:url("../assets/g-tools.webp") 14.285714% 57.142857%/800% 800%;mix-blend-mode:multiply}
