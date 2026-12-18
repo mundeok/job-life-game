@@ -60,6 +60,7 @@ office suit 435975 5a90d6 노트북
 ceo suit 253747 d5aa51 성장그래프
 travel scarf 197974 fed65f 지구본
 astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [id,type,a,b,label]=line.split(' ');return [id,{type,a:'#'+a,b:'#'+b,label,k}]}));
+ window.gToolIndex = id => wardrobe.get(id)?.k;
  function uniform(id){
    const d=wardrobe.get(id);if(!d)return '';
    const {type,a,b,k,label}=d;
