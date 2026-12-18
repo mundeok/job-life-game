@@ -173,6 +173,7 @@ function pageSummary() {
     stats: S.stats, life: S.life, net: typeof netWorth === 'function' ? netWorth() : 0,
     pro: S.pro ? { done: S.pro.done, rookie: S.pro.rookie || null, vet: S.pro.vet || null, club: S.pro.club, role: S.pro.role, retired: S.pro.retired || null } : null, youth: S.deep ? S.deep.youth || S.deep.byouth || null : null, fork: S.fork ? { t: S.fork.t || null, g: S.fork.g || null, b: S.fork.b || null, v: S.fork.v || null, j: S.fork.j || null } : null, hold: S.hold || null,
     forkHist: (S.forkHist || []).map(h => h.id + ':' + h.kind + ':' + h.pick), forkHistOk: (S.forkHist || []).every(h => h.t && h.options !== null), xpGot: S.xp && S.xp.got ? S.xp.got.length : 0,
+    pf: window.__pf || null, perf: w.perf || 0, wkT: w.t || 0, lvAt: (S.log || []).filter(l => /승진|단계|되었|됐어요/.test(l.t || '') && l.age >= 20).map(l => l.age).slice(0, 6),
     lastAge: r.lastAge, titles: (S.titles || []).length, ending: S.ending || null,
     tale: S.careerTale && S.careerTale.end != null ? S.careerTale.id + ':' + S.careerTale.end : null,
     rare: S.rare && S.rare.got ? S.rare.got.join(',') : '', rival: S.rival ? S.rival.picks : null,
@@ -199,6 +200,14 @@ async function playOne(browser, idx, job) {
   page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 200)));
   await page.clock.install();
   await page.goto(URL);
+  if (args.includes('--perftrace')) await page.evaluate(() => { // 직업 생활 성과가 어디서 쌓이는지(2026-12-18)
+    const tot = () => { const w = S && S.wk; return w && w.job ? [10, 21, 35].slice(0, w.level).reduce((a, b) => a + b, 0) + (w.perf || 0) : 0; };
+    window.__pf = {};
+    const wrap = (o, k, lab) => { const f = o[k]; if (typeof f !== 'function') return; o[k] = function () { const j = S && S.wk && S.wk.job, a = tot(), key = typeof lab === 'function' ? lab() : lab; const r = f.apply(this, arguments); const d = tot() - a; if (d && S.wk && S.wk.job === j) window.__pf[key] = (window.__pf[key] || 0) + d; return r; }; };
+    wrap(window, 'wkChoose', () => 'ev:' + String(S.wk.ev).replace(/:.*$/, ''));
+    wrap(window, 'wkEndTurn', 'endTurn');
+    ['jpPick', 'wkPlanGo', 'wkProj', 'miniGo', 'miniSkip', 'wkRollDone', 'momentOk'].forEach(k => wrap(ACTIONS, k, 'act:' + k));
+  });
   await page.clock.runFor(500);
   const G = { idx, job: job || null, mode: MODE, clicks: 0, screens: 0, chars: 0, popChars: 0, by: {}, evs: [], seq: [], steps: 0, stuck: 0, errors };
   let lastKey = '', lastText = '', same = 0, lastPop = '';
