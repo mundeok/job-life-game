@@ -42,3 +42,24 @@
 .gp-end button{margin:6px;padding:9px}
 .gp-end [data-a=gpExit]{background:#17594d;color:white}
 @media(prefers-reduced-motion:reduce){.gp-ball{transition:none}}
+.gx-time{padding:28px 12px 16px;background:repeating-linear-gradient(90deg,#186c56 0 30px,#1e775d 30px 60px);border-radius:16px}
+.gp-idol .gx-time{background:radial-gradient(ellipse at top,#964fa8,#2e215c 80%)}
+.gx-track{height:62px;position:relative;margin:0 8px 25px;border-radius:9px;background:linear-gradient(90deg,#143945 36.5%,#ffdb69 36.5% 63.5%,#143945 63.5%);border:2px solid white}
+.gx-track span{position:absolute;top:50%;transform:translate(-50%,-50%);font:bold 34px sans-serif;color:white;text-shadow:0 2px 4px #201037;-webkit-text-stroke:1px #402648}
+.gx-time button{width:75%;font-weight:800;font-size:19px;padding:12px}
+.gx-time .gx-now{background:#ffdf72;border-color:#efa61e}
+.gx-scan,.gx-map{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:5px;padding:8px;background:#17364a;border-radius:15px;max-width:340px;margin:auto}
+.gx-scan button,.gx-map button{padding:1px;aspect-ratio:1;min-height:0;font-size:clamp(21px,6vw,32px);border:none;color:#233e66;background:#edfbff}
+.gx-scan button.gp-right{background:#ffe276;box-shadow:0 0 0 3px #ffac2f}
+.gx-scan button svg{width:100%;height:auto}
+.gx-map button:disabled{background:#c1d7de;color:#88a5ab;opacity:1;cursor:default}
+.gx-map button:enabled{background:white;color:#186bb1}
+.gx-air{height:235px;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(#bdeeff,#ebffd4);border-radius:15px}
+.gx-air div{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px dashed #86bdb3}
+.gx-air span{font-size:26px;line-height:45px;height:45px;color:#508589}
+.gp-drone button:disabled{opacity:.42}
+.gx-panels{display:grid;gap:9px}
+.gx-panels button{padding:14px 8px;border:2px solid #302442;box-shadow:3px 3px #302442;text-align:left}
+.gx-panels button:disabled{background:#daeedc;color:#235543;box-shadow:none}
+.gx-panels button:first-letter{font-size:26px}
+.gx-drone{display:inline-block;vertical-align:middle;width:42px;height:42px;background:url("../assets/g-tools.webp") 14.285714% 57.142857%/800% 800%;mix-blend-mode:multiply}
