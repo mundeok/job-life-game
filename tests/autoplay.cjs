@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const SHOT = opt('shot', '');
-const KEEP = +opt('keep', 0), FASTOFF = args.includes('--fastoff'); // 화면 사진을 남길 폴더(인연 수첩·엔딩)
+const KEEP = +opt('keep', 0), FASTOFF = args.includes('--fastoff'), NOHOLD = args.includes('--nohold'); // --nohold: 같은 활동 이어 하기(hold.js) 끄기 // 화면 사진을 남길 폴더(인연 수첩·엔딩)
 const N = +(args.find(a => /^\d+$/.test(a)) || 10);
 const JOB = opt('job', ''), MODE = opt('mode', 'random'), PAR = +opt('par', 3), OUT = opt('out', '');
 const URL = 'file://' + path.resolve(opt('root', path.resolve(__dirname, '..')), 'index.html'); // --root 다른 폴더(예: 고치기 전 코드)
@@ -23,7 +23,7 @@ const URL_NOW = 'file://' + path.resolve(__dirname, '..', 'index.html');
 // ---- 화면 안에서 한 걸음 (브라우저 쪽) ----
 function pageStep(cfg) {
   const R = { did: null, text: '', key: '', stage: '', ev: null, done: false };
-  const skip = new Set(['myGrowth', 'growthDemo', 'galleryTour', 'home', 'book', 'bookTab', 'bookJob', 'bookClose', 'journalOpen', 'journalPage', 'journalClose', 'tutOff', 'reborn', 'retry11', 'chapterStop', 'wkManual', 'keep', 'lsOpen', 'lsClose', 'lsSave', 'lsHobby', 'bondOpen', 'bondClose']);
+  const skip = new Set(['myGrowth', 'growthDemo', 'galleryTour', 'home', 'book', 'bookTab', 'bookJob', 'bookClose', 'journalOpen', 'journalPage', 'journalClose', 'tutOff', 'reborn', 'retry11', 'chapterStop', 'wkManual', 'keep', 'lsOpen', 'lsClose', 'lsSave', 'lsHobby', 'bondOpen', 'bondClose', 'holdStop', 'optHold']);
   const GO = new Set(['planGo', 'yaPlanGo', 'wkPlanGo', 'rtPlanGo']);
   const PICK = { card: () => (UI.plan || []).length, yaPick: () => (UI.yaPick || []).length, wkPick: () => (UI.wkPick || []).length, rtPick: () => (UI.rtPick || []).length };
   const cap = { card: () => energyNow(), yaPick: () => yaEnergy(), wkPick: () => wkEnergy(), rtPick: () => rtEnergy() };
@@ -74,6 +74,30 @@ function pageStep(cfg) {
     R.key = [S.phase, S.turn, S.ya && S.ya.t, S.wk && S.wk.t, S.rt && S.rt.t, R.ev].join('|');
   }
   if (!S) R.key = 'setup|' + (UI.setup ? UI.setup.step : '') + '|' + UI.screen;
+  // 갈림길 시험(forks.js): --forkpick 0|1 이면 갈림길·그 돌아온 장면에서 그 번호를 고른다. --sport soccer|baseball 로 종목 고정
+  if (S) {
+    const pend = S.pro && S.pro.pend && S.pro.pend.id;
+    const isFkPro = id => /^(proRookie|proVet)$/.test(id) || (id === 'farewell' && S.pro && S.pro.vet) || (id === 'back' && /^(proRookie|proVet)$/.test(pend || ''));
+    if (S.phase === 'event' && S.cur && /^dpFork/.test(S.cur.id || '')) R.fk = S.cur.id + (S.deep && S.deep.youth ? ':' + S.deep.youth : '');
+    else if (S.phase === 'wkEvent' && S.wk && typeof S.wk.ev === 'string' && (/^fk:/.test(S.wk.ev) || (/^pro:/.test(S.wk.ev) && isFkPro(S.wk.ev.slice(4))) || (S.wk.ev === 'second' && S.pro && S.pro.vet))) R.fk = S.wk.ev + (S.wk.ev === 'pro:back' ? ':' + pend : '');
+    else if (S.phase === 'proYa' && S.ya && isFkPro(S.ya.proEv)) R.fk = 'ya:' + S.ya.proEv + (S.ya.proEv === 'back' ? ':' + pend : '');
+    if (R.fk) R.fkText = R.text.slice(0, 400);
+    if (R.fk && cfg.shotFork && UI.__fkShot !== R.key) { UI.__fkShot = R.key; return Object.assign(R, { did: null }); } // 사진 먼저, 누르기는 다음 걸음
+    if (R.fk && cfg.forkPick != null && cfg.forkPick !== '' && UI.__fkAt !== R.key) {
+      const b = document.querySelector(`#app [data-a="choose"][data-v="${cfg.forkPick}"], #app [data-a="wkChoose"][data-v="${cfg.forkPick}"], #app [data-a="proYaChoose"][data-v="${cfg.forkPick}"]`);
+      if (b) { UI.__fkAt = R.key; b.click(); return Object.assign(R, { did: b.dataset.a }); }
+    }
+    if (cfg.sport && S.phase === 'event' && S.cur && S.cur.id === 'sportPick') {
+      const b = document.querySelector(`#app [data-a="choose"][data-v="${cfg.sport === 'baseball' ? 1 : 0}"]`);
+      if (b) { b.click(); return Object.assign(R, { did: 'choose' }); }
+    }
+  }
+  // 이어 하기 중간에 바꾸기 시험(--holdstop): 저절로 이어 간 띠가 처음 보이면 "바꾸기"를 누르고, 다음 계획 화면이 직접 고르는 화면으로 나오는지 본다
+  if (cfg.holdStop && S) {
+    const hb = document.querySelector('#app [data-a="holdStop"]');
+    if (!UI.__hs && hb && /이어 한 활동/.test(hb.parentElement.innerText) && S.hold && S.hold.left > 0) { UI.__hs = { kind: S.hold.kind, key: R.key }; hb.click(); return Object.assign(R, { did: 'holdStop', hs: 'stop:' + UI.__hs.kind }); }
+    if (UI.__hs && !UI.__hs.done && ['plan', 'yaPlan', 'wkPlan', 'rtPlan'].includes(S.phase)) { UI.__hs.done = true; R.hs = 'plan:' + S.phase + ':hold=' + JSON.stringify(S.hold); }
+  }
   // 꿈 고정
   if (cfg.job && S && S.phase === 'dream' && S.dream !== cfg.job && typeof ACTIONS.dreamSet === 'function') {
     UI.dreamSel = cfg.job; ACTIONS.dreamSet(); return Object.assign(R, { did: 'dreamSet' });
@@ -95,6 +119,7 @@ function pageStep(cfg) {
   if (ms.length && S && !S.mission) { const b = ms[Math.floor(Math.random() * ms.length)]; b.click(); return Object.assign(R, { did: 'missionPick' }); }
   // 빠른 진행 끄기(--fastoff)와 "지난번처럼" 쓰는 비율(--keep 0~1)
   if (typeof OPT !== 'undefined' && cfg.fastOff && OPT.fast) { OPT.fast = false; render(); return Object.assign(R, { did: null }); }
+  if (typeof OPT !== 'undefined' && cfg.noHold && OPT.hold !== false) { OPT.hold = false; if (S) S.hold = null; render(); return Object.assign(R, { did: null }); }
   const kb = btns.find(b => (cfg.keepOnly ? cfg.keepOnly.split(',') : ['planKeep', 'yaKeep', 'rtKeep']).includes(b.dataset.a));
   if (kb && UI.__keepAt !== R.key) { UI.__keepAt = R.key; if (Math.random() < (cfg.keepP || 0)) { kb.click(); return Object.assign(R, { did: kb.dataset.a }); } }
   btns = btns.filter(b => !['planKeep', 'yaKeep', 'rtKeep', 'optFast', 'optSpeed'].includes(b.dataset.a));
@@ -142,6 +167,7 @@ function pageSummary() {
     dreamDone: !!(S.dream && (w.jobs || []).includes(S.dream)),
     partner: !!w.partner, kids: !!w.kids, house: !!w.house, hireAge: S.hireAge || null,
     stats: S.stats, life: S.life, net: typeof netWorth === 'function' ? netWorth() : 0,
+    pro: S.pro ? { done: S.pro.done, rookie: S.pro.rookie || null, vet: S.pro.vet || null, club: S.pro.club, role: S.pro.role, retired: S.pro.retired || null } : null, youth: S.deep ? S.deep.youth || null : null, fork: S.fork ? { t: S.fork.t || null, g: S.fork.g || null } : null, hold: S.hold || null,
     lastAge: r.lastAge, titles: (S.titles || []).length, ending: S.ending || null,
     tale: S.careerTale && S.careerTale.end != null ? S.careerTale.id + ':' + S.careerTale.end : null,
     rare: S.rare && S.rare.got ? S.rare.got.join(',') : '', rival: S.rival ? S.rival.picks : null,
@@ -173,7 +199,7 @@ async function playOne(browser, idx, job) {
   let lastKey = '', lastText = '', same = 0, lastPop = '';
   for (let i = 0; i < MAX_STEPS; i++) {
     let r;
-    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, keepOnly: opt('keeponly', '') }); }
+    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, noHold: NOHOLD, holdStop: args.includes('--holdstop'), shotFork: !!opt('shotfork', ''), forkPick: opt('forkpick', ''), sport: opt('sport', ''), keepOnly: opt('keeponly', '') }); }
     catch (e) { errors.push('step: ' + String(e.message).slice(0, 160)); await page.clock.runFor(1500); continue; }
     if (SWITCH && G.steps === SWITCH) { G.switched = await page.evaluate(() => S && S.phase + '|' + (typeof lifeStage === 'function' ? lifeStage(S) : '')); await page.goto(URL_NOW); await page.clock.runFor(500); }
     G.steps++; G.cnt = G.cnt || {}; G.cnt[r.phase + ':' + r.did] = (G.cnt[r.phase + ':' + r.did] || 0) + 1; (G.dids = G.dids || []).push(r.phase + ':' + r.did); if (G.dids.length > 60) G.dids.shift();
@@ -196,6 +222,12 @@ async function playOne(browser, idx, job) {
     if (r.tx) { const T = B.tx || (B.tx = { story: 0, choice: 0, rep: 0, stat: 0 }); for (const k in r.tx) T[k] += r.tx[k]; }
     if (r.did && !r.free) { const c = clickKind(r.did); B.kind = B.kind || {}; B.kind[c] = (B.kind[c] || 0) + (r.did === 'miniSkip' ? 2 : 1); }
     if (r.ev && r.key !== lastKey) { G.evs.push(r.ev); G.seq.push([st, r.ev]); }
+    if (r.hs) (G.hs = G.hs || []).push(r.hs);
+    if (r.fk && r.key !== lastKey) {
+      (G.fork = G.fork || []).push([r.fk, r.fkText]);
+      const SF = opt('shotfork', ''); // --shotfork 폴더: 갈림길 장면마다 사진 한 장
+      if (SF) { fs.mkdirSync(SF, { recursive: true }); await page.clock.runFor(9000); await new Promise(r => setTimeout(r, 1500)); await page.locator('#play').screenshot({ path: path.join(SF, `${idx}-${G.fork.length}-${r.fk.replace(/[^a-zA-Z0-9]+/g, '_')}.png`) }).catch(() => {}); }
+    }
     if (r.did && !r.free) { G.clicks++; B.clicks++; if (r.did === 'miniSkip') { G.clicks++; B.clicks++; } }
     if (r.key === lastKey && !r.did) same++; else same = 0;
     lastKey = r.key;

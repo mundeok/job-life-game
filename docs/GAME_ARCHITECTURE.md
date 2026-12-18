@@ -125,6 +125,8 @@ wkPickEvent = (f => function () {
 | `balance.js` | 밸런스 손보기(📌 보너스 상한 등) | `rtEndTurn` 등 |
 | `pace.js` | 이야기 감독: 큰 장면 다음 턴은 평범한 해(가족·집·옛 친구 먼저, `PACE_LIFE`) | `wkPickEvent` 맨 바깥 |
 | `fastplay.js` | 빠른 진행: 지난번처럼 한 번에, 올해 계획 한 번 누름, 작은 축하는 알림, 반복 안내 줄이기, 설정 칸, `lifeProgress()` | 맨 마지막. `moment` `popDur` `growTalk` 계획 화면들 `sidePanel` |
+| `hold.js` | 반복 활동 덜 묻기: 한 번 고른 학기 활동·진로 준비·올해 계획·은퇴 계획을 다음 2턴 저절로, "🔁 이어 하는 활동" 띠와 ✋ 바꾸기, 설정 `OPT.hold` | fastplay.js 뒤. `ACTIONS.planGo/yaPlanGo/wkPlanGo/rtPlanGo` `startTurn` `yaDeal` `wkDeal` `rtStartTurn` `renderGame` `sidePanel` |
+| `forks.js` | 중요한 갈림길(보기 2개 + 얻는 것/포기하는 것): 축구 유소년 자리 → 프로 첫 출전, 신인 남기/임대, 베테랑 양보/한 시즌 더, 교사 발표 기회, 개발자 출시 직전 | retire.js 앞. `dpSeed`(deep3) `PRO`·`proNow`·`proCommon`(deep3pro) `effPreview` `PHASES.wkEvent/proYa` `wkPickEvent` `wkEventDef` `wkChoose` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
 | `retire.js` | 선수(축구·야구·프로게이머) 은퇴 나이와 에이징 커브. 은퇴 확인을 다른 장면보다 먼저 | `wkPickEvent` 맨 바깥(pace.js보다 바깥), `wkEventDef` `wkEndTurn` |
 | `jobretire.js` | 직업마다 다른 정년: 교사 62·조종사 64·직업 군인 56, 정년 없는 전문직·자유직은 60살부터 2년마다 계속 일할지 고름(`PHASES.jrAsk`, 70살까지), 60살 넘어 일하면 주 능력치 조금씩 감소 | `startRetire` 맨 바깥, `wkStartTurn` `wkEndTurn` |
