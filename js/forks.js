@@ -149,10 +149,13 @@ proCommon = (f => function (o) {
 // 두 번째 진로: 후배에게 자리를 내준 선수는 코치 길이 맨 위에
 wkEventDef = (f => function () {
   const d = f.apply(this, arguments), w = S.wk;
-  if (w && w.ev === 'second' && w.job === 'athlete' && S.pro && S.pro.vet === 'yield' && d && d.choices && !d.fkCoach) {
+  const bbV = S.flags && S.flags.sportBaseball && S.fork && S.fork.v && S.fork.v.k != null ? S.fork.v.k : null;
+  const yieldV = (S.pro && S.pro.vet === 'yield' && !(S.flags && S.flags.sportBaseball)) || bbV === 0;
+  if (w && w.ev === 'second' && w.job === 'athlete' && yieldV && d && d.choices && !d.fkCoach) {
     const i = d.choices.findIndex(c => c.e && c.e.second === 'coach');
-    if (i >= 0) { const ch = d.choices.slice(); ch.unshift(ch.splice(i, 1)[0]); return Object.assign({}, d, { choices: ch, fkCoach: 1, tag: (d.tag ? d.tag + ' · ' : '') + '🔁 후배를 키워 본 1년이 코치의 길을 열었어요' }); }
+    if (i >= 0) { const ch = d.choices.slice(); ch.unshift(ch.splice(i, 1)[0]); return Object.assign({}, d, { choices: ch, fkCoach: 1, tag: (d.tag ? d.tag + ' · ' : '') + `🔁 후배를 키워 본 ${bbV === 0 ? '플레잉 코치 시절이' : '1년이'} 코치의 길을 열었어요` }); }
   }
+  if (w && w.ev === 'second' && w.job === 'athlete' && bbV === 1 && d && !d.fkMove) return Object.assign({}, d, { fkMove: 1, tag: (d.tag ? d.tag + ' · ' : '') + '🔁 새 구단에서 주전으로 한 시즌을 더 뛰고 마무리했어요' });
   return d;
 })(wkEventDef);
 
@@ -163,6 +166,7 @@ const FK_JOB = { teacher: 't', gamedev: 'g' };
 const FK_GAP = { t: 2, g: 1 };
 function fkDue() {
   const w = S.wk; if (!w || w.paused || w.ev === 'second' || w.switchNow) return null;
+  if (w.job === 'athlete' && typeof fkBBDue === 'function') return fkBBDue();
   const key = FK_JOB[w.job]; if (!key) return null;
   const F = fkS(key);
   if (F.k == null && w.t >= 1 && wkAge() <= 55) return key;
@@ -200,6 +204,131 @@ function fkDef(ev) {
     fkC('이용자 모임을 열어 무엇을 더 원하는지 직접 듣는다', fkGL('진짜 원하는 것, 오래 남을 팬', '업데이트가 늦어져요'), { st: { care: 1, inquiry: 1 }, perf: 2, life: { social: 3 }, fkRole: 'quality' }, '이용자 열두 명이 사무실에 왔다. 그중 한 명이 낸 아이디어가 다음 업데이트의 이름이 됐다. 팀은 나에게 품질 책임을 맡겼다.', 1),
   ] };
 }
+// ================= ⚾ 야구선수 (2026-12-18 선생님 "그러자": 축구처럼 준비 → 첫 기회 → 경력 갈림길) =================
+// 1) 고등학교 야구부(16~18살) "투수로 / 매일 나가는 유격수로"(S.deep.byouth: p·h) → 다음 학기 전국 대회 장면이 다르다(완투 고민 / 결승 9회 땅볼).
+// 2) 프로 첫해(진로 준비 중 프로가 됐든 직업 생활이든) "2군에서 1년 다듬기 / 1군에 바로" → 다음 해 1군 첫 장면이 4가지
+//    (투수: 첫 선발 등판 / 가을 야구 불펜, 타자: 첫 선발 4번째 타석 / 가을 야구 대수비). 역할(F.role)이 달라진다.
+// 3) 베테랑(은퇴 두 턴 전) "후배에게 자리를 내주고 플레잉 코치 / 다른 구단에서 주전으로 한 시즌 더" → 다음 턴 장면이 다르고,
+//    한 시즌 더는 은퇴를 1년 늦춘다(w.rtLuck +1, retire.js). 두 번째 진로 장면 위에 그 길이 한 줄로 돌아온다(양보면 코치 길이 맨 위).
+// 상태: S.deep.byouth, S.fork.b = {k, age, kind, back, end, role}, S.fork.v = {k, t, age, back, end}
+dpSeed('baseball', { id: 'dpForkB', icon: '🔀', min: 16, max: 18, need: s => (s.deep && s.deep.done && s.deep.done.dm_baseball != null) || s.age >= 16,
+  title: () => '고등학교 야구부. 마운드에도 서고 타석에도 서던 나에게 감독님이 말씀하셨어요. "이제 하나에 집중할 때야. 투수로 갈래, 매일 나가는 유격수로 갈래?"',
+  opts: () => [
+    dpOpt('"투수로 갈래요. 마운드에서 경기를 끌고 가고 싶어요."', [], { st: { body: 2, detail: 1 }, gl: fkGL('내 공으로 경기를 이끄는 마운드', '매일 타석에 서는 즐거움(투수는 며칠에 한 번 던져요)') }, { set: { byouth: 'p' } }, '타격 장갑을 사물함에 넣었다. 그날부터 불펜에서 매일 공 50개를 세며 던졌다.'),
+    dpOpt('"유격수로 매일 나갈래요. 매 경기 치고 달리고 싶어요."', [], { st: { body: 1, inquiry: 1, care: 1 }, gl: fkGL('매 경기 나가는 타석과 수비', '강한 어깨로 서 보는 마운드') }, { set: { byouth: 'h' }, add: { games: 2 } }, '마운드 대신 유격수 자리에 섰다. 첫 주에만 땅볼을 백 개 넘게 받았다.'),
+  ],
+  backs: [
+    { title: () => '전국 고교 야구 대회 8강, 내가 선발이에요. 7회까지 1대0, 투구 수가 98개가 됐어요. 투수 코치님이 물어요. "더 던질 수 있겠니?"',
+      opts: () => [
+        dpOpt('"끝까지 던질래요. 이 경기는 내가 끝내고 싶어요."', [], { st: { body: 1, lead: 1 }, life: { health: -2 }, gl: fkGL('완투로 남기는 내 이름', '어깨에 쌓이는 피로') }, { set: { bAce: 1 } }, '9회 마지막 타자를 삼진으로 잡았다. 그날 밤 어깨에 얼음을 오래 댔다.'),
+        dpOpt('"여기서 내려갈게요. 결승에서도 던져야 하니까요."', [], { st: { detail: 1, care: 1 }, gl: fkGL('아낀 어깨, 결승에서 다시 던질 힘', '완투의 기쁨') }, {}, '후배 투수가 남은 이닝을 지켰다. 결승에서 다시 마운드에 올라 5이닝을 막았다.'),
+      ] },
+    { title: () => '대회 결승 9회 초, 1점 앞선 2아웃 주자 1·2루. 유격수 쪽으로 빠르고 불규칙한 땅볼이 와요.',
+      opts: () => [
+        dpOpt('"몸을 날려 잡아서 1루로 던질래요."', [], { st: { body: 2 }, gl: fkGL('경기를 끝내는 수비, 관중의 함성', '공이 빠지면 동점이 될 수 있어요') }, { add: { games: 1 } }, '다이빙! 흙투성이로 던진 공이 1루 미트에 꽂혔다. 우승이다.'),
+        dpOpt('"한 발 물러서 바운드를 맞춰 2루로 토스할래요."', [], { st: { detail: 1, inquiry: 1 }, gl: fkGL('실수 적은 안전한 아웃', '모두가 기억할 화려한 장면') }, { add: { games: 1 } }, '침착하게 잡아 2루에 토스했다. 감독님이 "그게 유격수야" 하셨다.'),
+      ] },
+  ] });
+{ // 고등학생이 되면 먼저(돌아오는 대회 장면까지 고등학교 안에 들어가게). 원래 고등학생 꿈 장면(dm2_baseball)은 그 뒤, 19살 1학기까지
+  const arr = DP_SEEDS.baseball, me = arr.pop(), i2 = arr.findIndex(d => d.id === 'dm2_baseball');
+  arr.splice(i2 < 0 ? arr.length : i2, 0, me);
+  if (i2 >= 0) arr[i2 + 1].max = 19;
+}
+
+const fkBBOn = () => !!(S && S.flags && S.flags.sportBaseball);
+const fkBBYa = () => !!(fkBBOn() && !S.wk && S.ya && S.ya.job === 'athlete' && typeof yaYearType === 'function' && yaYearType() === 'work');
+const fkBBWk = () => { const w = S.wk; return !!(fkBBOn() && w && w.job === 'athlete' && !w.paused && !w.athDone2 && !w.secondAsked && w.ev !== 'second' && !w.switchNow); };
+const fkBBAge = () => S.wk ? wkAge() : yaAge();
+// 투수(p)·타자(h): 고등학교 때 고른 쪽, 없으면 그때 한 번 정함
+function fkBBKind() { const F = fkS('b'); return F.kind || (F.kind = (S.deep && S.deep.byouth) || (Math.random() < 0.5 ? 'p' : 'h')); }
+const fkBBYouthLine = () => { const y = S.deep && S.deep.byouth; return y === 'p' ? '고등학교 때 타격 장갑을 넣고 마운드를 고른 나예요.' : y === 'h' ? '고등학교 때 마운드 대신 매일 나가는 유격수를 고른 나예요.' : ''; };
+function fkBBDue() {
+  const ya = fkBBYa(), wk = fkBBWk(); if (!ya && !wk) return null;
+  const a = fkBBAge(), B = fkS('b');
+  if (B.k == null && a <= 30) return 'b';
+  if (B.k != null && !B.back && a >= B.age + 1) return 'bb';
+  if (!wk || typeof rtRetireAge !== 'function') return null;
+  const w = S.wk, V = fkS('v');
+  if (V.k == null && a >= 30 && wkAgeAt(w.t + 2) >= rtRetireAge()) return 'v';
+  if (V.k != null && !V.back && w.t >= V.t + 1) return 'vb';
+  return null;
+}
+function fkBBDef(ev) {
+  const kind = fkBBKind(), P = kind === 'p', B = fkS('b'), V = fkS('v');
+  if (ev === 'b') { const y = fkBBYouthLine();
+    const title = (P ? '프로 첫해. 2군 투수 코치님은 "1년 동안 투구 폼부터 다시 만들자"고 하고, 1군 감독님은 "불펜 투수가 모자라. 바로 올라와"라고 해요.'
+      : '프로 첫해. 2군 코치님은 "1년 동안 2군 경기에 매일 나가며 타격 폼을 다듬자"고 하고, 1군 감독님은 "대수비·대주자로 1군에 있어 줘"라고 해요.')
+      + (y ? `<br><small class="muted" style="font-size:16px">🔁 ${y}</small>` : '');
+    return { icon: '⚾', tag: '🔀 프로 첫해의 갈림길', title, choices: P ? [
+      fkC('2군에서 1년 동안 투구 폼을 다시 만든다', fkGL('오래 던질 수 있는 몸과 새 변화구', '1군 마운드에 설 1년'), { st: { detail: 2, inquiry: 1 } }, '2군 구장에서 매일 영상을 찍으며 팔 각도를 고쳤다. 가을쯤 새 변화구가 손에 붙었다.', 0),
+      fkC('1군 불펜으로 바로 올라간다', fkGL('1군 마운드에서 쌓는 실전', '폼을 다듬을 시간과 쉬는 날'), { st: { body: 2 }, life: { health: -2 } }, '데뷔전은 7회 1이닝이었다. 첫 공이 스트라이크가 되자 관중석이 박수를 쳤다.', 1),
+    ] : [
+      fkC('2군에서 매일 타석에 서며 다듬는다', fkGL('매일 서는 타석, 새 타격 폼', '1군 더그아웃에서 보는 1년'), { st: { detail: 1, body: 1 } }, '2군에서 한 해 동안 400타석. 방망이 끝이 덜 흔들리게 됐다.', 0),
+      fkC('1군에서 대수비·대주자로 기회를 기다린다', fkGL('1군 선배들 곁에서 배우는 큰 경기', '타석에 설 기회(경기마다 수비 한두 이닝)'), { st: { inquiry: 1, care: 1 } }, '경기 후반마다 유격수 대수비로 나갔다. 선배들 수비 위치를 공책에 적었다.', 1),
+    ] }; }
+  if (ev === 'bb') {
+    const tag = `📌 ${B.age}살 프로 첫해에 나는 ${B.k === 0 ? '2군에서 1년 동안 다듬었어요' : '1군에 바로 올라갔어요'}`;
+    if (P && B.k === 0) return { icon: '⚾', tag, title: '새 폼으로 던진 1년, 2군 다승 1위! 오늘은 1군 첫 선발 등판이에요. 그런데 1회부터 만루 위기예요.', choices: [
+      fkC('새로 익힌 변화구로 승부한다', fkGL('2군에서 만든 내 무기 보여 주기', '안 통하면 1회에 바로 내려가요'), { st: { creative: 1, body: 1 }, perf: 3, fkRole: 'start' }, '변화구에 헛스윙 삼진! 6이닝 1실점으로 프로 첫 승을 따냈다. 그날부터 선발 로테이션에 이름이 올랐다.', 0),
+      fkC('포수 선배 사인대로 직구로 밀어붙인다', fkGL('포수 선배와 쌓는 믿음', '내 새 무기는 다음 경기로'), { st: { care: 1, detail: 1 }, perf: 2, fkRole: 'start' }, '병살로 위기를 넘겼다. 포수 선배가 미트를 두 번 두드렸다. 다음 등판도 선발이었다.', 1),
+    ] };
+    if (P) return { icon: '⚾', tag, title: '1군 불펜에서 한 시즌. 60번 넘게 등판해 팔이 무거워요. 가을 야구 첫 경기 8회 만루, 감독님이 나를 불러요.', choices: [
+      fkC('마운드에 올라 공 세 개로 끝낸다', fkGL('가을 야구의 큰 무대', '무거운 팔에 쌓이는 피로'), { st: { body: 1, lead: 1 }, life: { health: -3 }, perf: 3, fkRole: 'bullpen' }, '세 번째 공에 땅볼. 더그아웃이 뛰쳐나왔다. 그날부터 "필승조"라고 불렸다.', 0),
+      fkC('팔 상태를 솔직히 말하고 다음 이닝을 맡는다', fkGL('아낀 팔, 다음 시즌 선발 기회', '오늘의 큰 장면'), { st: { detail: 1, care: 1 }, perf: 2, fkRole: 'start' }, '감독님이 "솔직해서 고맙다"고 했다. 겨울 동안 쉬고, 다음 시즌 선발 자리를 받았다.', 1),
+    ] };
+    if (B.k === 0) return { icon: '⚾', tag, title: '2군에서 다듬은 1년, 새 타격 폼이 몸에 붙었어요. 1군 첫 선발 출장 날, 네 번째 타석이 9회 말 2아웃 주자 2루예요.', choices: [
+      fkC('초구부터 자신 있게 휘두른다', fkGL('프로 첫 끝내기 기회', '헛스윙이면 경기 끝'), { st: { body: 1, creative: 1 }, perf: 3, fkRole: 'start' }, '딱! 끝내기 안타. 다음 날 신문에 내 이름이 실렸고, 그 뒤로 선발 명단에 계속 들었다.', 0),
+      fkC('공을 끝까지 보고 볼넷이라도 골라 낸다', fkGL('침착한 타자라는 믿음', '내가 끝내는 장면'), { st: { detail: 1, inquiry: 1 }, perf: 2, fkRole: 'start' }, '볼넷으로 걸어 나갔다. 다음 타자 선배가 끝내기를 치고 나를 가리켰다. "네가 만든 거야."', 1),
+    ] };
+    return { icon: '⚾', tag, title: '1군에서 대수비로 1년, 선배들 수비를 바로 옆에서 봤어요. 가을 야구 9회 초, 1점 앞선 2아웃 만루. 감독님이 나를 유격수 대수비로 내보내요.', choices: [
+      fkC('공이 오면 몸을 날려서라도 잡는다', fkGL('모두가 기억할 수비 하나', '빠지면 역전이에요'), { st: { body: 2 }, perf: 3, fkRole: 'start' }, '다이빙 캐치! 그 수비 하나로 다음 시즌 주전 유격수가 됐다.', 0),
+      fkC('선배에게 배운 대로 한 발 먼저 움직여 정면에서 잡는다', fkGL('실수 없는 수비, 감독님의 믿음', '화려한 장면'), { st: { detail: 1, inquiry: 1 }, perf: 2, fkRole: 'start' }, '정면으로 온 공을 침착하게 잡아 1루로. 감독님이 "수비는 네가 제일 믿음직하다"고 했다.', 1),
+    ] };
+  }
+  const pos = P ? '마무리 투수' : '주전 유격수';
+  if (ev === 'v') return { icon: '⚾', tag: '🔀 베테랑의 갈림길', title: `${wkAge()}살. 내 자리(${pos})에 스무 살 후배가 치고 올라와요. 감독님은 "후배를 주전으로 키우고 싶은데, 네가 옆에서 도와줄래?"라고 하고, 다른 구단은 "우리 팀에서 주전으로 한 시즌 더 뛰자"고 해요.`, choices: [
+    fkC('후배에게 자리를 내주고 플레잉 코치로 돕는다', fkGL('후배를 키우는 경험, 은퇴 뒤 코치의 길', '주전 자리와 경기에 나가는 시간'), { st: { care: 2, lead: 2 } }, '훈련이 끝나면 후배와 남아 내가 아는 것을 알려 줬다. 경기 날엔 더그아웃 맨 앞에서 소리쳤다.', 0),
+    fkC('다른 구단으로 옮겨 주전으로 한 시즌 더 뛴다', fkGL('주전으로 뛰는 한 시즌 더', '오래 뛴 팀과 팬, 익숙한 동네'), { st: { body: 1 }, life: { social: -2 } }, '오래 뛴 팀 팬들에게 손편지를 남기고, 새 구단 유니폼을 받았다.', 1),
+  ] };
+  const tag = `📌 ${V.age}살에 나는 ${V.k === 0 ? '후배에게 자리를 내주고 플레잉 코치가 됐어요' : '다른 구단에서 주전으로 한 시즌 더 뛰기로 했어요'}`;
+  if (V.k === 0) return { icon: '⚾', tag, title: `내가 자리를 내준 후배가 가을 야구 마지막 경기에 ${pos}로 나섰어요. 9회, 후배가 흔들려요. 감독님이 나를 봐요. "마지막으로 네가 나가 줄래?"`, choices: [
+    fkC('그라운드에 나가 후배 옆에서 마지막을 지킨다', fkGL('마지막 우승을 함께 지키기', '후배가 혼자 끝까지 해낼 기회'), { st: { lead: 2 }, perf: 2 }, '내가 나간 뒤 경기가 차분해졌다. 우승 메달을 후배 목에 먼저 걸어 줬다. 이번 시즌 끝으로 은퇴하기로 했다.', 0),
+    fkC('후배에게 끝까지 맡기자고 말한다', fkGL('후배가 스스로 지킨 첫 우승', '내가 그라운드에 서는 마지막 경기'), { st: { care: 2 }, life: { happy: 3 } }, '더그아웃에서 끝까지 소리쳤다. 마지막 아웃을 잡은 후배가 나에게 달려왔다. 이번 시즌 끝으로 은퇴하기로 했다.', 1),
+  ] };
+  return { icon: '⚾', tag, title: '새 구단에서 주전으로 뛴 한 시즌. 어린 선수들이 나만 바라봐요. 그런데 시즌 마지막 경기 상대가 하필 내가 오래 뛴 옛 팀이에요. 옛 팀 팬들이 원정석에서 내 이름을 불러요.', choices: [
+    fkC('옛 팀 상대로도 끝까지 내 몫을 한다', fkGL('주전으로서 끝까지 뛴 시즌', '옛 팀 팬들이 서운해할 수도 있어요'), { st: { body: 1 }, perf: 3 }, `${P ? '9회를 깔끔하게 막았다' : '마지막 타석에서 2루타를 쳤다'}. 옛 팀 팬들도 박수를 쳐 줬다.`, 0),
+    fkC('경기 뒤 옛 팀 원정석에 먼저 인사하러 간다', fkGL('두 팀 팬 모두와 나누는 인사', '경기에만 쏟을 마지막 힘'), { life: { happy: 4, social: 4 } }, '두 팀 관중석이 함께 내 이름을 불렀다. 새 팀 후배들이 그 모습을 오래 기억했다.', 1),
+  ] };
+}
+// 고른 것 기억하기(진로 준비·직업 생활 공통)
+function fkBBRecord(ev, c) {
+  const F = fkS(ev[0]), a = fkBBAge();
+  if (ev.length === 1) { F.k = c.k; F.age = a; F.t = S.wk ? S.wk.t : -1; if (ev === 'b') fkBBKind(); S.log.push({ age: a, t: `🔀 ${c.t}` }); (S.fork.log = S.fork.log || []).push({ age: a, t: c.t });
+    if (ev === 'v' && c.k === 1 && S.wk) S.wk.rtLuck = (S.wk.rtLuck || 0) + 1; } // 한 시즌 더: 은퇴를 1년 늦춘다
+  else { F.back = true; F.end = c.k; if (c.e.fkRole) F.role = c.e.fkRole; S.log.push({ age: a, t: `📌 ${c.t}` }); (S.shine = S.shine || []).push({ age: a, icon: '⚾', t: c.t }); }
+}
+// 진로 준비 때 이미 프로가 된 해: 진로 준비 이야기 틀(YA_EVENTS)로 보여 준다
+['b', 'bb'].forEach(k => YA_EVENTS.push({ id: 'fk_' + k, icon: '⚾', cond: () => false,
+  get title() { const d = fkBBDef(k); return d.title; }, get choices() { return UI.fkYaCache && UI.fkYaCacheEv === 'fk_' + k ? UI.fkYaCache.choices : fkBBDef(k).choices; } }));
+yaPickEvent = (f => function () {
+  const k = fkBBYa() ? fkBBDue() : null, y = S.ya;
+  if (k === 'b' || k === 'bb') { y.done = (y.done || []).filter(id => id !== 'fk_' + k); y.ev = 'fk_' + k; y.evFriend = activeFriends().length ? pick(activeFriends()) : 0; S.phase = 'yaEvent'; save(); render(); return; }
+  return f.apply(this, arguments);
+})(yaPickEvent);
+yaChoose = (f => function (i) {
+  const y = S.ya;
+  if (y && /^fk_/.test(y.ev || '')) { const ev = y.ev.slice(3), def = fkBBDef(ev), c = def.choices[+i]; UI.fkYaCache = def; UI.fkYaCacheEv = y.ev;
+    if (c) fkBBRecord(ev, c);
+    try { return f.apply(this, arguments); } finally { UI.fkYaCache = null; } }
+  return f.apply(this, arguments);
+})(yaChoose);
+PHASES.yaEvent = (f => function () {
+  const h = f.apply(this, arguments), y = S.ya;
+  if (!y || !/^fk_/.test(y.ev || '')) return h;
+  return h.replace('<div class="card event-card">', `<div class="card event-card"><div class="back-tag">${fkBBDef(y.ev.slice(3)).tag}</div>`);
+})(PHASES.yaEvent);
+const fkIsBB = ev => /^(b|bb|v|vb)$/.test(ev);
+const fkAnyDef = ev => fkIsBB(ev) ? fkBBDef(ev) : fkDef(ev);
 wkPickEvent = (f => function () {
   // 축구 신인 갈림길과 그 돌아온 장면(프로 첫 출전)은 다른 장면에 밀리지 않게 먼저
   const w = S.wk;
@@ -213,14 +342,15 @@ wkPickEvent = (f => function () {
 })(wkPickEvent);
 wkEventDef = (f => function () {
   const w = S.wk;
-  if (w && typeof w.ev === 'string' && w.ev.startsWith('fk:')) return UI.fkCache || fkDef(w.ev.slice(3));
+  if (w && typeof w.ev === 'string' && w.ev.startsWith('fk:')) return (UI.fkCache && UI.fkCacheEv === w.ev && UI.fkCache) || fkAnyDef(w.ev.slice(3));
   return f.apply(this, arguments);
 })(wkEventDef);
 wkChoose = (f => function (i) {
   const w = S.wk;
   if (w && typeof w.ev === 'string' && w.ev.startsWith('fk:')) {
-    const ev = w.ev.slice(3), F = fkS(ev[0]), def = fkDef(ev), c = def.choices[+i]; UI.fkCache = def;
-    if (c) {
+    const ev = w.ev.slice(3), F = fkS(ev[0]), def = fkAnyDef(ev), c = def.choices[+i]; UI.fkCache = def; UI.fkCacheEv = w.ev;
+    if (c && fkIsBB(ev)) fkBBRecord(ev, c);
+    else if (c) {
       if (ev.length === 1) { F.k = c.k; F.t = w.t; F.age = wkAge(); F.job = w.job; S.log.push({ age: wkAge(), t: `🔀 ${c.t}` }); (S.fork.log = S.fork.log || []).push({ age: wkAge(), t: c.t }); }
       else { F.back = true; F.end = c.k; if (c.e.fkRole) F.role = c.e.fkRole; S.log.push({ age: wkAge(), t: `📌 ${c.t}` }); (S.shine = S.shine || []).push({ age: wkAge(), icon: def.icon, t: c.t }); }
     }

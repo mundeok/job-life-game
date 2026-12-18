@@ -80,11 +80,13 @@ function pageStep(cfg) {
     const isFkPro = id => /^(proRookie|proVet)$/.test(id) || (id === 'farewell' && S.pro && S.pro.vet) || (id === 'back' && /^(proRookie|proVet)$/.test(pend || ''));
     if (S.phase === 'event' && S.cur && /^dpFork/.test(S.cur.id || '')) R.fk = S.cur.id + (S.deep && S.deep.youth ? ':' + S.deep.youth : '');
     else if (S.phase === 'wkEvent' && S.wk && typeof S.wk.ev === 'string' && (/^fk:/.test(S.wk.ev) || (/^pro:/.test(S.wk.ev) && isFkPro(S.wk.ev.slice(4))) || (S.wk.ev === 'second' && S.pro && S.pro.vet))) R.fk = S.wk.ev + (S.wk.ev === 'pro:back' ? ':' + pend : '');
+    else if (S.phase === 'yaEvent' && S.ya && /^fk_/.test(S.ya.ev || '')) R.fk = 'ya:' + S.ya.ev;
+    else if (S.phase === 'wkEvent' && S.wk && S.wk.ev === 'second' && S.fork && S.fork.v && S.fork.v.k != null) R.fk = 'second:bb';
     else if (S.phase === 'proYa' && S.ya && isFkPro(S.ya.proEv)) R.fk = 'ya:' + S.ya.proEv + (S.ya.proEv === 'back' ? ':' + pend : '');
     if (R.fk) R.fkText = R.text.slice(0, 400);
     if (R.fk && cfg.shotFork && UI.__fkShot !== R.key) { UI.__fkShot = R.key; return Object.assign(R, { did: null }); } // 사진 먼저, 누르기는 다음 걸음
-    if (R.fk && cfg.forkPick != null && cfg.forkPick !== '' && UI.__fkAt !== R.key) {
-      const b = document.querySelector(`#app [data-a="choose"][data-v="${cfg.forkPick}"], #app [data-a="wkChoose"][data-v="${cfg.forkPick}"], #app [data-a="proYaChoose"][data-v="${cfg.forkPick}"]`);
+    if (R.fk && cfg.forkPick != null && cfg.forkPick !== '' && UI.__fkAt !== R.key && !document.querySelector('.moment')) {
+      const b = document.querySelector(`#app [data-a="choose"][data-v="${cfg.forkPick}"], #app [data-a="wkChoose"][data-v="${cfg.forkPick}"], #app [data-a="proYaChoose"][data-v="${cfg.forkPick}"], #app [data-a="yaChoose"][data-v="${cfg.forkPick}"]`);
       if (b) { UI.__fkAt = R.key; b.click(); return Object.assign(R, { did: b.dataset.a }); }
     }
     if (cfg.sport && S.phase === 'event' && S.cur && S.cur.id === 'sportPick') {
@@ -167,7 +169,7 @@ function pageSummary() {
     dreamDone: !!(S.dream && (w.jobs || []).includes(S.dream)),
     partner: !!w.partner, kids: !!w.kids, house: !!w.house, hireAge: S.hireAge || null,
     stats: S.stats, life: S.life, net: typeof netWorth === 'function' ? netWorth() : 0,
-    pro: S.pro ? { done: S.pro.done, rookie: S.pro.rookie || null, vet: S.pro.vet || null, club: S.pro.club, role: S.pro.role, retired: S.pro.retired || null } : null, youth: S.deep ? S.deep.youth || null : null, fork: S.fork ? { t: S.fork.t || null, g: S.fork.g || null } : null, hold: S.hold || null,
+    pro: S.pro ? { done: S.pro.done, rookie: S.pro.rookie || null, vet: S.pro.vet || null, club: S.pro.club, role: S.pro.role, retired: S.pro.retired || null } : null, youth: S.deep ? S.deep.youth || S.deep.byouth || null : null, fork: S.fork ? { t: S.fork.t || null, g: S.fork.g || null, b: S.fork.b || null, v: S.fork.v || null } : null, hold: S.hold || null,
     lastAge: r.lastAge, titles: (S.titles || []).length, ending: S.ending || null,
     tale: S.careerTale && S.careerTale.end != null ? S.careerTale.id + ':' + S.careerTale.end : null,
     rare: S.rare && S.rare.got ? S.rare.got.join(',') : '', rival: S.rival ? S.rival.picks : null,
@@ -223,6 +225,17 @@ async function playOne(browser, idx, job) {
     if (r.did && !r.free) { const c = clickKind(r.did); B.kind = B.kind || {}; B.kind[c] = (B.kind[c] || 0) + (r.did === 'miniSkip' ? 2 : 1); }
     if (r.ev && r.key !== lastKey) { G.evs.push(r.ev); G.seq.push([st, r.ev]); }
     if (r.hs) (G.hs = G.hs || []).push(r.hs);
+    // 결과 팝업(pickpop.js)·은퇴 암시 문구·현수막(retireday.js) 확인과 사진(--shotrd 폴더)
+    {
+      const k = await page.evaluate(() => ({ reply: !!document.querySelector('.board-main .choice-reply b') && /내 선택의 결과/.test((document.querySelector('.board-main .choice-reply') || {}).innerText || ''), hint: (document.querySelector('.rd-hint') || {}).innerText || '', banner: !!document.querySelector('.rd-banner') && !(S.moments && S.moments.length) })).catch(() => ({}));
+      G.pp = G.pp || { picks: 0, shown: 0, hint: 0, banner: 0 };
+      if (['wkChoose', 'yaChoose', 'rtChoose'].includes(r.did)) { G.pp.picks++; if (k.reply) G.pp.shown++; }
+      const SR = opt('shotrd', ''), want = [];
+      if (k.banner && !G.rdB) { G.rdB = 1; G.pp.banner++; want.push('banner'); }
+      if (k.hint && G.rdH !== k.hint) { G.rdH = k.hint; G.pp.hint++; want.push('hint' + G.pp.hint); }
+      if (k.reply && r.did === 'wkChoose' && (G.rdR || 0) < 2) { G.rdR = (G.rdR || 0) + 1; want.push('reply' + G.rdR); }
+      if (SR && want.length) { fs.mkdirSync(SR, { recursive: true }); if (!want.some(x => /reply/.test(x))) await page.evaluate(() => typeof popClose === 'function' && popClose(true)).catch(() => {}); await new Promise(r => setTimeout(r, 1500)); await page.locator('.board-main').screenshot({ path: path.join(SR, `${idx}-${want.join('_')}.png`) }).catch(() => {}); }
+    }
     if (r.fk && r.key !== lastKey) {
       (G.fork = G.fork || []).push([r.fk, r.fkText]);
       const SF = opt('shotfork', ''); // --shotfork 폴더: 갈림길 장면마다 사진 한 장

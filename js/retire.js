@@ -17,7 +17,7 @@ function rtSport(any) {
 function rtActive() { const w = S.wk; return w && !w.athDone2 && !w.secondAsked && w.ev !== 'second' && !(w.job === 'athlete' && S.pro && S.pro.retired); }
 // 은퇴할 나이: 기본 + 오른 단계만큼(최대 3) + 0~1살 운, 넘지 않는 나이까지
 function rtRetireAge() {
-  const w = S.wk, sp = rtSport(), R = RT_AGE[sp];
+  const w = S.wk, sp = rtSport(true), R = RT_AGE[sp]; // 아이를 돌보느라 쉬는 중(paused)에도 종목을 알아야 함(전엔 여기서 멈췄음)
   const lv = Math.min(3, Math.max(w.level || 0, w.rtTopLv || 0));
   if (w.rtLuck == null) w.rtLuck = Math.random() < 0.5 ? 0 : 1;
   const age = Math.min(R.max, R.base + lv + (sp === 'baseball' && lv >= 2 ? 1 : 0) + w.rtLuck);
@@ -44,7 +44,7 @@ wkPickEvent = (f => function () {
       if (a >= rtRetireAge()) {
         w.rtAt = a; w.ev = 'second'; S.phase = 'wkEvent';
         S.log.push({ age: a, t: `👋 ${a}살, 선수 생활 마무리` });
-        if (typeof moment === 'function') moment('👋', '선수 생활 마무리', `${a}살, 몸이 먼저 알려 줬어요. 이제 두 번째 진로를 정할 때예요.`);
+        if (typeof moment === 'function') moment('🎗️', '은퇴식 날', `${a}살, 관중석에 "고마웠어요" 현수막이 걸렸어요. 몸이 먼저 알려 준 때예요.`);
         save(); render(); return;
       }
     }

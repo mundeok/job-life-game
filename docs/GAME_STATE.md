@@ -123,7 +123,9 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 - `S.hold = { kind: 'sem'|'ya'|'wk'|'rt', left: 남은 저절로 턴(처음 2), names: [이어 하는 활동 이름], tag: 저절로 이어 간 턴 표시(fpTurnTag), n: 저절로 간 횟수, gi?: 올해 계획 칸 번호, job?: 그때 직업, ty?: 진로 준비 해 종류 }` — 없으면 매번 직접. `holdStop`이 null로.
 - `S.deep.youth` 'wing'|'fb' (유소년 갈림길), `S.deep.wingShow`
 - `S.pro.rookie` 'learn'|'play', `S.pro.rkMode` 'big'|'small'(고른 때 팀 사정), `S.pro.posPro` '윙어'|'풀백', `S.pro.vet` 'yield'|'move', `S.pro.retire = 9`이면 다음 턴 은퇴 경기
-- `S.fork = { log: [{age, t}], t: { k, t, age, job, kid, back, end }, g: { k, t, age, job, back, end, role: 'live'|'quality' } }` (교사 t · 게임 개발자 g)
+- `S.fork = { log: [{age, t}], t: { k, t, age, job, kid, back, end }, g: { k, t, age, job, back, end, role: 'live'|'quality' }, b: { k, age, t, kind: 'p'|'h', back, end, role: 'start'|'bullpen' }, v: { k, t, age, back, end } }` (교사 t · 게임 개발자 g · 야구 프로 첫해 b · 야구 베테랑 v)
+- `S.deep.byouth` 'p'|'h'(야구 고교 갈림길), `S.deep.bAce`
+- `S.wk.jersey` 등번호, `S.wk.rdHint` 은퇴 암시 문구를 연표에 남긴 나이(retireday.js)
 
 ## 3. 친구·라이벌·사람
 
