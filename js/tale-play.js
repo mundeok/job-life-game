@@ -1,7 +1,7 @@
 // 직업별 특별 엔딩: 게임 화면에 잇기 (GPT 시험판 tale-play.js를 2026-12-15에 다시 씀)
 // - 일한 지 세 번째 턴에 그 직업의 위기 장면(epilogue.js) → 첫 선택(2개)
 // - 네 턴 뒤 📌 그때 고른 것이 돌아오고, 직업마다 다른 두 번째 선택(tale-next.js) → 특별 엔딩 5개 중 하나
-// - 엔딩은 축하 카드·연표·엔딩 화면에 남고, 도감(칭호 도감 탭)에 "직업 특별 엔딩"으로 모인다(B.tales).
+// - 엔딩은 축하 카드·연표·엔딩 화면에 남고, 엔딩 도감에 "직업 특별 엔딩"으로 모인다(B.tales).
 (() => {
   const plan = PHASES.wkPlan, last = PHASES.lifeLast;
   const T = id => CareerTales.db[id];
@@ -68,15 +68,4 @@
   PHASES.lifeLast = function () { const p = S.careerTale; return (p && p.end != null ? endCard(p) : '') + last.apply(this, arguments); };
   // 엔딩 화면: 요약 카드 아래에
   endingCard = (f => function () { return f.apply(this, arguments) + window.taleEndCard(); })(endingCard);
-  // 도감: 칭호 도감 탭 맨 아래에 직업 특별 엔딩
-  endingBook = (f => function () {
-    const got = B.tales || {}, ids = Object.keys(CareerTales.db), total = ids.length * 5, n = Object.keys(got).length;
-    const rows = ids.filter(id => [0, 1, 2, 3, 4].some(i => got[`${id}:${i}`])).map(id => {
-      const j = wjob(id);
-      return `<div class="title-item got"><b>${j.icon} ${esc(j.name)}</b>${[0, 1, 2, 3, 4].map(i => got[`${id}:${i}`] ? `🏅 ${esc(T(id)[3 + i])}` : '❔ ???').join('<br>')}</div>`;
-    }).join('');
-    return f.apply(this, arguments) + `<h3 style="margin-top:20px">📖 직업 특별 엔딩 ${n} / ${total}</h3>
-      <p class="muted" style="font-size:14px">직업마다 엔딩이 5개씩 있어요. 같은 직업이라도 다른 선택을 하면 다른 엔딩을 만나요.</p>
-      ${rows ? `<div class="title-list">${rows}</div>` : '<p class="muted">아직 모은 특별 엔딩이 없어요. 일을 시작하고 세 번째 해쯤 첫 장면이 열려요.</p>'}`;
-  })(endingBook);
 })();

@@ -271,11 +271,11 @@ function renderTitle() {
   const chapters = [['🌱','유년기','0~7살'], ['🎒','성장기','8~19살'], ['🧭','진로 준비','20~25살'], ['💼','직업 생활','26~59살'], ['🌳','은퇴 후','60살부터']];
   $app.innerHTML = `
     <main class="life-home">
-      <header class="home-bar"><span class="home-brand"><i aria-hidden="true">🌱</i> 나의 한평생</span>
+      <header class="home-bar"><span class="home-brand"><i aria-hidden="true">🌱</i> 직업의 세계</span>
         <button class="btn home-book" data-a="book">📖 도감 보기</button></header>
       <section class="life-cover" aria-labelledby="life-title"><div class="cover-copy">
         <div class="cover-kicker">직업 ${JOBS.length}개가 기다리는 마을</div>
-        <h1 id="life-title">직업 인생게임</h1>
+        <h1 id="life-title">직업의 세계</h1>
         <p>이 마을에서 태어날 나는<br>어떤 어른이 될까요?</p>
         <div class="cover-actions">${saved ? '<button class="btn cover-start" data-a="continue">▶ 이어 하기</button><button class="btn cover-again" data-a="start">새로 태어나기</button>' : born}</div>
         ${saved ? `<small class="save-caption">저장한 인생 · ${resumeLabel(saved)}</small>` : ''}

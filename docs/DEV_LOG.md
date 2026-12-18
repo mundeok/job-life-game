@@ -3,6 +3,14 @@
 > GPT와 Claude가 함께 쓰는 변경 기록. **새 기록은 맨 위에** 쌓는다.
 > 2026-12-17 이전의 자세한 결정은 `CLAUDE.md`(기능별 결정·숫자)와 `git log`에 있다. 여기에는 요약만 둔다.
 
+## 2026-12-18 · GPT(Claude 반영) · 화면 문제 3가지 고침
+
+- 기준 커밋: ecd4247
+- 추가·수정 기능: 게임 이름을 "직업의 세계"로 통일(탭 이름·표지 왼쪽 위·큰 제목, `renderTitle`). 칭호 도감 탭 맨 아래 "📖 직업 특별 엔딩 n/255"를 빼고 엔딩 도감 탭에만 둠(tale-play.js `endingBook` 감싸기 삭제). g- 화면 버튼에 `data-a`(myGrowth·growthDemo·growthPage·growthFeeling·growthClose·galleryTour·tourPage·tourClose·endingDetail·endingClose, ACTIONS에는 없음 → 눌러도 게임 진행엔 영향 없음).
+- 변경 파일: index.html, artifact-page.html, ⚠️ 공통 js/game.js(제목 글자만), ⚠️ 공통 js/tale-play.js, js/g-ages·g-chapters·g-feelings·g-gallery.js, tests/autoplay.cjs(새 data-a 건너뜀), tests/branches.txt, 새 tests/gallery.cjs.
+- 테스트 결과: tests/tales.cjs PASS 255, tests/gallery.cjs 두 페이지 PASS, 자동 플레이 80판(무작위 60·꿈 집중 20) 오류 0, 예전 저장 이어 하기 8판 오류 0.
+- 다음 개발자가 알 것: 화면 확인은 `node tests/gallery.cjs`. 게임 링크 이름도 "직업의 세계"로 바꿈.
+
 ## 2026-12-18 · Claude · GPT 그래픽 1~8차 확인·게시
 
 - 기준 커밋: 59f7a88 (GPT 1~8차 통합)

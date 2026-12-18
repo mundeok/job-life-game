@@ -89,7 +89,7 @@
    if(!dlg?.querySelector('.ga-tools')||dlg.querySelector('.gf-list'))return;
    const list=document.createElement('div');list.className='gf-list';
    names.forEach((name,i)=>{
-     const b=document.createElement('button');b.type='button';b.append(icon(i),name);
+     const b=document.createElement('button');b.type='button';b.dataset.a="growthFeeling";b.dataset.v=i;b.append(icon(i),name);
      b.onclick=()=>{
        list.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
        react(dlg.querySelector('.ga-hero'),i);

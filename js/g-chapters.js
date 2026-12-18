@@ -14,25 +14,23 @@
     const home=document.querySelector('.life-home:not(.g-ready)');
     if(!home)return;
     home.classList.add('g-ready');
-    const title=home.querySelector('#life-title');
-    if(title)title.textContent='직업의 세계';
     const start=home.querySelector('.cover-actions');
     if(!start)return;
     const button=document.createElement('button');
-    button.className='btn g-tour';button.textContent='그림 앨범';
+    button.dataset.a="galleryTour";button.className='btn g-tour';button.textContent='그림 앨범';
     start.append(button);
     button.onclick=()=>{
       const d=document.createElement('dialog');
       d.className='g-album';
       d.setAttribute('aria-label','그림 앨범');
-      d.innerHTML='<form method="dialog"><button class="btn">닫기</button></form><strong>내가 만날 순간들</strong><div aria-live="polite"></div><nav></nav>';
+      d.innerHTML='<form method="dialog"><button data-a="tourClose" class="btn">닫기</button></form><strong>내가 만날 순간들</strong><div aria-live="polite"></div><nav></nav>';
       home.append(d);
       const draw=n=>{
         d.querySelector('div').innerHTML=scene(n);
         [...d.querySelectorAll('nav button')].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===n)));
       };
       titles.forEach((label,i)=>{
-        const t=document.createElement('button');t.textContent=label;t.onclick=()=>draw(i);d.querySelector('nav').append(t);
+        const t=document.createElement('button');t.dataset.a="tourPage";t.dataset.v=i;t.textContent=label;t.onclick=()=>draw(i);d.querySelector('nav').append(t);
       });
       d.onclose=()=>d.remove();draw(0);d.showModal();
     };

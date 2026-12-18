@@ -22,13 +22,13 @@
   function draw(){
     const q=input.value.replace(/\s/g,'').toLowerCase();
     const list=ids.filter(id=>wjob(id).name.replace(/\s/g,'').toLowerCase().includes(q)&&[true,count(id)>0,!count(id),count(id)===5][filter.selectedIndex]);
-    grid.innerHTML=list.map(id=>`<button type="button" class="gg-tile" data-job="${id}">${art(id)}<b>${esc(wjob(id).name)}</b><span>${choices.map(i=>collected(id,i)?'★':'☆').join('')}　${count(id)}/5</span></button>`).join('')||'<p>조건에 맞는 직업이 없어요.</p>';
+    grid.innerHTML=list.map(id=>`<button type="button" data-a="endingDetail" data-v="${id}" class="gg-tile" data-job="${id}">${art(id)}<b>${esc(wjob(id).name)}</b><span>${choices.map(i=>collected(id,i)?'★':'☆').join('')}　${count(id)}/5</span></button>`).join('')||'<p>조건에 맞는 직업이 없어요.</p>';
   }
   grid.onclick=e=>{
     const id=e.target.closest('[data-job]')?.dataset.job;if(!id)return;
     const data=CareerTales.db[id],d=document.createElement('dialog');
     d.className='gg-dialog';d.setAttribute('aria-label',wjob(id).name+' 결말');
-    d.innerHTML=`<form method="dialog"><button class="btn small">닫기</button></form><h2>${esc(wjob(id).name)}</h2>${art(id)}<p>첫 사건　“${esc(data[0])}”</p><ol>${choices.map(i=>`<li>${collected(id,i)?'★ '+esc(data[3+i]):'아직 찾지 못한 결말'}</li>`).join('')}</ol>`;
+    d.innerHTML=`<form method="dialog"><button data-a="endingClose" class="btn small">닫기</button></form><h2>${esc(wjob(id).name)}</h2>${art(id)}<p>첫 사건　“${esc(data[0])}”</p><ol>${choices.map(i=>`<li>${collected(id,i)?'★ '+esc(data[3+i]):'아직 찾지 못한 결말'}</li>`).join('')}</ol>`;
     document.body.append(d);d.onclose=()=>d.remove();d.showModal();
   };
   input.oninput=filter.onchange=draw;draw();

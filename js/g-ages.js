@@ -95,7 +95,7 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
  const previous=hud;
  hud=function(){
    const h=previous.apply(this,arguments),i=stage(now()),j=jobNow();
-   return h.replace(/<div class="avatar">[^<]*<\/div>/,()=>`<button type="button" class="avatar ga-me" aria-label="내 성장 앨범">${face(S.gender,i,j)}${j?'<span class="ga-badge">'+j.icon+'</span>':''}</button>`);
+   return h.replace(/<div class="avatar">[^<]*<\/div>/,()=>`<button type="button" data-a="myGrowth" class="avatar ga-me" aria-label="내 성장 앨범">${face(S.gender,i,j)}${j?'<span class="ga-badge">'+j.icon+'</span>':''}</button>`);
  };
  const birth=renderBirth;
  renderBirth=function(){
@@ -109,7 +109,7 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
    const limit=demo?7:stage(now());
    let gender=demo?'여자':S.gender, idx=demo?2:limit;
    const d=document.createElement('dialog');d.className='ga-dialog';d.setAttribute('aria-label','성장 앨범');
-   d.innerHTML=`<form method="dialog"><button class="btn">닫기</button></form><h2>${demo?'미래의 내 모습':esc(S.name)+'의 성장 앨범'}</h2>
+   d.innerHTML=`<form method="dialog"><button data-a="growthClose" class="btn">닫기</button></form><h2>${demo?'미래의 내 모습':esc(S.name)+'의 성장 앨범'}</h2>
    ${demo?'<div class="ga-tools"><select aria-label="주인공"><option>여자</option><option>남자</option></select><select aria-label="직업">'+jobs.map(j=>'<option value="'+j.id+'">'+j.icon+' '+esc(j.name)+'</option>').join('')+'</select></div>':''}
    <div class="ga-hero" aria-live="polite"></div><div class="ga-track"></div>`;
    document.body.append(d);
@@ -124,7 +124,7 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
      });
    };
    for(let i=0;i<=limit;i++){
-     const el=document.createElement('button');el.onclick=()=>{idx=i;draw()};d.querySelector('.ga-track').append(el);
+     const el=document.createElement('button');el.dataset.a="growthPage";el.dataset.v=i;el.onclick=()=>{idx=i;draw()};d.querySelector('.ga-track').append(el);
    }
    if(demo){sex.onchange=()=>{gender=sex.value;draw()};work.onchange=()=>{if(idx!==6)idx=5;draw()}}
    draw();d.onclose=()=>d.remove();d.showModal();
@@ -133,7 +133,7 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
  function add(){
    const bar=$app.querySelector('.life-home .cover-actions');
    if(!bar||bar.querySelector('.ga-open'))return;
-   const b=document.createElement('button');b.className='btn ga-open';b.textContent='성장 앨범';b.onclick=()=>album(true);bar.append(b);
+   const b=document.createElement('button');b.dataset.a="growthDemo";b.className="btn ga-open";b.textContent='성장 앨범';b.onclick=()=>album(true);bar.append(b);
  }
  add();new MutationObserver(add).observe($app,{childList:true});
 })();

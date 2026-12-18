@@ -13,5 +13,6 @@ for (const id in CareerTales.db) for (let i = 0; i < 2; i++) for (let j = 0; j <
   if (!B.tales[id + ':' + (i * 2 + j)]) throw Error(id + ' 도감');
   count++;
 }
-if (!endingBook().includes(count + ' / ' + count)) throw Error('도감 개수');
+if (count !== 255 || Object.keys(B.tales).length !== count) throw Error('도감 개수');
+if (endingBook().includes(' / ' + count)) throw Error('칭호 도감 중복');
 console.log('PASS ' + count);
