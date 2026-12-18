@@ -114,7 +114,7 @@ function legacyItems() {
   if (S.late && S.late.end) out.push(['🌅', '뒤늦게 이룬 꿈', esc(S.late.end)]);
   if (S.careerTale && S.careerTale.end != null && typeof CareerTales !== 'undefined') out.push(['📖', '직업 특별 엔딩', esc(CareerTales.db[S.careerTale.id][3 + S.careerTale.end])]);
   if (S.cb && S.cb.end != null) out.push(['🔄', '꿈의 무대', esc(S.cb.title)]);
-  if (S.sasu && S.sasu.rk) out.push(['🧑‍🏫', '내가 사수가 되어 가르친 신입', esc(S.sasu.rk)]);
+  if (S.sasu && S.sasu.rk) out.push(['🧑‍🏫', (typeof ssIsSport === 'function' && S && S.sasu && ssIsSport(S.sasu.jid)) ? '내가 선배가 되어 챙긴 신인' : '내가 사수가 되어 가르친 신입', esc(S.sasu.rk)]);
   if (w.mentor) out.push(['🤝', '도와준 후배', `${w.mentor}번`]);
   if (S.jobTalk) out.push(['🏫', '모교 진로 수업', '6학년 후배들에게 내 일을 들려줌']);
   if (S.wallet && S.wallet.donated > 0) out.push(['💝', '나눈 마음', `기부 ${won(S.wallet.donated)}`]);

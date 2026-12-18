@@ -126,6 +126,7 @@ wkPickEvent = (f => function () {
 | `pace.js` | 이야기 감독: 큰 장면 다음 턴은 평범한 해(가족·집·옛 친구 먼저, `PACE_LIFE`) | `wkPickEvent` 맨 바깥 |
 | `fastplay.js` | 빠른 진행: 지난번처럼 한 번에, 올해 계획 한 번 누름, 작은 축하는 알림, 반복 안내 줄이기, 설정 칸, `lifeProgress()` | 맨 마지막. `moment` `popDur` `growTalk` 계획 화면들 `sidePanel` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
+| `retire.js` | 선수(축구·야구·프로게이머) 은퇴 나이와 에이징 커브. 은퇴 확인을 다른 장면보다 먼저 | `wkPickEvent` 맨 바깥(pace.js보다 바깥), `wkEventDef` `wkEndTurn` |
 | `bond2.js` | 라이벌 재회에 그 사람의 인생, 옛 친구와 함께 하는 일, 인생 2막 함께할 사람(`PHASES.rtBondWith`) | `wkEventDef` `wkChoose` `ACTIONS.rgPick/rgStep` `PHASES.rtGoal` `endingCard` |
 
 ## 5. 화면 전환 방식

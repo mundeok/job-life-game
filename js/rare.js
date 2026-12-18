@@ -154,7 +154,7 @@ function geniusStat() {
 const RW = (t, clue, e, msg, k) => ({ t, e: Object.assign({}, e, { clue }), msg, k });
 const RARE_WORK = {
   abroad: {
-    icon: '✈️', due: R => wkAge() >= R.abroadAge && wkAge() <= 45 && !S.wk.paused,
+    icon: '✈️', due: R => wkAge() >= R.abroadAge && wkAge() <= 45 && !S.wk.paused && !(typeof wpAbroad === 'function' && wpAbroad()),
     title: () => `${abroadPlace(S.wk.job)}에서 연락이 왔어요. "당신의 일을 봤어요. 우리와 2년 동안 함께 일해 보지 않을래요?"`,
     opts: () => [
       RW('"가 볼래요. 낯설어도 2년이면 많이 배울 거예요."', ['✈️ 2년', '🌏 낯선 곳'], { perf: 3, skill: 1, st: { inquiry: 2 }, life: { happy: 2, social: -2 } }, '짐을 싸서 떠났다. 첫 석 달은 말이 안 통해 손짓으로 일했다.', 'go'),

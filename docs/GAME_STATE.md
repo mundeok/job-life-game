@@ -100,6 +100,8 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `yaFirst` `yaIntern` `yaGrad` `vals` | yafirst.js 등 | 진로 준비 장면 |
 | `wp` `xp` `late` `works` `era` `cross` | workplace.js ~ crossroads.js | 일터, 경험 재활용, 뒤늦은 꿈, 대표작, 시대, 갈림길 |
 | `hireAge` | jobreal.js | 처음 일을 시작한 나이 |
+| `wk.rtAt` `wk.rtLuck` `wk.rtStart` `wk.rtTopLv` `wk.rtCurveSaid` `wk.rtPauseAge` | retire.js | 선수 은퇴 나이 계산(운 0~1·처음 뛴 나이·가장 높은 단계)과 은퇴한 나이 |
+| `wp[직업].bigDone` | workplace.js | 해외 빅리그 제안을 이미 받음(옮겼든 남았든) |
 
 ## 2-1. 빠른 진행 (fastplay.js, 2026-12-18)
 
@@ -156,7 +158,7 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `tk` `tkb` | jobtalk.js | 모교 진로 수업 |
 | `ss` `ssb` | sasu.js | 첫 사수 |
 | `gdb` `vl` `kp` | gradday.js, values.js, examfail.js | 졸업 앨범, 스무 살 가치, 퇴근 뒤 꿈 준비 |
-| `wp:0` `wp:1` `wpm` | workplace.js | 일터 장면, 일터 옮기기 |
+| `wp:0` `wp:1` `wpm` `wpb` | workplace.js | 일터 장면, 일터 옮기기, 해외 빅리그 이적 제안(운동선수) |
 | `xp` `lt` `sl` `wo` `er` `cr` | xpback ~ crossroads | 경험·뒤늦은 꿈·슬럼프·이름 짓기·시대·갈림길 |
 | `wk_bondCall` | bond.js | 오랜만에 옛 친구 생각(평소 장면으로 침) |
 | `wk_bondTogether` | bond2.js | 옛 친구와 두 직업을 합친 일 |

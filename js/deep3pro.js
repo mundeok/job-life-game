@@ -338,7 +338,8 @@ const SP_PLANS = [
   { k: 'mid', icon: '🤝', t: '팀 훈련엔 온 힘을 다하고, 쉬는 날엔 후배들과 슈팅 내기를 한다.', clue: ['👫 후배들', '😄 즐겁게'], st: { body: 1, care: 1, lead: 1 }, perf: 1, life: { social: 3 }, mentor: 1, story: '슈팅 내기에서 진 사람이 음료수를 샀다. 후배들이 나를 "형·언니"보다 "코치님"이라 불렀다.' },
   { k: 'mid', icon: '📼', t: '분석관과 함께 내 경기 영상을 다시 보며, 잘한 장면과 아쉬운 장면을 공책에 정리한다.', clue: ['📊 경기 분석', '📓 내 경기 공책'], st: { inquiry: 2, detail: 1 }, perf: 1, story: '공을 받기 전에 고개를 드는 횟수가 늘었다. 공책이 두 권째가 됐다.' },
   { k: 'mid', icon: '🧑‍🏫', t: '개인 코치에게 한 달에 두 번 자세를 교정받는다.', clue: ['💸 600만 원', '🔧 자세 교정'], st: { body: 2, detail: 2 }, perf: 2, cash: -6000000, story: '달릴 때 상체가 흔들리는 버릇을 고쳤다. 공 차는 소리가 달라졌다.' },
-  { k: 'mid', icon: '✈️', t: '해외 진출을 꿈꾸며 저녁마다 외국어 수업을 듣는다.', clue: ['🗣️ 외국어', '🕐 저녁 1시간'], st: { inquiry: 2, lead: 1 }, perf: 1, story: '외국인 동료와 처음으로 농담을 주고받았다.' },
+  { k: 'mid', icon: '✈️', t: '해외 진출을 꿈꾸며 저녁마다 외국어 수업을 듣는다.', clue: ['🗣️ 외국어', '🕐 저녁 1시간'], st: { inquiry: 2, lead: 1 }, perf: 1, noAbroad: 1, story: '외국인 동료와 처음으로 농담을 주고받았다.' },
+  { k: 'mid', icon: '🍽️', t: '저녁마다 그 나라 말 수업을 듣고, 주말엔 현지 동료 집에 초대받아 밥을 먹는다.', clue: ['🗣️ 그 나라 말', '👫 현지 동료'], st: { inquiry: 2, care: 1 }, perf: 1, life: { social: 3 }, onlyAbroad: 1, story: '동료 어머니가 만든 음식을 처음 먹어 봤다. 그 뒤로 라커룸 농담이 귀에 들어왔다.' },
   { k: 'rest', icon: '😴', t: '쉬는 날엔 휴대폰을 끄고 푹 잔다. 스트레칭과 마사지로 몸을 회복한다.', clue: ['🛌 푹 자기', '🧘 회복'], life: { health: 8, happy: 3 }, story: '다친 곳 없이 한 시즌을 마쳤다. 몸이 가볍다는 말을 처음 해 봤다.' },
   { k: 'rest', icon: '🧒', t: '쉬는 날엔 동네 어린이 축구 교실에서 아이들에게 공 차는 법을 가르친다.', clue: ['🧒 동네 아이들', '⚽ 재능 나눔'], st: { care: 2 }, life: { happy: 4, social: 4 }, vol: 1, story: '아이들이 내 이름을 부르며 달려왔다. 축구를 처음 좋아했던 마음이 떠올랐다.' },
   { k: 'rest', icon: '🥗', t: '구단 영양사와 식단을 짜고, 잠자는 시간과 몸무게를 매일 기록한다.', clue: ['🥗 식단', '📓 몸 기록'], st: { detail: 2 }, life: { health: 6 }, perf: 1, story: '야식을 끊고 일찍 잤다. 후반 막판에도 숨이 덜 찼다.' },
@@ -349,7 +350,8 @@ const SP_PLANS = [
 const spOn = () => proOn() && S.wk && !S.wk.paused && !S.wk.athDone2;
 function spDeal() {
   const w = S.wk, a = wkAge();
-  const ok = p => (!p.minAge || a >= p.minAge) && (!p.needKids || (w.kids && !w.kidOut));
+  const ab = typeof wpAbroad === 'function' && wpAbroad();
+  const ok = p => (!p.minAge || a >= p.minAge) && (!p.needKids || (w.kids && !w.kidOut)) && !(p.noAbroad && ab) && !(p.onlyAbroad && !ab);
   const last = w.spLast || [];
   const pickK = k => { const pool = SP_PLANS.map((p, i) => i).filter(i => SP_PLANS[i].k === k && ok(SP_PLANS[i])); const fresh = pool.filter(i => !last.includes(i)); return pick(fresh.length ? fresh : pool); };
   w.spOpts = ['push', 'mid', 'rest'].map(pickK);

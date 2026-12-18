@@ -78,3 +78,34 @@ wkChoose = (f => function (i) {
   }
   return f.apply(this, arguments);
 })(wkChoose);
+// 2026-12-18 선생님: "축구선수인데 사수 이야기?" → 선수(운동선수·프로게이머)는 "나를 챙겨 주는 선배 선수"·"신인"·"훈련"으로
+const SS_SPORT = [
+  ['나에게 일을 하나하나 가르쳐 줄 "사수"(일을 맡아 가르쳐 주는 선배) ', '숙소와 훈련장에서 나를 챙겨 줄 '], ['선배가 생겼어요', '선배 선수가 생겼어요'],
+  ['모르는 건 그 자리에서 묻고, 대답을 수첩에 꼼꼼히 적는다', '모르는 건 훈련 중에 바로 묻고, 숙소에 돌아와 훈련 노트에 꼼꼼히 적는다'],
+  ['선배가 일하는 모습을', '선배가 훈련하는 모습을'], ['점심마다 선배가 이 일을 하게 된 이야기를 듣는다', '밥 먹을 때마다 선배가 프로 선수가 된 이야기를 듣는다'],
+  ['수첩이 한 달 만에', '훈련 노트가 한 달 만에'], ['처음엔 손이 느렸지만', '처음엔 몸이 따라가지 못했지만'],
+  ['내 수첩을 날마다', '내 훈련 노트를 날마다'], ['점심마다 자기 신입 때', '밥 먹을 때마다 자기 신인 때'],
+  ['이제 나도 사수가 됐어요!', '이제 나도 후배를 챙기는 선배 선수가 됐어요!'], ['첫 출근을 해서', '첫 훈련에 나와서'],
+  ['→ 내 사수 →', '→ 내 선배 →'], ['내 사수 ', '나를 챙겨 준 '], ['질문 수첩', '훈련 노트'], ['점심 자리에서', '밥 자리에서'],
+  ['사수 노하우', '후배 챙기는 법'], ['드디어 네가 사수구나', '드디어 네가 선배구나'], ['팀 모두가 그 종이를 썼어요', '후배들이 모두 그 종이를 돌려 봤어요'],
+  ['헷갈렸던 것부터', '헷갈렸던 팀 전술과 숙소 규칙부터'], ['신입', '신인'],
+];
+function ssIsSport(jid) { return jid === 'athlete' || jid === 'gamer'; }
+function ssSportFix(d, jid) {
+  if (!d || !ssIsSport(jid)) return d;
+  const fx = s => { let o = String(s); for (const [a, b] of SS_SPORT) o = o.split(a).join(b); return o; };
+  return Object.assign({}, d, { title: fx(d.title), tag: d.tag && fx(d.tag), choices: d.choices.map(c => Object.assign({}, c, { t: fx(c.t), msg: c.msg && fx(c.msg) })) });
+}
+ssSeedDef = (f => function () { const d = f.apply(this, arguments), P = ssS(); d.title = d.title.replace(/「경기 출전」부터|「[^」]*」부터/, m => P && ssIsSport(P.jid) ? '팀 훈련 순서부터' : m); return ssSportFix(d, P && P.jid); })(ssSeedDef);
+ssBackDef = (f => function () { return ssSportFix(f.apply(this, arguments), S.wk && S.wk.job); })(ssBackDef);
+// 피드 기록 말도 선수답게
+wkChoose = (f => function () {
+  const n = S.log.length, r = f.apply(this, arguments), w = S.wk;
+  if (w && ssIsSport(w.job)) for (let i = n; i < S.log.length; i++) S.log[i].t = S.log[i].t.replace('첫 사수', '나를 챙겨 줄 선배 선수').replace('처음으로 신입의 사수가 됨', '처음으로 후배를 챙기는 선배가 됨');
+  return r;
+})(wkChoose);
+yaChoose = (f => function () {
+  const n = S.log.length, r = f.apply(this, arguments), y = S.ya;
+  if (y && ssIsSport(y.job)) for (let i = n; i < S.log.length; i++) S.log[i].t = S.log[i].t.replace('첫 사수', '나를 챙겨 줄 선배 선수');
+  return r;
+})(yaChoose);

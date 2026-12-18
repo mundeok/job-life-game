@@ -75,7 +75,7 @@ for (const st of ['school', 'prepare', 'work', 'retired']) {
 }
 P('');
 // 직업 생활 턴 구성
-const BIG = /^w:(pk|pkb|sl|cr|er|lt|xp|wo|vl|tk|tkb|fp|fpb|ss|ssb|gdb|kp|cb|echo|rv|wp|wpm)\b/;
+const BIG = /^w:(pk|pkb|sl|cr|er|lt|xp|wo|vl|tk|tkb|fp|fpb|ss|ssb|gdb|kp|cb|echo|rv|wp|wpm|wpb)\b/;
 const wkEv = G.map(g => g.seq.filter(([s, e]) => s === 'work' && e.startsWith('w:')).map(([, e]) => e));
 P(`## 5. 직업 생활 장면 구성`);
 P(`- 한 판 직업 생활 장면 평균 ${r1(avg(wkEv.map(a => a.length)))}개 중 "꼭 나오도록 만든 큰 장면"(가장 높은 곳·슬럼프·갈림길·시대·뒤늦은 꿈·경험·대표작·가치·모교·첫 월급·사수·졸업 앨범·역전·어릴 적 선택·라이벌·일터) ${r1(avg(wkEv.map(a => a.filter(e => BIG.test(e)).length)))}개, 평소 장면 ${r1(avg(wkEv.map(a => a.filter(e => !BIG.test(e)).length)))}개.`);

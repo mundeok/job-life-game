@@ -13,8 +13,8 @@ const BOND_KIND = {
   friend: { label: '어릴 적 친구', icon: '🧒' },
   desk: { label: '1학년 첫 짝꿍', icon: '✏️' },
   rival: { label: '같은 꿈 라이벌', icon: '🏁' },
-  sasu: { label: '첫 사수 선배', icon: '🧑‍🏫' },
-  junior: { label: '내가 가르친 신입', icon: '🌱' },
+  sasu: { get label() { return (typeof ssIsSport === 'function' && S && S.sasu && ssIsSport(S.sasu.jid)) ? '나를 챙겨 준 선배 선수' : '첫 사수 선배'; }, icon: '🧑‍🏫' },
+  junior: { get label() { return (typeof ssIsSport === 'function' && S && S.sasu && ssIsSport(S.sasu.jid)) ? '내가 챙긴 후배 선수' : '내가 가르친 신입'; }, icon: '🌱' },
 };
 function bondS() { return S.bond || (S.bond = { p: {}, order: [], made: false, calls: 0, meet: null }); }
 function bondHash(t) { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
@@ -43,8 +43,8 @@ function bondSync() {
     const R = S.rival, p = bondAdd('rv', { kind: 'rival', name: R.name, since: (R.picks[0] && R.picks[0].age) || 12, how: `${job(R.job) ? job(R.job).name : '같은'} 꿈을 꾸다 대회에서 만났어요`, dream: R.job });
     p.close = Math.min(95, 45 + R.picks.length * 8);
   }
-  if (S.sasu && S.sasu.k != null) bondAdd('ss', { kind: 'sasu', name: S.sasu.name, since: S.sasu.age, how: '처음 일을 배울 때 곁에 있어 준 선배예요', job: S.sasu.jid, close: 55, older: 6 });
-  if (S.sasu && S.sasu.back && S.sasu.rk) bondAdd('jr', { kind: 'junior', name: S.sasu.rk, since: bondNowAge(), how: '내가 사수가 되어 처음 가르친 신입이에요', job: S.wk && S.wk.job, close: 50, older: -8 });
+  if (S.sasu && S.sasu.k != null) bondAdd('ss', { kind: 'sasu', name: S.sasu.name, since: S.sasu.age, how: (typeof ssIsSport === 'function' && S && S.sasu && ssIsSport(S.sasu.jid)) ? '프로 첫해 숙소와 훈련장에서 나를 챙겨 준 선배예요' : '처음 일을 배울 때 곁에 있어 준 선배예요', job: S.sasu.jid, close: 55, older: 6 });
+  if (S.sasu && S.sasu.back && S.sasu.rk) bondAdd('jr', { kind: 'junior', name: S.sasu.rk, since: bondNowAge(), how: (typeof ssIsSport === 'function' && S && S.sasu && ssIsSport(S.sasu.jid)) ? '내가 선배가 되어 처음 챙긴 신인 후배예요' : '내가 사수가 되어 처음 가르친 신입이에요', job: S.wk && S.wk.job, close: 50, older: -8 });
 }
 function bondClose(p) { return p.fi != null && S.friends[p.fi] ? S.friends[p.fi].score : p.close; }
 

@@ -166,7 +166,7 @@ const OPP_ATHLETE = ['athlete', 'gamer'];
   WK_OPP.push(
     { id: 'o_allstar', name: '올스타전에 뽑혔어요', icon: '⭐', age: [24, 36], fit: (j, id) => OPP_ATHLETE.includes(id), perf: 3, st: { lead: 1, body: 1 }, life: { happy: 6 }, get story() { return S.wk.job === 'gamer' ? '팬 투표로 올스타전에 나갔다. 팬들과 함께 웃은 하루였다.' : '팬 투표로 올스타전에 나갔다. 경기장에서 내 이름이 크게 울렸다.'; } },
     { id: 'o_charity', name: '자선 경기·어린이 교실 열기', icon: '🤗', age: [24, 40], fit: (j, id) => OPP_ATHLETE.includes(id), st: { care: 2 }, vol: 1, life: { happy: 4, social: 3 }, get story() { return S.wk.job === 'gamer' ? '어린이 게임 교실을 열어 "규칙 지키며 즐기기"를 알려 줬다.' : '동네 아이들과 무료 교실을 열었다. 한 아이가 "저도 선수 될래요!" 했다.'; } },
-    { id: 'o_abroad', name: '해외 팀 단기 이적 제안', icon: '🛫', age: [24, 32], fit: (j, id) => OPP_ATHLETE.includes(id), perf: 2, st: { inquiry: 2 }, life: { social: -3 }, story: '해외 팀에서 한 시즌을 뛰었다. 말은 서툴렀지만 새로운 전술을 배웠다.' },
+    { id: 'o_abroad', name: '해외 팀 단기 이적 제안', icon: '🛫', age: [24, 32], fit: (j, id) => OPP_ATHLETE.includes(id) && !(typeof wpAbroad === 'function' && wpAbroad()), perf: 2, st: { inquiry: 2 }, life: { social: -3 }, story: '해외 팀에서 한 시즌을 뛰었다. 말은 서툴렀지만 새로운 전술을 배웠다.' },
   );
 })();
 

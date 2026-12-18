@@ -180,7 +180,7 @@ wkProjPick = (f => function () {
     if (w.level >= 2) own = own.filter(n => n !== '국가대표 선발전');
     own = own.concat(S.flags && S.flags.sportBaseball ? ['시즌 3할 타율 도전'] : S.flags && S.flags.sportSoccer ? ['시즌 10골 도전'] : []).filter(n => !done.includes(n));
   }
-  const pool = shuffle(own).slice(0, 1).concat(shuffle(more.filter(([lv, n]) => w.level >= lv && !done.includes(n)).map(x => x[1])));
+  const pool = shuffle(own).slice(0, 1).concat(shuffle(more.filter(([lv, n]) => w.level >= lv && !done.includes(n) && !(n.includes('해외') && typeof wpAbroad === 'function' && wpAbroad())).map(x => x[1])));
   const out = pool.slice(0, 2);
   return out.length ? out : ['시즌 우승 도전'];
 })(wkProjPick);

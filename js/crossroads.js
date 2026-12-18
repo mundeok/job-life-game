@@ -36,7 +36,7 @@ function crDue() {
 function crDef() {
   const w = S.wk, C = crS();
   if (C.k && C.pick != null) return crBackDef();
-  if (!C.k) { C.k = pick(CR_KEYS); C.friend = pick(FRIEND_NAMES); }
+  if (!C.k) { C.k = pick(CR_KEYS.filter(k => k !== 'abroad' || !(typeof wpAbroad === 'function' && wpAbroad()))); C.friend = pick(FRIEND_NAMES); }
   const O = CR[C.k];
   const opts = [['yes', O.yes], ['part', O.part], ['no', O.no]];
   return { icon: O.icon, tag: '🛤️ 인생 중반의 큰 갈림길 · 정답은 없어요', title: `${crFill(O.title(C.friend))} 어떻게 할까요?`,

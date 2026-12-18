@@ -17,9 +17,14 @@ const WP_SRC = {
     '큰 구단 스카우트가 오늘 경기를 보러 왔대요~평소처럼 팀을 위해 뛴다^우리 팀이 이겼다. 스카우트 수첩에 "팀을 살리는 선수"라고 적혔다고 들었다.^st.care:2,st.lead:1~나를 보여 줄 개인기를 아낌없이 쓴다^화려한 드리블 영상이 퍼졌다. 동료 하나가 "나한테도 패스 좀" 하며 웃었다.^st.creative:2,life.happy:2',
   ],
   athlete3: [
-    '✈️|해외 리그|말이 다른 나라에서 새로운 축구·야구를 배워요.|💰 연봉이 많아요~🗣️ 말이 달라요~🌍 새로운 방식을 배워요|1.2|inquiry:1,body:1|social:-1|0|말이 안 통해 혼자 밥을 먹는 날이 있었다. 대신 경기장에서는 공 하나로 다 통했다.',
+    '✈️|해외 작은 팀 (2부 리그)|다른 나라 2부 리그의 작은 팀이에요. 외국인 신인은 보통 이런 팀에서 시작해요.|💰 연봉이 적어요~🗣️ 말도 음식도 낯설어요~👀 잘하면 큰 팀 눈에 띄어요|0.7|inquiry:1,body:1|social:-1,happy:-1|0|숙소 앞 작은 가게에서 장을 봐 혼자 밥을 지어 먹었다. 관중석은 반도 차지 않았지만, 경기마다 큰 구단 스카우트가 한두 명씩 와 있었다.',
     '동료들이 하는 말이 하나도 안 들려요. 작전 시간이 막막해요~매일 저녁 그 나라 말을 배우러 다닌다^반년 뒤 동료들 농담에 같이 웃었다. 작전도 귀에 들어왔다.^st.inquiry:2,life.social:3~훈련이 끝나면 남아서 동료들과 미니 게임을 한다^말은 서툴러도 패스로 통했다. 동료가 나를 "형제"라고 불렀다.^st.body:2,life.social:2',
-    '고향 아이들이 "우리도 그 경기장 가 보고 싶어요" 하고 영상 편지를 보냈어요~구단에 부탁해 아이들을 경기장에 초대한다^비행기에서 내린 아이들 눈이 동그래졌다. 경기 끝나고 함께 사진을 찍었다.^st.care:2,life.happy:4~그 나라 경기장을 구석구석 찍어 영상 답장을 보낸다^내 영상이 아이들 반 진로 수업에서 틀어졌다고 했다.^st.creative:2,life.happy:2',
+    '구단 버스로 6시간 걸리는 원정 경기, 몸이 무거워요. 그런데 오늘 1부 리그 스카우트가 온대요~버스에서 푹 자고 평소 하던 대로 뛴다^실수 없이 90분을 뛰었다. 스카우트 수첩에 "꾸준함"이라는 말이 적혔다고 들었다.^st.detail:2,perf:2~고향 아이들 영상 편지를 보며 힘을 낸다^"형, 우리도 응원해요!" 영상을 보고 그라운드에 나섰다. 끝까지 가장 많이 뛰었다.^st.body:2,life.happy:3',
+  ],
+  athlete4: [
+    '🌍|해외 빅리그 구단|세계적인 선수들이 모인 큰 리그의 구단이에요. 몇 해 동안 활약해야 제안이 와요.|💰 연봉이 아주 많아요~👥 세계적인 선수들과 자리 다툼~📺 전 세계가 봐요|2.0|body:1,inquiry:1|happy:-1,social:-1|1|매 경기 수만 명이 지켜봤다. 한 번 실수하면 다음 경기는 벤치였다. 그래도 세계 최고 선수들과 같은 훈련장을 썼다.',
+    '첫 경기, 세계적인 공격수가 내 앞에 서 있어요. 관중 함성에 내 목소리도 안 들려요~겁먹지 말고 한국에서 하던 대로 몸싸움부터 부딪친다^첫 몸싸움에서 밀리지 않자 상대가 눈을 크게 떴다. 현지 신문에 내 사진이 실렸다.^st.body:2,perf:2~동료 주장에게 "어디로 움직일까?" 하고 손짓으로 묻는다^주장이 웃으며 자리를 가리켰다. 그 뒤로 주장은 경기마다 나를 먼저 찾았다.^st.care:2,life.social:3',
+    '한국 방송국에서 "고향 아이들에게 한마디" 인터뷰를 하자고 해요~처음 해외 작은 팀에서 고생한 이야기를 솔직하게 한다^"처음부터 큰 무대는 없었어요." 이 말이 아이들 진로 수업 자료가 됐다.^st.care:2,life.happy:3~그 나라 말로 고향 팬들에게 인사하는 영상을 찍는다^현지 팬들도 그 영상을 퍼 날랐다. 두 나라 팬이 함께 생겼다.^st.inquiry:2,life.social:2',
   ],
   chef: [
     '🏨|호텔 주방|큰 주방에서 정해진 레시피를 정확하게 익혀요.|💰 월급이 조금 많아요~📏 레시피가 정해져 있어요~👨‍🍳 선배가 많아요|1.1|detail:2|happy:-1,health:-1|0|새벽 5시에 출근해 소스 하나도 정해진 맛대로 만들었다. 손이 저절로 정확해졌다.',
@@ -104,7 +109,7 @@ for (const key in WP_SRC) {
   const [icon, name, desc, clues, pay, st, life, perf, hard] = head.split('|');
   const [lo, hi] = pay.split('-').map(Number);
   const ev = [ev1, ev2].map(s => { const [title, ...cs] = s.split('~'); return { title, choices: cs.map(c => { const [t, msg, e] = c.split('^'); return { t, msg, e: wpParseE(e) }; }) }; });
-  (WP[jid] = WP[jid] || []).push({ icon, name, desc, clues: clues.split('~'), lo, hi: hi || lo, st: wpParseKV(st), life: wpParseKV(life), perf: +perf || 0, hard, ev, cost: name.includes('창업') ? 30000000 : 0 });
+  (WP[jid] = WP[jid] || []).push({ icon, name, desc, clues: clues.split('~'), lo, hi: hi || lo, st: wpParseKV(st), life: wpParseKV(life), perf: +perf || 0, hard, ev, cost: name.includes('창업') ? 30000000 : 0, later: name.includes('빅리그') });
 }
 function wpAll() { return S.wp || (S.wp = {}); }
 function wpCur() { const jid = wpJobNow(); return jid && wpAll()[jid] ? wpAll()[jid] : null; }
@@ -120,12 +125,14 @@ function wpBat(t) { const c = String(t).charCodeAt(String(t).length - 1); return
 function wpWord(jid) { return jid === 'athlete' ? '어느 구단에서 뛸까요?' : jid === 'teacher' ? '어느 학교에서 가르칠까요?' : jid === 'chef' ? '어느 주방에서 일할까요?' : jid === 'webtoon' ? '어디에서 연재할까요?' : '어디에서 게임을 만들까요?'; }
 function wpPickHtml(move) {
   const jid = wpJobNow(), j = wjob(jid), cur = wpCur();
-  const list = (WP[jid] || []).map((p, k) => ({ p, k })).filter(x => !move || x.k !== cur.k);
+  const big = move === 'big';
+  const list = (WP[jid] || []).map((p, k) => ({ p, k })).filter(x => big ? x.p.later : (!move || x.k !== cur.k) && (!x.p.later || (move && wpBigOk())));
+  const later = !big && (WP[jid] || []).find(p => p.later && !list.some(x => x.p === p));
   return `<div class="card event-card"><div class="ic">${j.icon}</div>
-    <h2>${move ? `다른 일터로 옮길 기회가 왔어요. 지금 「${wpPlace(jid, cur.k).name}」에서 ${cur.n || 0}년 넘게 일했어요.` : `같은 ${j.name}${wpBat(j.name) ? '이어도' : '여도'} 일하는 곳에 따라 하루가 달라요. ${wpWord(jid)}`}</h2>
-    <p class="muted">일터마다 월급·시간·사람·배울 것이 달라요. 고른 뒤에 무엇이 자랐는지 알려 줄게요.</p>
+    <h2>${big ? `몇 해 동안의 활약을 지켜본 ${WP[jid].find(p => p.later).name}에서 연락이 왔어요! 「${wpPlace(jid, cur.k).name}」에서 ${cur.n || 0}년째, 이제 세계 무대예요.` : move ? `다른 일터로 옮길 기회가 왔어요. 지금 「${wpPlace(jid, cur.k).name}」에서 ${cur.n || 0}년 넘게 일했어요.` : `같은 ${j.name}${wpBat(j.name) ? '이어도' : '여도'} 일하는 곳에 따라 하루가 달라요. ${wpWord(jid)}`}</h2>
+    <p class="muted">일터마다 월급·시간·사람·배울 것이 달라요. 고른 뒤에 무엇이 자랐는지 알려 줄게요.${later ? `<br>${later.icon} ${later.name}은 처음부터 갈 수 없어요. 몇 해 동안 활약하면 제안이 와요.` : ''}</p>
     <div class="answer-list">${list.map(({ p, k }) => `<button class="choice" data-a="${move ? 'wpMove' : 'wpPick'}" data-v="${k}"><b>${p.icon} ${p.name}</b><small style="display:block">${p.desc}</small><small style="display:block;color:var(--brand)">${p.clues.join(' · ')}</small></button>`).join('')}
-    ${move ? `<button class="choice" data-a="wpMove" data-v="stay"><b>🏠 지금 일터에 남는다</b><small style="display:block">익숙한 사람들과 하던 일을 더 깊게 해요.</small></button>` : ''}</div></div>`;
+    ${move ? `<button class="choice" data-a="wpMove" data-v="${big ? 'stayBig' : 'stay'}"><b>🏠 지금 일터에 남는다</b><small style="display:block">익숙한 사람들과 하던 일을 더 깊게 해요.</small></button>` : ''}</div></div>`;
 }
 function wpSet(jid, k, how) {
   const p = wpPlace(jid, k), age = S.wk ? wkAge() : yaAge(), old = wpAll()[jid];
@@ -140,12 +147,19 @@ function wpSet(jid, k, how) {
 ACTIONS.wpPick = v => { const jid = wpJobNow(); if (!jid || wpAll()[jid]) return; wpSet(jid, +v, '일터를 고름'); save(); render(); };
 ACTIONS.wpMove = v => {
   const jid = wpJobNow(), cur = wpCur(); if (!cur) return;
-  cur.moveDone = true;
+  if (v === 'stayBig') {
+    cur.bigDone = true; addLife('happy', 2); addLife('social', 2);
+    S.log.push({ age: wkAge(), t: `🏠 해외 빅리그 제안을 받았지만 ${wpPlace(jid, cur.k).name}에 남음` });
+    UI.choiceReply = `🏠 고마운 제안이었지만 남기로 했어요. 동료와 팬들이 "제안받은 선수가 우리 팀에 있다"며 자랑했어요.`;
+    S.wk.ev = null; return wkEndTurn();
+  }
+  if (WP[jid][+v] && WP[jid][+v].later) cur.bigDone = true;
+  if (S.wk.ev !== 'wpb') cur.moveDone = true;
   if (v === 'stay') {
     cur.stayed = true; addLife('social', 3); addStat(wjob(jid).main, 2);
     S.log.push({ age: wkAge(), t: `🏠 ${wpPlace(jid, cur.k).name}에 남기로 함` });
     UI.choiceReply = `🏠 남기로 했어요. 오래 함께한 사람들이 "역시 너야" 하고 웃었어요.`;
-  } else { wpSet(jid, +v, '일터를 옮김'); wpAll()[jid].moveDone = true; w_payNote(); }
+  } else { const md = cur.moveDone; wpSet(jid, +v, WP[jid][+v].later ? '해외 빅리그로 이적' : '일터를 옮김'); Object.assign(wpAll()[jid], { moveDone: md, bigDone: cur.bigDone }); w_payNote(); }
   S.wk.ev = null; wkEndTurn();
 };
 function w_payNote() { /* 옮긴 첫해는 적응: 성과 조금 덜 */ if (S.wk) S.wk.perf = Math.max(0, S.wk.perf - 1); }
@@ -192,11 +206,19 @@ if (typeof wkMonthPay === 'function') wkMonthPay = (f => function () {
   const m = f.apply(this, arguments), c = wpCur(); if (!m || !c) return m;
   const p = wpPlace(wpJobNow(), c.k); return Math.round(m * (p.lo + p.hi) / 2 / 10000) * 10000;
 })(wkMonthPay);
+// 해외 빅리그는 처음엔 못 고르고, 몇 해 활약한 뒤에만 제안이 온다(2026-12-18 선생님: 처음부터 해외 리그는 비현실적)
+// 국가대표(단계 2) 이상이거나, 해외 작은 팀에서 주전(단계 1)이 되면 열린다.
+function wpBigOk() {
+  const w = S.wk, c = wpCur(); if (!w || !c || c.bigDone) return false;
+  const big = (WP[w.job] || []).findIndex(p => p.later); if (big < 0 || c.k === big) return false;
+  return w.level >= 2 || (w.level >= 1 && (WP[w.job][c.k].name || '').includes('해외'));
+}
 // 일터에서만 생기는 장면 2개, 그리고 일터를 옮길 기회
 function wpDue() {
   const w = S.wk, c = wpCur(); if (!w || w.paused || !c || w.ev === 'second') return null;
   if (!c.ev[0] && c.n >= 2) return 'wp:0';
   if (c.ev[0] && !c.ev[1] && c.n >= 4) return 'wp:1';
+  if (wpBigOk() && !c.bigDone && c.n >= 2 && wkAge() <= 31) return 'wpb';
   if (c.ev[1] && !c.moveDone && c.n >= 5 && wkAge() <= 50 && (WP[w.job] || []).length > 1) return 'wpm';
   return null;
 }
@@ -227,6 +249,7 @@ wkChoose = (f => function (i) {
 PHASES.wkEvent = (f => function () {
   const w = S.wk;
   if (w && w.ev === 'wpm') return wpPickHtml(true);
+  if (w && w.ev === 'wpb') return wpPickHtml('big');
   return f.apply(this, arguments);
 })(PHASES.wkEvent);
 // 인생 요약 카드에 일한 곳
@@ -236,3 +259,10 @@ lifeSummaryCard = (f => function () {
   if (!rows.length) return h;
   return h.replace('<div class="ls-rows">', `<div class="ls-rows"><div class="ls-row"><span>🏢 일한 곳</span><b>${rows.join(' / ')}</b></div>`);
 })(lifeSummaryCard);
+// 지금 다른 나라에서 일하는 중인지(해외 작은 팀·해외 빅리그·해외 한국학교, 해외 테스트로 간 프로 구단).
+// 이미 해외에 있으면 "해외 진출을 꿈꾸며"·해외 단기 이적·해외 제안 같은 카드는 나오지 않는다.
+function wpAbroad() {
+  const c = wpCur();
+  if (c && (wpPlace(wpJobNow(), c.k).name || '').includes('해외')) return true;
+  return !!(S.pro && S.pro.club === 'abroad' && wpJobNow() === 'athlete');
+}
