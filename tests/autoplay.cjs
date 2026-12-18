@@ -147,7 +147,7 @@ function pageSummary() {
     rare: S.rare && S.rare.got ? S.rare.got.join(',') : '', rival: S.rival ? S.rival.picks : null,
     backs: (S.backs || []).length, era: S.era ? S.era.list : null, cross: S.cross ? S.cross.kind || S.cross.k || null : null,
     wp: S.wp ? Object.keys(S.wp).map(j => j + ':' + (S.wp[j].hist || [S.wp[j].k]).join('>')) : [], late: S.late ? S.late.end || null : null,
-    slump: !!(S.flags && S.flags.slumpDone), retireAt: (S.wk && S.wk.rtAt) || (S.pro && S.pro.retired) || null, sport: S.flags ? (S.flags.sportBaseball ? 'baseball' : S.flags.sportSoccer ? 'soccer' : '') : '', comeback: S.cb ? S.cb.end != null : false, goal2: r.goal2 || null,
+    slump: !!(S.flags && S.flags.slumpDone), retireAt: (S.wk && S.wk.rtAt) || (S.pro && S.pro.retired) || null, rtBase: S.rt ? S.rt.base || 60 : null, jrMore: S.wk ? S.wk.jrMore || 0 : 0, lastJob: S.wk ? S.wk.job : null, sport: S.flags ? (S.flags.sportBaseball ? 'baseball' : S.flags.sportSoccer ? 'soccer' : '') : '', comeback: S.cb ? S.cb.end != null : false, goal2: r.goal2 || null,
     friends: (S.friends || []).map(f => ({ score: f.score, job: f.job || null, moved: !!f.moved })), prog: typeof lifeProgress === 'function' ? lifeProgress() : null,
     bond: S.bond ? { n: S.bond.order.length, news: S.bond.order.reduce((a, k) => a + S.bond.p[k].life.filter(x => !x.me).length, 0), calls: S.bond.calls, meet: S.bond.meet ? S.bond.meet.n : 0, kinds: S.bond.order.map(k => S.bond.p[k].kind).join(','), together: S.bond.together ? S.bond.together.k : null, with: S.rt && S.rt.goal2 ? S.rt.goal2.with || null : null, withEnd: S.rt && S.rt.goal2 ? S.rt.goal2.withEnd || null : null } : null,
   };

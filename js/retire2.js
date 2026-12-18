@@ -67,7 +67,7 @@ rtStartTurn = (f => function () {
 PHASES.rtGoal = function () {
   const r = S.rt, G = r.goal2;
   if (!G) {
-    return `<div class="card event-card"><div class="back-tag">🌳 인생 2막</div><div class="ic">🌳</div><h2>60살, 일을 마쳤어요. 앞으로 꼭 해 보고 싶은 일 하나를 골라요.</h2>
+    return `<div class="card event-card"><div class="back-tag">🌳 인생 2막</div><div class="ic">🌳</div><h2>${r.base || 60}살, 일을 마쳤어요. 앞으로 꼭 해 보고 싶은 일 하나를 골라요.</h2>
       <p class="muted">고른 일은 은퇴 후 내내 이어지고, 몇 해마다 새 장면이 열려요.</p>
       <div class="answer-list">${(r.rgOffer || Object.keys(RG).slice(0, 4)).map(k => `<button class="choice" data-a="rgPick" data-v="${k}">${RG[k].icon} ${rgFill(RG[k].name)}</button>`).join('')}</div></div>`;
   }
@@ -100,7 +100,7 @@ Object.assign(ACTIONS, {
       G.end = c[3];
       S.log.push({ age: rtAge(), t: `🌳 인생 2막 마무리: ${G.end}` });
       (S.shine = S.shine || []).push({ age: rtAge(), icon: g.icon, t: G.end });
-      if (typeof moment === 'function') moment(g.icon, `인생 2막: ${G.end}`, `${rgFill(g.name)}. 60살에 시작한 꿈을 끝까지 이어 갔어요.`);
+      if (typeof moment === 'function') moment(g.icon, `인생 2막: ${G.end}`, `${rgFill(g.name)}. ${S.rt.base || 60}살에 시작한 꿈을 끝까지 이어 갔어요.`);
     }
     save(); render();
   },

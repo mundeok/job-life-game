@@ -8,7 +8,9 @@ const wkAgeAt = t => t < 10 ? 26 + t : 36 + (t - 10) * 2;
 const wkAge = () => wkAgeAt(S.wk.t);
 const wkYrs = () => S.wk && S.wk.t < 10 ? 1 : 2;
 const wkSpan = () => wkYrs() === 1 ? `${wkAge()}살` : `${wkAge()}~${wkAge() + 1}살`;
-const rtAge = () => 60 + S.rt.t * 3;
+// 은퇴한 나이(base)부터 81살 무렵까지 8턴(2026-12-18: 직업마다 정년이 달라 base가 56~70살, 60살이면 3년 = 1턴)
+const rtAgeAt = t => Math.round(((S.rt && S.rt.base) || 60) + t * ((S.rt && S.rt.step) || 3));
+const rtAge = () => rtAgeAt(S.rt.t);
 const OFFICE = { id: 'office', name: '회사원', icon: '🏢', main: 'detail', sub: 'lead', road: ['', '', '', '', '회사 입사'] };
 const wjob = id => id === 'office' ? OFFICE : (typeof SIDE_JOBS !== 'undefined' && SIDE_JOBS[id]) || job(id);
 
@@ -211,7 +213,7 @@ function wkStartTurn() {
   if (w.paused) { S.rep.stories.push('🏡 일을 쉬며 아이를 돌봤다.'); }
   w.proj = null;
   w.evFriend = activeFriends().length ? pick(activeFriends()) : 0;
-  if (!w.paused && w.t % 3 === 1 && typeof WK_PROJECT !== 'undefined' && WK_PROJECT[w.job]) { w.projOpts = typeof wkProjPick === 'function' ? wkProjPick() : WK_PROJECT[w.job]; S.phase = 'wkProject'; save(); render(); return; }
+  if (!w.paused && w.t % 3 === 1 && w.t < WK_TURNS && typeof WK_PROJECT !== 'undefined' && WK_PROJECT[w.job]) { w.projOpts = typeof wkProjPick === 'function' ? wkProjPick() : WK_PROJECT[w.job]; S.phase = 'wkProject'; save(); render(); return; }
   wkDeal();
 }
 function wkDeal() {
@@ -481,9 +483,10 @@ const RT_EVENTS = [
 function startRetire() {
   S.stats60 = Object.assign({}, S.stats);
   const w = S.wk;
-  S.rt = { t: 0, done: [], give: 0, second: null, learn: 0, vol: 0, hometown: false, mentorBack: 0, student: 0 };
-  S.log.push({ age: 60, t: `🎊 ${wkTitle()}(으)로 은퇴` });
-  flash('은퇴 후', '60살', '새로운 시작');
+  const base = Math.max(50, Math.min(74, w.t >= 1 ? wkAge() : 60)), step = base === 60 ? 3 : (81 - base) / 7;
+  S.rt = { t: 0, done: [], give: 0, second: null, learn: 0, vol: 0, hometown: false, mentorBack: 0, student: 0, base, step };
+  S.log.push({ age: base, t: `🎊 ${wkTitle()}(으)로 은퇴` });
+  flash('은퇴 후', `${base}살`, '새로운 시작');
   S.phase = 'rtIntro'; save(); render();
 }
 function rtStartTurn() {
@@ -575,7 +578,7 @@ hud = function () {
   const w = S.wk;
   const lv = w.paused ? '육아 중' : wkLevelName(), jn = wjob(w.job || 'office').name;
   const label = inRt ? `은퇴 후 · ${jn} 출신` : `직업 생활 · ${jn}${lv !== jn ? ` · ${lv}` : ''}`;
-  const prog = inRt ? `${Math.min(S.rt.t + 1, RT_TURNS)} / ${RT_TURNS}` : `${w.t + 1} / ${WK_TURNS}`;
+  const prog = inRt ? `${Math.min(S.rt.t + 1, RT_TURNS)} / ${RT_TURNS}` : `${Math.min(w.t + 1, WK_TURNS)} / ${WK_TURNS}`;
   const perfBar = !inRt && w.job && w.level < 3 ? `<div class="dream-mini"><small>📈 다음 목표: ${wkNextName()}</small><div class="progress"><b style="width:${Math.min(100, Math.round(w.perf / WK_PERF[w.level] * 100))}%"></b></div></div>` : '<div class="dream-mini"></div>';
   return `<header class="hud">
     <div class="avatar">${age >= 60 ? '🧓' : '🧑‍💼'}</div>
@@ -639,13 +642,13 @@ Object.assign(PHASES, {
   },
   rtIntro() {
     const w = S.wk;
-    return `<div class="card event-card"><div class="ic">🎊</div><h2>60살, ${wjob(w.job).name}(으)로 일한 시간을 마치고 은퇴했어요</h2>
+    return `<div class="card event-card"><div class="ic">🎊</div><h2>${S.rt.base || 60}살, ${wjob(w.job).name}(으)로 일한 시간을 마치고 은퇴했어요</h2>
       <p>${w.years[w.job] || 2}년 동안 ${wjob(w.job).name}(으)로 일했어요. 이제 3년에 한 번씩, 하고 싶었던 일을 골라요. 건강할수록 더 많은 일을 할 수 있어요.</p>
       <button class="btn orange" data-a="rtGo">은퇴 후의 삶 시작 ▶</button></div>`;
   },
   rtPlan() {
     const r = S.rt, en = rtEnergy(), sel = UI.rtPick || [];
-    return `<div class="card"><h2>${rtAge()}~${rtAge() + 2}살 · 은퇴 후</h2><p class="muted">${en}개를 골라요. (건강할수록 많이 고를 수 있어요)</p>
+    return `<div class="card"><h2>${rtAge()}~${rtAgeAt(r.t + 1) - 1}살 · 은퇴 후</h2><p class="muted">${en}개를 골라요. (건강할수록 많이 고를 수 있어요)</p>
       <div class="choice-grid">${r.hand.map(id => { const d = RT_CARDS.find(c => c.id === id), on = sel.includes(id);
         return `<button class="choice ${on ? 'on' : ''}" data-a="rtPick" data-v="${id}"><span class="ic">${d.icon}</span>${d.name}<small style="display:block" class="muted">${lifeChips(d)}</small></button>`; }).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn orange" data-a="rtPlanGo" ${sel.length >= Math.min(en, r.hand.length) ? '' : 'disabled'}>${sel.length < Math.min(en, r.hand.length) ? `${Math.min(en, r.hand.length) - sel.length}개 더 골라요` : '3년 보내기 ▶'}</button></div></div>`;
@@ -738,5 +741,5 @@ function lifeEndCard() {
     <div>${jobsTxt}</div>
     <div>마지막 단계: ${wkLevelName()} (${(WK_LEVELS[w.job] || WK_LEVELS.office).length}단계 중 ${w.level + 1}단계)${w.secondName ? ` · 두 번째 진로: ${w.secondName}` : ''}</div>
     <div class="muted" style="font-size:15px">${w.partner ? '💞 가족과 함께' : w.single ? '🌿 나만의 속도로' : ''}${w.kids ? ' · 👶 아이를 키움' : ''}${w.house ? ' · 🏠 내 집 마련' : ''} · 🧑‍🏫 후배 ${w.mentor}번 가르침 · 🆕 새 기술 ${w.skill}번</div>
-    ${r ? `<h3 style="margin-top:12px">🌳 은퇴 후 (60살~)</h3><div style="font-size:15px">${(typeof rtSummary === 'function' && r.cnt ? rtSummary(r) : [r.give ? `🎁 재능 기부 ${r.give}번` : '', r.secondLogged ? `🌳 ${r.second}` : '', r.learn ? `📚 평생 학습 ${r.learn}번` : '', r.vol ? `🙌 봉사 ${r.vol}번` : '', r.hometown ? '🌾 고향으로' : ''].filter(Boolean).join(' · ')) || '편안하게 쉬며 지냈어요'}</div>` : ''}</div>`;
+    ${r ? `<h3 style="margin-top:12px">🌳 은퇴 후 (${r.base || 60}살~)</h3><div style="font-size:15px">${(typeof rtSummary === 'function' && r.cnt ? rtSummary(r) : [r.give ? `🎁 재능 기부 ${r.give}번` : '', r.secondLogged ? `🌳 ${r.second}` : '', r.learn ? `📚 평생 학습 ${r.learn}번` : '', r.vol ? `🙌 봉사 ${r.vol}번` : '', r.hometown ? '🌾 고향으로' : ''].filter(Boolean).join(' · ')) || '편안하게 쉬며 지냈어요'}</div>` : ''}</div>`;
 }

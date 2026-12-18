@@ -101,6 +101,8 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `wp` `xp` `late` `works` `era` `cross` | workplace.js ~ crossroads.js | 일터, 경험 재활용, 뒤늦은 꿈, 대표작, 시대, 갈림길 |
 | `hireAge` | jobreal.js | 처음 일을 시작한 나이 |
 | `wk.rtAt` `wk.rtLuck` `wk.rtStart` `wk.rtTopLv` `wk.rtCurveSaid` `wk.rtPauseAge` | retire.js | 선수 은퇴 나이 계산(운 0~1·처음 뛴 나이·가장 높은 단계)과 은퇴한 나이 |
+| `wk.jrMore` `wk.jrStop` `wk.jrSaid` | jobretire.js | 60살 뒤 더 일한 턴 수, 스스로 은퇴함, 정년 안내 한 번 |
+| `rt.base` `rt.step` | life.js `startRetire` | 은퇴한 나이와 은퇴 뒤 한 턴의 햇수(은퇴 나이~81살을 8턴으로, 60살이면 3) · `rtAgeAt(t)` |
 | `wp[직업].bigDone` | workplace.js | 해외 빅리그 제안을 이미 받음(옮겼든 남았든) |
 
 ## 2-1. 빠른 진행 (fastplay.js, 2026-12-18)

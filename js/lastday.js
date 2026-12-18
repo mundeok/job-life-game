@@ -66,7 +66,7 @@ PHASES.rtIntro = (f => function () {
   if (r.lastDay) return f.apply(this, arguments);
   const opts = [`「${d.item}」을(를) 후배에게 물려준다`, `마지막으로 한 번 더: ${d.once}`, '늘 다니던 길을 천천히 걸으며 조용히 인사한다'];
   return `<div class="card event-card"><div class="back-tag">🎊 ${j.icon} ${esc(j.name)}의 마지막 출근 날</div><div class="ic">🎊</div>
-    <h2>60살, ${esc(j.name)}(으)로 일한 시간을 마쳐요</h2><p>${esc(d.scene)}</p>
+    <h2>${(S.rt && S.rt.base) || 60}살, ${esc(j.name)}(으)로 일한 시간을 마쳐요</h2><p>${esc(d.scene)}</p>
     <p class="muted">${w.years[w.job] || 2}년 동안의 일, 마지막 날을 어떻게 보낼까요?</p>
     <div class="answer-list">${opts.map((t, i) => `<button class="choice" data-a="ldPick" data-v="${i}">${esc(t)}</button>`).join('')}</div></div>`;
 })(PHASES.rtIntro);
@@ -86,7 +86,7 @@ ACTIONS.ldPick = function (v) {
 function ldDef() {
   const r = S.rt, L = r.lastDay, d = ldOf(L.job), j = wjob(L.job);
   const did = [`「${d.item}」을(를) 후배에게 물려줬어요`, `마지막으로 한 번 더 일했어요(${d.once})`, '늘 다니던 길을 걸으며 조용히 인사했어요'][L.k];
-  const tag = `📌 60살, 마지막 출근 날 나는 ${did}`;
+  const tag = `📌 ${(S.rt && S.rt.base) || 60}살, 마지막 출근 날 나는 ${did}`;
   if (L.k === 0) return { icon: '🎁', tag, title: `「${d.item}」을(를) 물려받은 후배가 찾아왔어요`, choices: [
     { t: '후배가 일하는 곳에 구경을 간다', e: { life: { happy: 5, social: 3 } }, msg: `후배 책상 위에 그 ${d.item}이(가) 놓여 있었다. 반짝반짝 닦여 있었다.` },
     { t: '그 물건에 얽힌 옛날이야기를 들려준다', e: { life: { social: 5 } }, msg: '이야기를 듣던 후배가 수첩을 꺼내 받아 적었다. "다음 후배에게도 꼭 전할게요."' }] };

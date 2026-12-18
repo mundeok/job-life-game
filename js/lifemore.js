@@ -223,4 +223,4 @@ startYoung = function () { moment('🎓', '4장 · 진로 준비', '20살, 어�
 const _startWork2 = startWork;
 startWork = function () { moment('💼', '5장 · 직업 생활', '26살, 일하는 어른의 삶이 시작돼요.', true); _startWork2(); };
 const _startRetire2 = startRetire;
-startRetire = function () { moment('🌳', '6장 · 은퇴 후', '60살, 하고 싶었던 일을 할 시간이에요.', true); _startRetire2(); };
+startRetire = function () { moment('🌳', '6장 · 은퇴 후', `${S.wk && S.wk.t >= 1 ? wkAge() : 60}살, 하고 싶었던 일을 할 시간이에요.`, true); _startRetire2(); };

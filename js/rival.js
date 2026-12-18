@@ -183,6 +183,7 @@ function rvDue() {
   if (!R || R.end || !w || w.paused || w.switchNow) return false;
   if (R.stage < 3) R.stage = 3;
   const win = RV_WK[R.stage - 3], a = wkAge();
+  if (!win) return false; // 60살 넘어 일할 때(정년 없는 직업): 직업 생활 만남은 다 지남
   if (a < win[0]) return false;
   if (a > win[1]) { R.stage++; return rvDue(); } // 그 나이를 지나쳤으면 다음 만남으로
   return w.t - (R.lastT == null ? -9 : R.lastT) >= 2;
