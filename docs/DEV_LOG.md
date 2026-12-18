@@ -26,6 +26,24 @@
 
 ---
 
+## 2026-12-18 · Claude · 플레이 피로도 줄이기(빠른 진행)
+- 기준 커밋: `75cc5e0`
+- 선생님 결정: 교실 모드와 인생 모드는 나누지 않는다. 64턴·콘텐츠는 그대로 두고 누름과 글 피로를 줄인다. 화면 디자인은 GPT 몫이라 로직 위주로.
+- 추가·수정 기능 (`js/fastplay.js`, "⚡ 빠른 진행" 켜면, 처음엔 켜짐):
+  - "🔁 지난 학기처럼"(성장기)·"🔁 지난해처럼"(진로 준비)·"🔁 지난번처럼"(은퇴 후): 지난번과 같은 쪽 카드(꿈 경험·꿈·쉬기·같은 힘)로 한 번에 고르고 바로 시작. 꿈을 정했으면 꿈 카드 하나는 꼭 넣음.
+  - 직업 생활 "올해 계획"은 문장 하나를 누르면 바로 한 해가 지나감(고르기 = 시작).
+  - 작은 축하 카드(큰 도전 성공·마지막이 아닌 단계 오름)는 누르지 않아도 되는 알림(`.fp-toast`). 합격·가족·꿈·마지막 단계·특별 엔딩·장 넘김은 그대로 카드.
+  - 행운 카드는 뽑은 뒤 잠깐 보여 주고 저절로 다음(추가 뽑기권이 있으면 고르게 둠).
+  - 안내 말풍선은 한 번 보이면 본 것으로 침. 바뀌지 않는 안내(손패 설명 3번·진로 준비/은퇴 계획 설명 2번·큰 도전 설명 2번·확률 설명 2번·늘 하는 일 상자 2년·올해 계획 질문 2번·월급 명세서 풀이 1번)는 처음만. 나의 생활 상자는 한 해 본 뒤 한 줄로 접힘. 같은 "💬 한마디"는 다시 안 나옴.
+  - 결과 팝업 속도(빠르게 0.6·보통 1·천천히 1.6배), 오른쪽 패널 맨 아래 설정 칸(`.fp-opt`).
+  - 진행률 자료 `lifeProgress()`.
+  - polish.js: 축하 카드가 다시 그려질 때마다 0.8초 누름 막기가 새로 시작돼 "계속"이 씹히던 것 고침(카드 내용이 같으면 그대로).
+- 새 상태 변수: `S.fp`(sem·ya·rt 지난 선택, seen·seenAt 안내 본 횟수, lsAt), 기기 설정 `OPT`(localStorage `jlg_opt_v1`: fast·speed, 저장 파일과 따로라 예전 저장과 상관없음).
+- 새 함수: `lifeProgress()` `fpOn()` `fpFirst(key, n)` `fpSemPicks()` `fpListPicks()` `fpToast()` `fpMinorMoment()` `ACTIONS.planKeep/yaKeep/rtKeep/optFast/optSpeed`, 상수 `OPT` `OPT_SPEED` `LIFE_PARTS`.
+- 기존 시스템 영향: `moment` `popDur` `growTalk` `ACTIONS.planGo/jpPick/spPick` `yaPlanGo` `rtPlanGo` `PHASES.plan/yaPlan/rtPlan/wkPlan/wkProject/luck`·튜토리얼 화면들, `sidePanel`을 감쌈. 빠른 진행을 끄면 예전과 같다.
+- 측정 도구: `tests/autoplay.cjs`에 새로 읽는 글(story·choice)·반복 글(rep)·숫자(stat)와 누름 4종류(실질 선택·반복 관리·화면 전환·단순 확인), `--keep 0~1`(지난번처럼 쓰는 비율) `--fastoff` `--root`(다른 폴더 코드) `--switch N`(예전 코드로 N걸음 뒤 지금 코드로 이어 하기). 보고 `node tests/fatigue.cjs 결과.json --vs 비교.json`.
+- 테스트 결과: `docs/PLAYTEST_2026-12-18.md`. 예전 저장 이어 하기(성장기·진로 준비·직업 생활에서 바꿔 열기) 오류 0.
+
 ## 2026-12-17 · Claude · 친구·라이벌의 어른 인생과 재회, 인생 2막을 함께할 사람
 - 기준 커밋: `c1c6a86`
 - 추가·수정 기능 (`js/bond2.js`, 선생님 순서 4·5번):

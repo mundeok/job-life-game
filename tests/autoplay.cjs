@@ -11,11 +11,14 @@ const { chromium } = require('playwright');
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const SHOT = opt('shot', ''); // 화면 사진을 남길 폴더(인연 수첩·엔딩)
+const SHOT = opt('shot', '');
+const KEEP = +opt('keep', 0), FASTOFF = args.includes('--fastoff'); // 화면 사진을 남길 폴더(인연 수첩·엔딩)
 const N = +(args.find(a => /^\d+$/.test(a)) || 10);
 const JOB = opt('job', ''), MODE = opt('mode', 'random'), PAR = +opt('par', 3), OUT = opt('out', '');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(opt('root', path.resolve(__dirname, '..')), 'index.html'); // --root 다른 폴더(예: 고치기 전 코드)
 const MAX_STEPS = 4000;
+const SWITCH = +opt('switch', 0); // 저장 호환 시험: --root(예전 코드)로 N걸음 하다가 지금 코드로 다시 열어 이어 하기
+const URL_NOW = 'file://' + path.resolve(__dirname, '..', 'index.html');
 
 // ---- 화면 안에서 한 걸음 (브라우저 쪽) ----
 function pageStep(cfg) {
@@ -39,6 +42,26 @@ function pageStep(cfg) {
   const play = document.getElementById('play') || document.getElementById('app');
   R.text = play ? play.innerText : '';
   const pop = document.querySelector('.choice-reply'); if (pop) R.pop = pop.innerText;
+  // 학생이 새로 읽는 글만 따로 센다(2026-12-18): 가운데 장면·결과 팝업·축하 카드·칭호 알림의 줄을
+  //  ① 지금 화면에 이미 있던 줄은 빼고 ② 이 판에서 전에 본 줄(반복 안내·카드 이름)은 rep, ③ 숫자·짧은 이름표는 stat,
+  //  ④ 처음 본 버튼 글은 choice, ⑤ 처음 본 이야기 글은 story 로 나눈다.
+  R.tx = { story: 0, choice: 0, rep: 0, stat: 0 };
+  { const seen = UI.__seenT || (UI.__seenT = new Set()), last = UI.__lastShown || new Set(), now = new Set();
+    const roots = [document.getElementById('play') || document.getElementById('app'), ...['.choice-reply', '.moment', '.title-pop'].map(q => document.querySelector(q))].filter(Boolean);
+    for (const root of roots) {
+      const bl = new Set(); root.querySelectorAll('button').forEach(b => b.innerText.split('\n').forEach(t => { t = t.trim(); if (t) bl.add(t); }));
+      for (let t of root.innerText.split('\n')) {
+        t = t.trim(); if (!t) continue; now.add(t);
+        if (last.has(t)) continue;
+        const h = (t.match(/[가-힣]/g) || []).length, d = (t.match(/[0-9]/g) || []).length, n = t.length;
+        if (h <= 6 || (d >= 3 && h <= 14)) R.tx.stat += n;
+        else if (seen.has(t)) { R.tx.rep += n; (R.repL = R.repL || []).push(t.slice(0, 40)); }
+        else if (bl.has(t)) R.tx.choice += n;
+        else R.tx.story += n;
+        seen.add(t);
+      }
+    }
+    UI.__lastShown = now; }
   R.stage = typeof lifeStage === 'function' && S ? lifeStage(S) : 'setup';
   R.phase = S ? S.phase : 'setup';
   // 지금 보고 있는 장면 이름
@@ -57,13 +80,25 @@ function pageStep(cfg) {
   }
   if (S && S.phase === 'mini') { const b = document.querySelector('[data-a="miniSkip"]'); if (b) { b.click(); return Object.assign(R, { did: 'miniSkip' }); } }
   const mo = document.querySelector('.moment');
-  if (mo) { const b = [...mo.querySelectorAll('[data-a]')].find(x => vis(x) && !skip.has(x.dataset.a)); if (b) { b.click(); return Object.assign(R, { did: b.dataset.a }); } }
+  if (mo) { R.mom = ((mo.querySelector('h2') || {}).innerText || '').slice(0, 30); const b = [...mo.querySelectorAll('[data-a]')].find(x => vis(x) && !skip.has(x.dataset.a)); if (b) { b.click(); return Object.assign(R, { did: b.dataset.a }); } }
   const tut = document.querySelector('[data-a="tutOk"]'); if (tut) { tut.click(); return Object.assign(R, { did: 'tutOk', free: 1 }); }
   let btns = [...document.querySelectorAll('#app [data-a]')].filter(b => vis(b) && !skip.has(b.dataset.a));
+  // 저절로 넘어가는 화면(data-auto)은 누르지 않고 기다린다
+  if (btns.length && btns.every(b => b.dataset.auto)) return Object.assign(R, { did: null });
+  btns = btns.filter(b => !b.dataset.auto);
+  if (!btns.length) return Object.assign(R, { did: null });
+  // 장보기·용돈 나누기 체험: 사람처럼 몇 번 고른 뒤 마무리
+  if (S && S.phase === 'scene') { const dn = btns.find(b => b.dataset.a === 'scDone'); UI.__sc = UI.__scK === R.key ? UI.__sc + 1 : 1; UI.__scK = R.key; if (dn && UI.__sc > 4) { dn.click(); return Object.assign(R, { did: 'scDone' }); } }
   if (!btns.length) return Object.assign(R, { did: null });
   // 학기 미션 먼저
   const ms = btns.filter(b => b.dataset.a === 'missionPick');
   if (ms.length && S && !S.mission) { const b = ms[Math.floor(Math.random() * ms.length)]; b.click(); return Object.assign(R, { did: 'missionPick' }); }
+  // 빠른 진행 끄기(--fastoff)와 "지난번처럼" 쓰는 비율(--keep 0~1)
+  if (typeof OPT !== 'undefined' && cfg.fastOff && OPT.fast) { OPT.fast = false; render(); return Object.assign(R, { did: null }); }
+  const kb = btns.find(b => (cfg.keepOnly ? cfg.keepOnly.split(',') : ['planKeep', 'yaKeep', 'rtKeep']).includes(b.dataset.a));
+  if (kb && UI.__keepAt !== R.key) { UI.__keepAt = R.key; if (Math.random() < (cfg.keepP || 0)) { kb.click(); return Object.assign(R, { did: kb.dataset.a }); } }
+  btns = btns.filter(b => !['planKeep', 'yaKeep', 'rtKeep', 'optFast', 'optSpeed'].includes(b.dataset.a));
+  if (!btns.length) return Object.assign(R, { did: null });
   const go = btns.find(b => GO.has(b.dataset.a));
   const picks = btns.filter(b => PICK[b.dataset.a]);
   // 문장 하나 고르는 계획(올해 계획)
@@ -113,11 +148,19 @@ function pageSummary() {
     backs: (S.backs || []).length, era: S.era ? S.era.list : null, cross: S.cross ? S.cross.kind || S.cross.k || null : null,
     wp: S.wp ? Object.keys(S.wp).map(j => j + ':' + S.wp[j].k) : [], late: S.late ? S.late.end || null : null,
     slump: !!(S.flags && S.flags.slumpDone), comeback: S.cb ? S.cb.end != null : false, goal2: r.goal2 || null,
-    friends: (S.friends || []).map(f => ({ score: f.score, job: f.job || null, moved: !!f.moved })),
+    friends: (S.friends || []).map(f => ({ score: f.score, job: f.job || null, moved: !!f.moved })), prog: typeof lifeProgress === 'function' ? lifeProgress() : null,
     bond: S.bond ? { n: S.bond.order.length, news: S.bond.order.reduce((a, k) => a + S.bond.p[k].life.filter(x => !x.me).length, 0), calls: S.bond.calls, meet: S.bond.meet ? S.bond.meet.n : 0, kinds: S.bond.order.map(k => S.bond.p[k].kind).join(','), together: S.bond.together ? S.bond.together.k : null, with: S.rt && S.rt.goal2 ? S.rt.goal2.with || null : null, withEnd: S.rt && S.rt.goal2 ? S.rt.goal2.withEnd || null : null } : null,
   };
 }
 
+// 누른 버튼 나누기(2026-12-18): 실질 선택 · 반복 관리 · 화면 전환 · 단순 확인
+const CLICK_KIND = {
+  routine: 'card yaPick wkPick rtPick jpPick spPick wkPlanPick yaFocus deckSkip planKeep yaKeep rtKeep',
+  move: 'start continue planGo yaPlanGo wkPlanGo rtPlanGo setupNext futNext yaValGo deckGo yaDay yaDayEnd entryNext twNext twEnd quizNext ldBack lifeAlbum roll wkRoll yaRoll',
+  ok: 'momentOk tutOk luckDraw luckDone scDone diceDone yaRollDone wkRollDone capDone birthLuck miniSkip miniGo',
+};
+const KIND_OF = {}; for (const k in CLICK_KIND) CLICK_KIND[k].split(' ').forEach(a => KIND_OF[a] = k);
+function clickKind(a) { return KIND_OF[a] || 'choice'; }
 async function playOne(browser, idx, job) {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
   const page = await ctx.newPage();
@@ -130,8 +173,9 @@ async function playOne(browser, idx, job) {
   let lastKey = '', lastText = '', same = 0, lastPop = '';
   for (let i = 0; i < MAX_STEPS; i++) {
     let r;
-    try { r = await page.evaluate(pageStep, { job, mode: MODE }); }
+    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, keepOnly: opt('keeponly', '') }); }
     catch (e) { errors.push('step: ' + String(e.message).slice(0, 160)); await page.clock.runFor(1500); continue; }
+    if (SWITCH && G.steps === SWITCH) { G.switched = await page.evaluate(() => S && S.phase + '|' + (typeof lifeStage === 'function' ? lifeStage(S) : '')); await page.goto(URL_NOW); await page.clock.runFor(500); }
     G.steps++; G.cnt = G.cnt || {}; G.cnt[r.phase + ':' + r.did] = (G.cnt[r.phase + ':' + r.did] || 0) + 1; (G.dids = G.dids || []).push(r.phase + ':' + r.did); if (G.dids.length > 60) G.dids.shift();
     if (SHOT && !G.shot && r.phase && /^rt/.test(r.phase) && await page.evaluate(() => S.rt && S.rt.t >= 6)) {
       G.shot = 1; await page.evaluate(() => ACTIONS.bondOpen()); await page.clock.runFor(300);
@@ -147,6 +191,10 @@ async function playOne(browser, idx, job) {
       G.chars += fresh; B.chars += fresh; lastText = r.text;
     }
     if (r.pop && r.pop !== lastPop) { G.popChars += r.pop.length; B.chars += r.pop.length; lastPop = r.pop; }
+    if (r.mom) { G.mom = G.mom || {}; G.mom[r.mom] = (G.mom[r.mom] || 0) + 1; }
+    if (r.repL) { G.rep = G.rep || {}; for (const t of r.repL) G.rep[st + '|' + t] = (G.rep[st + '|' + t] || 0) + 1; }
+    if (r.tx) { const T = B.tx || (B.tx = { story: 0, choice: 0, rep: 0, stat: 0 }); for (const k in r.tx) T[k] += r.tx[k]; }
+    if (r.did && !r.free) { const c = clickKind(r.did); B.kind = B.kind || {}; B.kind[c] = (B.kind[c] || 0) + (r.did === 'miniSkip' ? 2 : 1); }
     if (r.ev && r.key !== lastKey) { G.evs.push(r.ev); G.seq.push([st, r.ev]); }
     if (r.did && !r.free) { G.clicks++; B.clicks++; if (r.did === 'miniSkip') { G.clicks++; B.clicks++; } }
     if (r.key === lastKey && !r.did) same++; else same = 0;

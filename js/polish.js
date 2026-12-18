@@ -223,12 +223,12 @@ sidePanel = function () {
   window.addEventListener('click', e => {
     const m = document.querySelector('.moment');
     if (!m) { seen = null; return; }
-    if (seen !== m) { seen = m; at = Date.now(); }
+    if (seen !== m.textContent) { seen = m.textContent; at = Date.now(); } // 2026-12-18: 같은 카드를 다시 그려도 시간을 새로 재지 않음(누름이 씹히던 것)
     const t = e.target.closest('[data-a]');
     if (!m.contains(e.target) || (t && Date.now() - at < 800)) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
   // 카드가 그려진 순간부터 시간을 잰다
-  new MutationObserver(() => { const m = document.querySelector('.moment'); if (m && m !== seen) { seen = m; at = Date.now(); } })
+  new MutationObserver(() => { const m = document.querySelector('.moment'); if (m && m.textContent !== seen) { seen = m.textContent; at = Date.now(); } })
     .observe(document.getElementById('app'), { childList: true, subtree: true });
 })();
 

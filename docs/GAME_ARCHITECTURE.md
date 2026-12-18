@@ -124,6 +124,7 @@ wkPickEvent = (f => function () {
 | `pace-base.js` | 평소 장면 고르기 함수를 `WK_PICK_ORDINARY`로 붙잡아 둠 | polish.js 바로 뒤 |
 | `balance.js` | 밸런스 손보기(📌 보너스 상한 등) | `rtEndTurn` 등 |
 | `pace.js` | 이야기 감독: 큰 장면 다음 턴은 평범한 해(가족·집·옛 친구 먼저, `PACE_LIFE`) | `wkPickEvent` 맨 바깥 |
+| `fastplay.js` | 빠른 진행: 지난번처럼 한 번에, 올해 계획 한 번 누름, 작은 축하는 알림, 반복 안내 줄이기, 설정 칸, `lifeProgress()` | 맨 마지막. `moment` `popDur` `growTalk` 계획 화면들 `sidePanel` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
 | `bond2.js` | 라이벌 재회에 그 사람의 인생, 옛 친구와 함께 하는 일, 인생 2막 함께할 사람(`PHASES.rtBondWith`) | `wkEventDef` `wkChoose` `ACTIONS.rgPick/rgStep` `PHASES.rtGoal` `endingCard` |
 

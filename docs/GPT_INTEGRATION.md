@@ -280,6 +280,22 @@ avatar = (f => function (age) {
 - 인생 2막 "누구와 함께할까?" 화면은 `PHASES.rtBondWith`, 장면마다 `.back-tag.bond-with` 줄이 붙는다(여기에 `bondPortrait(bondView().find(v => v.pid === S.rt.goal2.with))`를 넣으면 초상화가 함께 나온다).
 - 연출을 붙일 수 있는 때: 📮 소식은 턴 끝 인생 피드 줄(`📮 ○○ 소식:`), 다시 연락 장면 `S.wk.ev === 'wk_bondCall'`, 75살 모임 `S.rt.ev === 'rt_bondMeet'`(고른 뒤 `S.bond.meet`가 생김).
 
+## 8-2. 빠른 진행·진행률 (2026-12-18)
+
+- **진행률 막대**: `lifeProgress()`가 단계별 `turns`·`done`·`pct`와 지금 단계(`now`)를 준다(GAME_STATE 2-1). HUD에 막대를 그릴 때 `hud`를 감싸 이 자료만 쓰면 된다.
+  ```js
+  hud = (f => function () {
+    const h = f.apply(this, arguments), P = typeof lifeProgress === 'function' && lifeProgress();
+    if (!P) return h;
+    const bar = `<div class="g-progress">${P.parts.map(p => `<i class="${p.now ? 'now' : ''}" style="flex:${p.turns}"><b style="width:${p.pct}%"></b></i>`).join('')}</div>`;
+    return h.replace('</header>', bar + '</header>');
+  })(hud);
+  ```
+- **설정 칸**: 오른쪽 패널 맨 아래 `.fp-opt`(버튼 `data-a="optFast"`, 속도 칩 `data-a="optSpeed" data-v="0.6|1|1.6"`). 자리·모양은 바꿔도 되고, 같은 `data-a`만 남기면 된다. 값은 `OPT.fast` `OPT.speed`.
+- **한 번에 고르기 버튼**: `data-a="planKeep"`(성장기), `yaKeep`(진로 준비), `rtKeep`(은퇴 후). 지금은 `btn ghost`로 "학기 시작" 옆에 붙어 있다.
+- **작은 축하 알림**: `.title-pop.fp-toast`(칭호 알림 모양을 빌려 씀). 연출을 바꾸려면 `fpToast(icon, title, sub)`를 감싼다.
+- 연출 시간은 `OPT.speed`를 곱해 주면 "결과 보기 속도" 설정과 맞는다.
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.

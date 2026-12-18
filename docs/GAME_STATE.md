@@ -101,6 +101,18 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `wp` `xp` `late` `works` `era` `cross` | workplace.js ~ crossroads.js | 일터, 경험 재활용, 뒤늦은 꿈, 대표작, 시대, 갈림길 |
 | `hireAge` | jobreal.js | 처음 일을 시작한 나이 |
 
+## 2-1. 빠른 진행 (fastplay.js, 2026-12-18)
+
+- 기기 설정 `OPT = { fast: true, speed: 1 }` — localStorage `jlg_opt_v1`(저장 파일 `S`와 따로). `fast`를 끄면 예전과 같은 진행.
+- `S.fp = { sem: ['career'|'dream'|'rest'|'st:힘', …], ya: [카드 id], rt: [카드 id], seen: { 안내키: 본 턴 수 }, seenAt: { 안내키: 마지막 턴 표시 }, lsAt }` — 처음 쓸 때 만든다(예전 저장 그대로 이어 하기 됨).
+- 진행률 자료 `lifeProgress()`:
+  ```js
+  { stage: 'school', age: 13, total: 64, done: 14, pct: 22,
+    parts: [ { key: 'child', name: '유년기', turns: 4, done: 4, now: false, pct: 100 },
+             { key: 'school', name: '성장기', turns: 24, done: 10, now: true, pct: 42 }, … ] }
+  ```
+  진로 준비는 꿈 도전이 길어지면(33살까지) `turns`가 늘어난다.
+
 ## 3. 친구·라이벌·사람
 
 - `S.friends[i] = { name, dream, score, moved?, job? }`
