@@ -23,7 +23,7 @@ const URL_NOW = 'file://' + path.resolve(__dirname, '..', 'index.html');
 // ---- 화면 안에서 한 걸음 (브라우저 쪽) ----
 function pageStep(cfg) {
   const R = { did: null, text: '', key: '', stage: '', ev: null, done: false };
-  const skip = new Set(['myGrowth', 'growthDemo', 'galleryTour', 'home', 'book', 'bookTab', 'bookJob', 'bookClose', 'journalOpen', 'journalPage', 'journalClose', 'tutOff', 'reborn', 'retry11', 'chapterStop', 'wkManual', 'keep', 'lsOpen', 'lsClose', 'lsSave', 'lsHobby', 'bondOpen', 'bondClose', 'holdStop', 'optHold']);
+  const skip = new Set(['gPractice', 'myGrowth', 'growthDemo', 'galleryTour', 'home', 'book', 'bookTab', 'bookJob', 'bookClose', 'journalOpen', 'journalPage', 'journalClose', 'tutOff', 'reborn', 'retry11', 'chapterStop', 'wkManual', 'keep', 'lsOpen', 'lsClose', 'lsSave', 'lsHobby', 'bondOpen', 'bondClose', 'holdStop', 'optHold']);
   const GO = new Set(['planGo', 'yaPlanGo', 'wkPlanGo', 'rtPlanGo']);
   const PICK = { card: () => (UI.plan || []).length, yaPick: () => (UI.yaPick || []).length, wkPick: () => (UI.wkPick || []).length, rtPick: () => (UI.rtPick || []).length };
   const cap = { card: () => energyNow(), yaPick: () => yaEnergy(), wkPick: () => wkEnergy(), rtPick: () => rtEnergy() };
