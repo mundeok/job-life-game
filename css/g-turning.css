@@ -26,3 +26,13 @@
  body:has(#play .gt-scene) #toast.show{top:8px;bottom:auto;width:94vw;max-width:94vw;border-radius:12px;font-size:14px;line-height:1.4;padding:9px 12px;pointer-events:none;transition:none}
 }
 #play .gt-ball{--ink:#462442;--light:#ad4941}
+#play .gt-doctor{--ink:#0e3e55;--light:#167e80}
+#play .gt-idol{--ink:#492356;--light:#aa4276}
+#play .gt-chef{--ink:#622b21;--light:#ad5428}
+#play .gt-profiler{--ink:#152848;--light:#286a91}
+#play .gt-firefighter{--ink:#54213a;--light:#ba3c28}
+#play .gt-webtoon{--ink:#33245a;--light:#6752af}
+#play .gt-ceo{--ink:#143f43;--light:#117151}
+#play .gt-scene[data-gt-step]>.back-tag[hidden]{display:none}
+#play .gt-scene[data-gt-step=back]>.back-tag{background:#def4e8;color:#134a3b}
+#play .gt-scene[data-gt-step=gone]>.back-tag{background:#fff0cd;color:#704013}

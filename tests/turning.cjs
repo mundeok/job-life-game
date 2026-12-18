@@ -34,6 +34,33 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     return results;
    });
    assert.deepEqual(sports,['gt-field','gt-ball','gt-ball','gt-ball','gt-field','gt-field','event-card']);
+   const total=await p.evaluate(async()=>{
+    let n=0;
+    newGame({name:'하늘',gender:'여자',childDream:'chef',cards:[]});
+    UI.screen='game';S.phase='wkEvent';S.turn=23;
+    for(const job of ['doctor','idol','chef','profiler','firefighter','webtoon','ceo']){
+     for(const key of ['e','eb','eg','m','mb','v','vb']){
+      for(const k of key.length===1?[0]:[0,1]){
+       const role={k,age:27,t:1};
+       S.fork={j:{[job]:{jid:job,p:'하준',e:role,m:role,v:role}}};
+       S.wk={job,t:3,ev:'f2:'+key,jobs:[job],level:0,done:[],years:{},perf:0,evFriend:0};
+       renderGame();
+       const before=JSON.stringify(S);
+       await new Promise(requestAnimationFrame);
+       const card=$app.querySelector('#play .gt-'+job);
+       const buttons=[...$app.querySelectorAll('#play .gt-option')];
+       if(!card||card.dataset.gtStep!==({b:'back',g:'gone'}[key[1]]||'fork')||
+         card.querySelectorAll('.gt-banner svg').length!==1||
+         buttons.map(b=>b.dataset.v).join()!=='0,1'||buttons.some(b=>b.dataset.a!=='wkChoose')||
+         card.scrollWidth>card.clientWidth+1||JSON.stringify(S)!==before)
+         throw Error([job,key,k,card?.dataset.gtStep,buttons.length,card?.scrollWidth,card?.clientWidth,JSON.stringify(S)===before].join('/'));
+       n++;
+      }
+     }
+    }
+    return n;
+   });
+   assert.equal(total,77);
    assert.deepEqual(errors,[]);await p.close();console.log('PASS',file);
   }
  }finally{await browser.close()}
