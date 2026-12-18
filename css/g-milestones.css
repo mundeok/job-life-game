@@ -1,0 +1,26 @@
+.gm-award,.gm-rare{position:relative;isolation:isolate;overflow:hidden;border-radius:15px;box-shadow:0 2px 0 #a47c3a;margin:0 auto 13px;width:min(100%,520px)}
+.gm-rare{aspect-ratio:2.31;background:url('../assets/g-miracles.webp') no-repeat;background-size:202% auto}
+.gm-award{height:155px;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding:14px;gap:5px;color:#fffef1;background:#143733;border:2px solid #b4e4cd}
+.gm-award .gw-world{width:max(100%,500px)}
+.gm-award:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 5%,#10233756 40%,#092825f5);z-index:-1}
+.gm-award strong{font-size:clamp(18px,4vw,24px);color:#fff;line-height:1.2;text-shadow:0 2px 3px #102019}
+.gm-gold{border-color:#ffd65d}
+.gm-ribbon,.gm-first,.gm-level{background:#174939;border:1px solid #ffecab;border-radius:8px;color:#fff4ca;font:bold 14px/1.4 system-ui;padding:4px 10px}
+.gm-gold .gm-ribbon,.gm-level{background:#ffdf7e;color:#673600}
+.gm-stars{color:#ffdc68;letter-spacing:5px;line-height:1.1;font-size:21px}
+.gm-first{position:absolute;right:10px;top:10px;pointer-events:none}
+.gm-demo{margin:10px 0;background:#f4edda;border-radius:12px;padding:0 12px}
+.gm-demo summary{cursor:pointer;line-height:44px;font-weight:800}
+.gm-demo select{width:100%;max-width:100%;font:inherit;background:white;border:1px solid #698173;border-radius:9px;min-height:44px;padding:6px;color:#20483f;margin:0 0 12px}
+.gm-output{text-align:center;padding-bottom:6px}
+.gm-output small{display:block;margin-bottom:8px}
+.gm-card.moment-card{max-height:85dvh;overflow:auto;border:2px solid #dbb76a;padding:18px}
+.gs-ready:has(.gm-illustrated)>.gs-view{display:none}
+.gs-ready:has(.gm-illustrated)>#play{border-radius:18px}
+.gm-rise.fp-toast{border-color:#ffda66}
+@media(prefers-reduced-motion:no-preference){
+.gm-rare:after,.gm-award:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 36%,#fffbd8a8,transparent 64%);animation:gmShine .85s ease-out both}
+.gm-stars,.gm-level,.gm-first{animation:gmSpark .44s ease-out both}
+@keyframes gmShine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+@keyframes gmSpark{0%{opacity:0;transform:translateY(6px)}65%{transform:scale(1.09)}100%{opacity:1;transform:none}}
+}

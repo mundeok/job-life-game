@@ -1,0 +1,7 @@
+.gr-progress{display:flex;align-items:center;gap:10px;padding:6px 4px 9px;font-weight:700;font-size:13px;color:#24473c}
+.gr-progress progress{min-width:0;flex:1;height:9px;border:none;accent-color:#287958;border-radius:8px;overflow:hidden}
+.gr-progress progress::-webkit-progress-bar{background:#d5e1d3}
+.gr-progress progress::-webkit-progress-value{background:#287958;border-radius:8px}
+#feed.gr-history{height:auto;max-height:none;overflow:visible}
+.gr-history summary{cursor:pointer;min-height:44px;padding:12px 4px;color:#c3f5df;font-weight:700}
+.gr-scroll{max-height:235px;overflow-y:auto}

@@ -1,0 +1,12 @@
+.gs-view.gw-show:before{display:none}
+.gw-world{position:absolute;pointer-events:none;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100%,420px,clamp(420px,52vw,640px));aspect-ratio:3.05;background-size:204% auto;background-repeat:no-repeat}
+.gw-0{background-image:url('../assets/g-work0.webp')}
+.gw-1{background-image:url('../assets/g-work1.webp')}
+.gw-2{background-image:url('../assets/g-work2.webp')}
+.gw-3{background-image:url('../assets/g-work3.webp')}
+.gw-4{background-image:url('../assets/g-work4.webp')}
+.ga-dialog .ga-hero.gw-show{overflow:hidden;position:relative;isolation:isolate;justify-items:start}
+.ga-hero.gw-show .gw-world{height:auto;width:max(100%,660px);aspect-ratio:3.05;background-size:204% auto;}
+.ga-hero.gw-show b{background:#153a32;color:white;border-radius:10px;padding:4px 10px;font-size:16px}
+.ga-hero.gw-show .ga-face{border:3px solid #fffaf0;max-width:135px}
+@media(max-width:580px){.ga-dialog .ga-hero.gw-show .ga-face{width:88px}.ga-dialog .ga-hero.gw-show{padding:9px;gap:4px}.ga-hero.gw-show b{font-size:14px}.ga-hero.gw-show .gw-world{width:max(100%,455px)}}

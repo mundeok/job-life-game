@@ -1,0 +1,24 @@
+.g-rocket-art{display:block;width:100%;aspect-ratio:3.04;background:url('../assets/g-rocket.png') center .25%/100% auto no-repeat;border-radius:13px;margin:10px auto;max-width:740px}
+.g-rocket-art.g-mini{background-position:center 50%}
+.g-rocket-art.g-comic{background-position:center 99.75%}
+.g-rocket-scene .choice{min-height:52px;line-height:1.45;text-align:left;white-space:normal;word-break:keep-all}
+.choice-reply.pop:has(.g-rocket-art){max-height:80dvh;overflow:auto}
+@media(prefers-reduced-motion:no-preference){.g-comic{animation:gRocketReveal .38s ease-out}@keyframes gRocketReveal{from{opacity:.2;transform:translateY(5px)}}}
+.g-ready .life-cover{border-radius:24px;border-color:#25473f;box-shadow:0 5px #25473f,0 14px 25px #33523c25}
+.g-ready .cover-kicker{display:inline-block;border:1px solid #ffe39e99;background:#16362edf;border-radius:7px;padding:5px 11px;color:#ffe8ac}
+.g-ready .cover-copy h1{letter-spacing:-.065em;color:#fff8dd;-webkit-text-stroke:1px #fff6d5;text-shadow:0 4px #bf7636,0 7px #203e30}
+.g-ready .cover-start{background:#ffcf5a;color:#352815;border:2px solid #563d20;box-shadow:0 4px #86512b}
+.g-ready .g-tour{background:#fff9ea;color:#24453d;border:2px solid #25473f;box-shadow:0 4px #25473f}
+.g-ready .life-route li{border-radius:15px;border-color:#b2c2ad}
+.g-ready .life-route li:nth-child(5)>span{background:#ffe2d2}
+.g-frame{aspect-ratio:3.06;width:100%;max-width:660px;margin:0 auto 12px;border-radius:14px;background:url('../assets/g-chapters.png') center .4%/100% auto no-repeat;box-shadow:inset 0 0 0 1px #2e54372e}
+.g-frame-1{background-position:center 50%}.g-frame-2{background-position:center 99.6%}
+.g-album{width:min(94vw,820px);padding:clamp(12px,3vw,24px);border-radius:20px;border:3px solid #23493d;background:#fffbed;color:#23493d}
+.g-album::backdrop{background:#102c27bd}.g-album strong{font-size:20px;line-height:46px}.g-album form{float:right}.g-album .g-frame{clear:both;max-width:none;margin-top:14px}
+.g-album nav{display:flex;gap:6px}.g-album nav button{font:inherit;font-weight:700;color:#23493d;flex:1;min-height:48px;background:#edf1df;border-radius:10px;border:0;word-break:keep-all;cursor:pointer}.g-album nav button[aria-pressed=true]{background:#215948;color:white}
+.life-game .play .event-card{border-radius:18px;background-color:#fffdf6}
+.life-game .play .event-card .answer-list .choice{min-height:48px;line-height:1.5;border-radius:12px;word-break:keep-all;overflow-wrap:anywhere}
+.life-game .play .event-card .answer-list .choice:focus-visible{outline:3px solid #236b66}
+@media(hover:hover){.life-game .play .event-card .answer-list .choice:not(:disabled):hover{border-color:#387957;box-shadow:0 3px #a3bea5}}
+@media(max-width:540px){.g-ready .cover-actions{gap:9px}.g-ready .cover-actions .btn{font-size:15px;padding:8px 10px}.g-album nav button{font-size:13px}.g-ready .life-cover{min-height:389px}}
+@media(prefers-reduced-motion:no-preference){.g-album .g-frame{animation:gRocketReveal .32s ease-out}}

@@ -1,0 +1,21 @@
+.gf-icon{display:inline-block;width:44px;aspect-ratio:1;background:#fffaf1 url('../assets/g-feelings.webp') 0 0/400% 200% no-repeat;border-radius:32%;vertical-align:middle}
+.gf-list{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
+.gf-list button{border:1px solid #cec7a9;border-radius:12px;background:#fffaf1;display:grid;justify-items:center;gap:2px;padding:4px;color:#194035;font:700 13px/1.4 sans-serif;cursor:pointer}
+.gf-list button:hover,.gf-list button:focus-visible{outline:2px solid #338651}
+.ga-dialog .ga-hero{position:relative}
+.gf-bubble{position:absolute;right:12px;top:10px;border:2px solid #664427;background:#fffaf1;border-radius:16px;box-shadow:0 3px #3926104d;pointer-events:none;z-index:2;padding:2px;line-height:0}
+.gf-bubble:after{content:'';position:absolute;bottom:-7px;left:8px;width:10px;height:10px;background:#fffaf1;border:solid #664427;border-width:0 2px 2px 0;transform:skewX(-22deg) rotate(45deg)}
+.choice-reply.pop>.gf-icon{float:left;margin:0 9px 4px 0;width:38px}
+.choice-reply.pop[data-gf]{max-height:78dvh;overflow:auto}
+@media(max-width:620px){.gf-list{grid-template-columns:repeat(4,1fr)}.gf-list button{display:flex;align-items:center;justify-content:center;font-size:12px;min-height:44px;padding:2px}.gf-list .gf-icon{width:29px}.gf-bubble .gf-icon{width:34px}}
+@media(prefers-reduced-motion:no-preference){
+.gf-bubble,.choice-reply.pop>.gf-icon{animation:gf-in .32s ease-out}
+[data-feeling=cheer] .gf-bubble:before{content:'✦ ✧';position:absolute;right:110%;top:50%;color:#ffd052;text-shadow:0 1px 3px #783711;font-size:25px;white-space:nowrap;animation:gf-star .8s ease-out both}
+@keyframes gf-in{0%{opacity:0;transform:scale(.6)}65%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes gf-star{from{opacity:0;transform:translateY(14px)}45%{opacity:1}to{opacity:0;transform:translateY(-14px)}}
+}
+.ga-face>.gx-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gf-list button[aria-pressed=true]{background:#e4f4dd;border-color:#27725a;box-shadow:inset 0 0 0 1px #27725a}
+.choice-reply.pop>.ga-face.gx-mini{float:left;width:66px;margin:0 12px 6px 0;border-radius:18px;box-shadow:0 2px 0 #ccb899}
+.gx-mini .gtool{display:none}
+.ga-dialog .ga-hero.gw-show .ga-face{width:clamp(114px,32vw,165px);max-width:165px}
