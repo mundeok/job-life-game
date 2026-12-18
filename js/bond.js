@@ -129,11 +129,18 @@ WK_EVENTS.push({
 });
 // 이야기 감독(pace.js): 큰 장면 다음 턴, 가족 고민처럼 먼저 나올 수 있는 평소 장면으로
 if (typeof PACE_LIFE !== 'undefined') PACE_LIFE.push('wk_bondCall');
+// 제목의 친구와 결과 글·기록의 친구를 같게(이야기 감독이 고른 해엔 다른 친구가 기록돼 같은 친구가 두 번 나오던 것, 2026-12-18)
+wkEventDef = (f => function () {
+  const w = S.wk;
+  if (w && w.ev === 'wk_bondCall' && !w.bcFix) { const who = bondCallWho(); if (who != null) { w.evFriend = who; w.bcFix = 1; } }
+  return f.apply(this, arguments);
+})(wkEventDef);
 wkChoose = (f => function (i) {
   const w = S.wk;
   if (w && w.ev === 'wk_bondCall') {
     const B = bondS(); B.calls++; (B.asked = B.asked || []).push(w.evFriend);
     const p = B.p['f' + w.evFriend]; if (p) p.life.push({ age: wkAge(), t: ['직접 찾아가 만났어요', '전화로 한 시간 이야기했어요', '생일 메시지를 주고받았어요'][+i] || '다시 연락했어요', k: 'call', me: 1 });
+    w.bcFix = 0;
     const r = f.apply(this, arguments);
     if (B.calls < 2) w.done = w.done.filter(x => x !== 'wk_bondCall');
     return r;

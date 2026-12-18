@@ -296,6 +296,42 @@ avatar = (f => function (age) {
 - **작은 축하 알림**: `.title-pop.fp-toast`(칭호 알림 모양을 빌려 씀). 연출을 바꾸려면 `fpToast(icon, title, sub)`를 감싼다.
 - 연출 시간은 `OPT.speed`를 곱해 주면 "결과 보기 속도" 설정과 맞는다.
 
+## 8-3. 결정적 순간(갈림길) 연출 (2026-12-18, GPT 10차용)
+
+중요한 갈림길은 모두 같은 모양의 자료로 읽을 수 있다(`js/forkinfo.js`). 게임 진행은 바꾸지 않고 읽기만 하면 된다.
+
+- **지금 화면이 갈림길인가?** `forkNow()` → 갈림길이 아니면 `null`, 맞으면
+  ```js
+  { id: 'fork.doctor.early',   // 갈림길 고유 ID (FORK_LIST에 목록)
+    job: 'doctor',             // 직업 id (축구·야구는 'athlete')
+    stage: 'early',            // youth(학생 때)·rookie(프로 첫해)·early(초년)·mid(중년)·vet(베테랑)
+    stageName: '초년',
+    kind: 'fork',              // fork(고르는 순간)·back(📌 고른 길이 돌아온 장면)·gone(🔄 고르지 않은 길이 돌아온 장면)
+    age: 27, title: '전공의 1년 차. …',
+    options: [{ i: 0, t: '응급의학과로 간다', gain: '생명을 바로 구하는 순간들', lose: '규칙적인 잠과 저녁 시간' }, …] }
+  ```
+- **화면 표시**: 갈림길 화면이면 `#app`에 `data-fork-id`·`data-fork-kind`·`data-fork-stage`, 이야기 카드(`.event-card` 또는 `#play .card`)에 `data-fork-id`가 붙는다. CSS만으로도 꾸밀 수 있다.
+  ```css
+  #app[data-fork-kind="fork"] .event-card { /* 결정적 순간 배경·테두리 */ }
+  #app[data-fork-id="fork.firefighter.vet"] .event-card { /* 직업·시기별 그림 */ }
+  ```
+  보기 버튼은 지금처럼 `data-a="wkChoose|choose|yaChoose|proYaChoose" data-v="i"`, 그 안의 `.fork-gl`이 "✅ 얻는 것 / ⚖️ 포기하는 것"이다.
+- **알림**: 화면에 처음 뜰 때 `window`에 `jlg:fork-show`(detail = `forkNow()`), 고른 뒤 `jlg:fork-pick`(detail = 아래 한 줄).
+  ```js
+  window.addEventListener('jlg:fork-pick', e => {
+    const d = e.detail; // { id, job, stage, kind, age, pick, t, gain, lose, result }
+    gForkCutscene(d.id, d.pick, d.result); // 예: GPT 연출 함수
+  });
+  ```
+  `result`는 "내 선택의 결과" 팝업 글(태그 뺀 글자)이다. 팝업 자체는 `UI.choiceReply`·`popApply`(popup.js)가 그대로 띄운다.
+- **기록**: `S.forkHist`(저장에 들어감, 40개까지) = 고른 순서대로 위 한 줄들. 엔딩·앨범에서 "내가 고른 갈림길"을 그릴 때 쓰면 된다.
+- **ID 목록**: `FORK_LIST` = `[{ id, job, stage, about }]`. 지금 있는 것:
+  - 축구 `fork.soccer.youth`·`fork.soccer.rookie`·`fork.soccer.vet`, 야구 `fork.baseball.youth`·`fork.baseball.rookie`·`fork.baseball.vet`
+  - 교사 `fork.teacher.early`, 게임 개발자 `fork.gamedev.early`
+  - 의사·아이돌·요리사·과학수사관(profiler)·소방관·웹툰 작가·창업가(ceo) 각각 `fork.{job}.early|mid|vet`
+- **고르지 않은 길**: 7개 직업은 초년 갈림길에서 고르지 않은 쪽이 몇 해 뒤 `kind: 'gone'` 장면으로 돌아온다(그 길을 간 동료가 나타남).
+- 하지 말 것: `forkNow()`가 주는 객체를 고쳐 쓰지 않기(읽기 전용), 보기 순서 바꾸지 않기(`i`가 게임 쪽 선택 번호).
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.

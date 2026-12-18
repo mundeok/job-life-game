@@ -180,6 +180,12 @@
 - forks.js: 갈림길은 보기 2개 + "✅ 얻는 것 / ⚖️ 포기하는 것"(숫자는 숨김, 정답처럼 보이지 않게). 축구: 유소년 윙어/풀백(`S.deep.youth`) → 프로 첫해 강팀에서 배우기/임대 실전(`proRookie`, 원래 `proFirst` 대신) → 첫 출전 장면 4가지 → 30살 넘어 후배에게 양보/다른 팀에서 한 시즌 더(`proVet`) → 은퇴 경기·두 번째 진로 안내가 다름. 교사: 발표 어려운 아이(짝과 함께/그림·글 먼저) → 학예회 사회/학급 신문 편집장. 게임 개발자: 출시 직전 기능/안정성 → 서버가 멈춘 밤/조용한 첫날, 라이브 운영/품질 책임.
 - forks.js는 retire.js 앞, hold.js는 fastplay.js 뒤에 읽힌다. 시험: `node tests/autoplay.cjs 12 --job athlete --sport soccer --forkpick 0|1 [--shotfork 폴더]`, `--nohold`, `--holdstop`.
 
+## 7개 직업 갈림길·갈림길 공통 데이터 (2026-12-18, `js/forks2.js`, `js/forkinfo.js`)
+- 선생님: 갈림길을 의사·아이돌·요리사·과학수사관·소방관·웹툰 작가·창업가로, 초년·중년·베테랑, 고르지 않은 길도 돌아오게, GPT가 결정적 순간을 연출할 수 있게 공통 데이터. "자동 플레이 검증 후 GitHub 반영"(먼저 보여 드리기 없이).
+- forks2.js `F2[직업] = { mid, vet, who, e|m|v: { title, o: [보기 2], b: [돌아온 장면 2], g?: [고르지 않은 길 장면 2] } }`, 상태 `S.fork.j[직업]`. 초년(일한 지 2턴~45살) → 📌 → 🔄 고르지 않은 길(4턴 뒤) → 중년(mid살~) → 📌 → 베테랑(vet살~) → 📌, 은퇴 첫 화면 한 줄. 성과는 고를 때 0·돌아온 장면 1(최고 단계 비율 때문).
+- forkinfo.js: `forkNow()`, `FORK_LIST`, `S.forkHist`, `data-fork-id`, `jlg:fork-show`·`jlg:fork-pick`. 새 갈림길을 만들면 forkNow에 ID를 꼭 넣는다(GPT_INTEGRATION 8-3).
+- 반복성 점검 `node tests/repeat.cjs 결과.json`. 이어 하기 뒤 최고 단계는 봇 기준 30~38%.
+
 ## 파일
 - `index.html`: 로컬 실행용 (더블클릭으로 열림). `serve.ps1`: 미리보기용 정적 서버(포트 8742).
 - `js/data.js`: 능력치, 직업 21개(jobs2.js가 28개 더해 49개), 유년기 장면(`CHILDHOOD`, `CHILD_HINT`), 활동 카드, 한정 카드, 행운 카드, 성격 카드, 칭호 58개(숨은 칭호 8개 포함), 용돈·물건 값. 숫자와 문장은 여기서 고친다.

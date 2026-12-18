@@ -19,12 +19,13 @@ GPT 쪽 "앞으로의 개발 순서"(특별 엔딩 → 초희귀 사건 → 라�
 | 실패 뒤 역전 엔딩 150 · 뒤늦게 이룬 꿈 200 · 숨은 엔딩 14 · 칭호 + 획득 알림 | ✅ | comeback.js, latedream.js, growth.js, titlepop.js |
 | 직업 미니게임 5종 (3턴마다, 50개 직업이 나눠 씀) | ✅ | mini.js |
 | 인생 2막 · 마지막 출근 날 · "내가 세상에 남긴 것들" 앨범 | ✅ | retire2.js, lastday.js, works.js |
-| 같은 직업 다른 일터 · 대표작 이름 짓기 · 경험 재활용 | 🟡 대표 직업 5개만 | workplace.js, works.js, xpback.js |
+| 같은 직업 다른 일터 · 대표작 이름 짓기 · 경험 재활용 | 🟡 일터·대표작은 대표 직업 5개, 경험 재활용은 모든 직업(공통 장면) | workplace.js, works.js, xpback.js |
 | 꿈 이야기 장면 (성장기) | ✅ 50개 직업 (축구·웹툰·요리는 더 깊게) | deep3.js, dream2.js |
 | 슬럼프·두 번째 전성기 · 시대 변화 · 인생 중반 갈림길 | ✅ (대표 5개는 따로 쓴 글) | slump.js, era.js, crossroads.js |
 | 지역 실제 시설·구단 104곳 · 실제 학교 이름 | ✅ | localjob.js, schools.js |
 | 면접 이야기 · 군 복무 · 스무 살 가치 · 졸업 작품 · 첫 사수 | ✅ | yastory.js, young.js, values.js, yagrad.js, sasu.js |
-| 반복 활동 2턴 이어 하기 · 중요한 갈림길이 다음 장면을 바꿈 | 🟡 시범: 이어 하기는 모든 단계, 갈림길은 축구 3개·야구 3개·교사 1개·개발자 1개 (다음: 의사·아이돌·요리사·과학수사관·소방관·웹툰·창업가) | hold.js, forks.js |
+| 반복 활동 2턴 이어 하기 · 중요한 갈림길이 다음 장면을 바꿈 | 🟡 이어 하기는 모든 단계, 갈림길은 축구·야구 3개씩·교사·개발자 1개씩 + 의사·아이돌·요리사·과학수사관·소방관·웹툰·창업가 초년·중년·베테랑 3개씩(고르지 않은 길도 돌아옴). 다음: 나머지 직업 | forks.js, forks2.js, hold.js |
+| 갈림길 공통 데이터 (GPT 10차 결정적 순간 연출용) | ✅ `forkNow()`·`S.forkHist`·`data-fork-id`·`jlg:fork-*` 알림 | forkinfo.js, GPT_INTEGRATION 8-3 |
 | 다회차 해금 4가지 | ✅ (적음) | growth.js `UNLOCKS` |
 | 픽셀아트 캐릭터·배경·직업 그림 | ⬜ (그림 2장, 나머지는 이모지) | assets/ |
 | 효과음 | ⬜ | - |

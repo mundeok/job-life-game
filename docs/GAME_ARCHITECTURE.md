@@ -128,6 +128,8 @@ wkPickEvent = (f => function () {
 | `hold.js` | 반복 활동 덜 묻기: 한 번 고른 학기 활동·진로 준비·올해 계획·은퇴 계획을 다음 2턴 저절로, "🔁 이어 하는 활동" 띠와 ✋ 바꾸기, 설정 `OPT.hold` | fastplay.js 뒤. `ACTIONS.planGo/yaPlanGo/wkPlanGo/rtPlanGo` `startTurn` `yaDeal` `wkDeal` `rtStartTurn` `renderGame` `sidePanel` |
 | `pickpop.js` | 진로 준비·직업 생활·은퇴 뒤 이야기 결과를 "내 선택의 결과" 팝업으로 바로 | hold.js 뒤. `wkChoose` `yaChoose` `rtChoose` |
 | `retireday.js` | 선수 은퇴 두 해 전 암시 문구(`.rd-hint`)와 은퇴 날 현수막(`.rd-banner`) | pickpop.js 뒤. `renderGame` `wkEventDef` |
+| `forkinfo.js` | 갈림길 공통 데이터: `forkNow()`·`FORK_LIST`·`S.forkHist`, 화면 `data-fork-id`, 알림 `jlg:fork-show`·`jlg:fork-pick` (GPT 연출용, 진행은 안 바꿈) | retireday.js 뒤, g- 파일 앞. `renderGame`, `ACTIONS.choose` `wkChoose` `yaChoose` `proYaChoose` |
+| `forks2.js` | 7개 직업(의사·아이돌·요리사·과학수사관·소방관·웹툰 작가·창업가) 초년·중년·베테랑 갈림길(`F2`), 고른 길이 돌아오는 장면, 고르지 않은 길이 동료 모습으로 돌아오는 장면, 계획 화면 "🔀 내가 고른 길", 베테랑 선택에 따라 은퇴 장면 한 줄. 어릴 적 경험 기회(xpback.js)를 모든 직업으로 | forks.js 뒤. `wkPickEvent` `wkEventDef` `wkChoose` `renderGame` `PHASES.rtIntro` |
 | `forks.js` | 중요한 갈림길(보기 2개 + 얻는 것/포기하는 것): 축구 유소년 자리 → 프로 첫 출전, 신인 남기/임대, 베테랑 양보/한 시즌 더, 야구 투수/유격수 → 2군/1군 → 플레잉 코치/한 시즌 더, 교사 발표 기회, 개발자 출시 직전 | retire.js 앞. `dpSeed`(deep3) `PRO`·`proNow`·`proCommon`(deep3pro) `effPreview` `PHASES.wkEvent/proYa` `wkPickEvent` `wkEventDef` `wkChoose` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
 | `retire.js` | 선수(축구·야구·프로게이머) 은퇴 나이와 에이징 커브. 은퇴 확인을 다른 장면보다 먼저 | `wkPickEvent` 맨 바깥(pace.js보다 바깥), `wkEventDef` `wkEndTurn` |

@@ -77,7 +77,7 @@ function xpDue() {
 function xpDef() {
   const w = S.wk, X = xpS(), cur = X.cur, h = xpHobby(cur.hb), j = wjob(w.job);
   const d = cur.gen ? { title: `${j.name} 일을 하다 막힌 날, 학생 때 즐겨 한 ${h.name}이(가) 문득 떠올랐어요`, choices: [
-    { t: `${h.name}에서 배운 방법을 일에 그대로 써 본다`, msg: `${h.icon} 아무도 생각 못 한 방법이었다. 동료들이 "그건 어디서 배웠어?" 하고 물었다.`, e: { perf: 2, st: { [XP_STAT[cur.hb] || 'creative']: 3 } } },
+    { t: `${h.name}에서 배운 방법을 일에 그대로 써 본다`, msg: `${h.icon} 아무도 생각 못 한 방법이었다. 동료들이 "그건 어디서 배웠어?" 하고 물었다.`, e: { perf: 1, st: { [XP_STAT[cur.hb] || 'creative']: 3 } } },
     { t: `동료들과 ${h.name} 모임을 만든다`, msg: `${h.icon} 점심시간 ${h.name} 모임이 생겼다. 일하다 막힐 때 모임에서 생각이 풀렸다.`, e: { st: { care: 1, [XP_STAT[cur.hb] || 'creative']: 1 }, life: { social: 3, happy: 2 } } },
   ] } : XP[w.job][cur.hb];
   return { icon: h ? h.icon : '✨', tag: `📌 학생 때 ${h ? `${h.icon} ${h.name}` : '그 활동'}을(를) ${cur.n}번 했던 경험 덕분에 생긴 기회예요`, title: d.title, choices: d.choices };
