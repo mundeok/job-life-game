@@ -6,7 +6,7 @@
 const RT_AGE = {
   soccer: { curve: 30, base: 32, max: 36 },
   baseball: { curve: 32, base: 33, max: 39 },
-  gamer: { curve: 25, base: 27, max: 30 },
+  gamer: { curve: 27, base: 28, max: 31 }, // 2026-12-19 선생님: 30살 무렵까지(군 복무는 은퇴 뒤, gamermil.js)
 };
 function rtSport(any) {
   const w = S.wk; if (!w || (w.paused && !any)) return null;
@@ -56,7 +56,7 @@ wkEventDef = (f => function () {
   const d = f.apply(this, arguments), w = S.wk;
   if (w && w.ev === 'second' && w.rtAt && d && d.title && !d.rtDone) {
     const sp = rtSport() || (w.job === 'gamer' ? 'gamer' : 'baseball');
-    const why = sp === 'gamer' ? '손이 예전만큼 빠르지 않다는 걸 느꼈어요. 프로게이머는 보통 20대 후반에 선수 생활을 마쳐요.'
+    const why = sp === 'gamer' ? '손이 예전만큼 빠르지 않다는 걸 느꼈어요. 프로게이머는 보통 30살 무렵 선수 생활을 마쳐요.'
       : sp === 'baseball' ? '공이 예전보다 조금 늦게 보이기 시작했어요. 야구 선수는 보통 30대 중후반에 선수 생활을 마쳐요.'
       : '회복이 예전보다 느려졌어요. 축구 선수는 보통 30대 초중반에 선수 생활을 마쳐요.';
     return Object.assign({}, d, { tag: `🦵 ${w.rtAt}살, ${why}`, rtDone: true });

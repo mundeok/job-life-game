@@ -131,6 +131,7 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 - `S.fork.gr = { k: 0 강팀 후보|1 작은 팀 주전, t, age, back, end }`, `S.fork.gx = { k: 0 연습생 코치|1 해설, t, age, back, end }`, `S.fork.gm = { p, q }` 프로게이머 첫해·은퇴 전 갈림길(forks8.js, 진로 준비 `ya` 이벤트 `fg_r`·`fg_rb`, 직업 생활 `w.ev = 'fg:' + r|rb|x|xb`). 교사·게임 개발자 중년·베테랑은 `S.fork.j.teacher|gamedev.m|v`(F2 틀, 초년 e 없음)
 - `S.wp[직업].fk = { name, age, from }` 초년 갈림길로 일터를 옮겼거나 내 회사를 세운 뒤의 일터 이름(forklink.js). `S.fork.j[직업].e`에 `wv`(드론: 그때 일터 번호), `tx`(화면에 보인 보기 글), `stay`(지금 일터에 남기), `skip`(일터와 맞지 않아 건너뜀). `S.fork.biz[직업] = { from: 'm'|'wp', t, age, closed?, grow?, b1, b1t, b1age, ok, b2 }` 가게·회사 사장과 흥망 이야기(`w.ev = 'fl:b1'|'fl:b2'`)
 - (prolink.js, 2026-12-19) 축구선수: `S.wp.athlete.fk`에 `kind`('big'|'small'|'abroad')·`abroad`(true면 해외), `S.pro.stay`(남기로 한 나이), `S.pro.moved`(옮긴 나이), `S.pro.vet`에 `'stay'` 더함(베테랑 갈림길 k=2), `S.pro.vetHome`(해외에서 고향 팀으로), `S.pro.homeClub`(고향 팀으로 옮긴 구단 이름). `S.wk.projAsk`·`projAskT`(큰 프로젝트를 물은 수·턴)
+- (gamermil.js, 2026-12-19) `S.flags.milLater`(프로게이머라 군 복무를 은퇴 뒤로 미룸)·`S.flags.milDone`(은퇴 뒤 복무를 마침), `S.wk.gmilChain`(두 번째 진로를 고른 같은 해의 군 복무 장면), 직업 생활 장면 키 `w.ev = 'gmil'`
 - `S.woEcho = ['w.ev|w.t', …]` 대표작 이름이 다시 나온 직업 생활 장면(wonames.js, 3개까지). 갈림길 글 표시 `{wo:없을 때 말}` = 지은 대표작 이름
 - `S.forkHist = [{ id: 'fork.직업.시기', job, stage: youth|rookie|early|mid|vet, kind: fork|back|gone, age, pick, t, gain, lose, result }]` 고른 갈림길 기록(forkinfo.js, 40개까지). 읽기는 `forkNow()`·`FORK_LIST`(GPT_INTEGRATION 8-3)
 

@@ -102,6 +102,9 @@ function pageStep(cfg) {
     if (!UI.__hs && hb && /이어 한 활동/.test(hb.parentElement.innerText) && S.hold && S.hold.left > 0) { UI.__hs = { kind: S.hold.kind, key: R.key }; hb.click(); return Object.assign(R, { did: 'holdStop', hs: 'stop:' + UI.__hs.kind }); }
     if (UI.__hs && !UI.__hs.done && ['plan', 'yaPlan', 'wkPlan', 'rtPlan'].includes(S.phase)) { UI.__hs.done = true; R.hs = 'plan:' + S.phase + ':hold=' + JSON.stringify(S.hold); }
   }
+  // --male: 남자 캐릭터로(군 복무 시험), --boost: 15살 무렵 꿈 직업 주 능력치 90(꿈 직업에 들어가는 판 시험)
+  if (cfg.male && S && !S.ya && !S.wk && S.gender && S.gender !== '남자') S.gender = '남자';
+  if (cfg.boost && cfg.job && S && S.dream === cfg.job && S.age >= 15 && !S.__bst) { S.__bst = 1; const m = job(cfg.job).main; S.stats[m] = Math.max(S.stats[m], 90); }
   // 꿈 고정
   if (cfg.job && S && S.phase === 'dream' && S.dream !== cfg.job && typeof ACTIONS.dreamSet === 'function') {
     UI.dreamSel = cfg.job; ACTIONS.dreamSet(); return Object.assign(R, { did: 'dreamSet' });
@@ -181,7 +184,7 @@ function pageSummary() {
     backs: (S.backs || []).length, era: S.era ? S.era.list : null, cross: S.cross ? S.cross.kind || S.cross.k || null : null,
     wp: S.wp ? Object.keys(S.wp).map(j => j + ':' + (S.wp[j].hist || [S.wp[j].k]).join('>')) : [], wpEv: S.wp ? Object.keys(S.wp).map(j => j + ':' + S.wp[j].ev.join('')) : [], works: S.works ? Object.keys(S.works).map(j => j + ':' + S.works[j].list.length + ':' + (typeof woRecLine === 'function' ? woRecLine(j) : '')) : [], late: S.late ? S.late.end || null : null,
     slump: !!(S.flags && S.flags.slumpDone), retireAt: (S.wk && S.wk.rtAt) || (S.pro && S.pro.retired) || null, rtBase: S.rt ? S.rt.base || 60 : null, jrMore: S.wk ? S.wk.jrMore || 0 : 0, lastJob: S.wk ? S.wk.job : null, sport: S.flags ? (S.flags.sportBaseball ? 'baseball' : S.flags.sportSoccer ? 'soccer' : '') : '', comeback: S.cb ? S.cb.end != null : false, goal2: r.goal2 || null,
-    jx: typeof jxStats === "function" ? jxStats() : null,
+    jx: typeof jxStats === "function" ? jxStats() : null, mil: (S.log || []).filter(l => /🪖/.test(l.t || '')).map(l => l.age + ':' + l.t),
     friends: (S.friends || []).map(f => ({ score: f.score, job: f.job || null, moved: !!f.moved })), prog: typeof lifeProgress === 'function' ? lifeProgress() : null,
     bond: S.bond ? { n: S.bond.order.length, news: S.bond.order.reduce((a, k) => a + S.bond.p[k].life.filter(x => !x.me).length, 0), calls: S.bond.calls, meet: S.bond.meet ? S.bond.meet.n : 0, kinds: S.bond.order.map(k => S.bond.p[k].kind).join(','), together: S.bond.together ? S.bond.together.k : null, with: S.rt && S.rt.goal2 ? S.rt.goal2.with || null : null, withEnd: S.rt && S.rt.goal2 ? S.rt.goal2.withEnd || null : null } : null,
   };
@@ -215,7 +218,7 @@ async function playOne(browser, idx, job) {
   let lastKey = '', lastText = '', same = 0, lastPop = '';
   for (let i = 0; i < MAX_STEPS; i++) {
     let r;
-    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, noHold: NOHOLD, holdStop: args.includes('--holdstop'), shotFork: !!opt('shotfork', ''), forkPick: opt('forkpick', ''), sport: opt('sport', ''), keepOnly: opt('keeponly', '') }); }
+    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, noHold: NOHOLD, holdStop: args.includes('--holdstop'), shotFork: !!opt('shotfork', ''), forkPick: opt('forkpick', ''), sport: opt('sport', ''), keepOnly: opt('keeponly', ''), male: args.includes('--male'), boost: args.includes('--boost') }); }
     catch (e) { errors.push('step: ' + String(e.message).slice(0, 160)); await page.clock.runFor(1500); continue; }
     if (SWITCH && G.steps === SWITCH) { G.switched = await page.evaluate(() => S && S.phase + '|' + (typeof lifeStage === 'function' ? lifeStage(S) : '')); await page.goto(URL_NOW); await page.clock.runFor(500); }
     G.steps++; G.cnt = G.cnt || {}; G.cnt[r.phase + ':' + r.did] = (G.cnt[r.phase + ':' + r.did] || 0) + 1; (G.dids = G.dids || []).push(r.phase + ':' + r.did); if (G.dids.length > 60) G.dids.shift();

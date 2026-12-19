@@ -142,6 +142,7 @@ wkPickEvent = (f => function () {
 | `wonames.js` | 지은 대표작 이름을 뒤 장면 제목 아래 한 줄로 다시 보여 줌(직업 생활 3곳까지·마지막 출근 날·75살) | forks8.js 뒤. `wkEventDef` `PHASES.rtIntro` `PHASES.rtLast` |
 | `forklink.js` | 초년 갈림길이 고른 일터를 이어받음(`FL_MAP`, 드론 `F2.drone.eBy`), 가게·회사를 연 뒤 사장 장면과 흥망 이야기(`FL_BIZ`, `fl:b1`·`fl:b2`) | wonames.js 뒤, retire.js 앞. `f2Def` `f2Role` `wkPickEvent` `wkEventDef` `wkChoose` `PHASES.wkPlan` `lifeSummaryCard` `ssBackDef` `ssSeedDef` `crDef` `slDef` |
 | `prolink.js` | 축구선수의 팀을 일터 하나로(프로 장면·고향 팀 연락에서 옮기면 `S.wp.athlete.fk`), 베테랑 갈림길·은퇴 경기가 남기/해외/옮기기를 따라감, 큰 프로젝트 한 판 3번(`wkProjDue`), 국가대표 단계 성장 말 | forklink.js 뒤, retire.js 앞. `proCommon` `wpAbroad` `ACTIONS.wpMove` `wkChoose` `wkPickEvent` `wkGrowMsg`, `PRO_VET`·`PRO_FAREWELL`·`proContract`·`proNat` 고침 |
+| `gamermil.js` | 프로게이머 군 복무를 은퇴 뒤로(진로 준비 때 프로면 미룸 → 두 번째 진로를 고른 해에 군 복무 장면 `gmil`) | jobbal.js 뒤. `yaStartYear` `wkPickEvent` `wkEventDef` `wkChoose` |
 |  | 갈림길 글 표시(forks2.js `f2Txt`): `{p}` `{q}` `{role}` `{yrs}` `{e:A|B}` `{m:A|B}` `{v:A|B}`, 이름 뒤 조사 자동. 점검 `node tests/forktext.cjs` | |
 | `forks.js` | 중요한 갈림길(보기 2개 + 얻는 것/포기하는 것): 축구 유소년 자리 → 프로 첫 출전, 신인 남기/임대, 베테랑 양보/한 시즌 더, 야구 투수/유격수 → 2군/1군 → 플레잉 코치/한 시즌 더, 교사 발표 기회, 개발자 출시 직전 | retire.js 앞. `dpSeed`(deep3) `PRO`·`proNow`·`proCommon`(deep3pro) `effPreview` `PHASES.wkEvent/proYa` `wkPickEvent` `wkEventDef` `wkChoose` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
