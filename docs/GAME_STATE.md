@@ -126,7 +126,7 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 - `S.fork = { log: [{age, t}], t: { k, t, age, job, kid, back, end }, g: { k, t, age, job, back, end, role: 'live'|'quality' }, b: { k, age, t, kind: 'p'|'h', back, end, role: 'start'|'bullpen' }, v: { k, t, age, back, end } }` (교사 t · 게임 개발자 g · 야구 프로 첫해 b · 야구 베테랑 v)
 - `S.deep.byouth` 'p'|'h'(야구 고교 갈림길), `S.deep.bAce`
 - `S.wk.jersey` 등번호, `S.wk.rdHint` 은퇴 암시 문구를 연표에 남긴 나이(retireday.js)
-- `S.fork.j[직업] = { p: 함께하는 사람 이름, jid, e|m|v: { k: 고른 보기 0|1, t: 고른 턴, age, back: 돌아온 장면 봄, end: 그때 고른 보기, gone: 고르지 않은 길 장면 봄, gEnd } }` (forks2~6.js, 의사·아이돌·요리사·과학수사관·소방관·웹툰 작가·창업가와 크리에이터·경찰·수의사·간호사·제빵사·배우·디자이너·생명과학자, 조종사·승무원·작곡가·애니메이터·작가·약사·변호사·아나운서, 메이크업·헤어·반려동물 훈련사·사육사·성우·건축가·로봇 공학자·AI 개발자, 우주비행사·기자·상담사·기상 캐스터·마술사·드론·사서·공무원의 초년 e·중년 m·베테랑 v). 직업 생활 이벤트 `w.ev = 'f2:' + e|eb|eg|m|mb|v|vb`
+- `S.fork.j[직업] = { p: 함께하는 사람 이름, jid, e|m|v: { k: 고른 보기 0|1, t: 고른 턴, age, back: 돌아온 장면 봄, end: 그때 고른 보기, gone: 고르지 않은 길 장면 봄, gEnd } }` (forks2~7.js, 의사·아이돌·요리사·과학수사관·소방관·웹툰 작가·창업가와 크리에이터·경찰·수의사·간호사·제빵사·배우·디자이너·생명과학자, 조종사·승무원·작곡가·애니메이터·작가·약사·변호사·아나운서, 메이크업·헤어·반려동물 훈련사·사육사·성우·건축가·로봇 공학자·AI 개발자, 우주비행사·기자·상담사·기상 캐스터·마술사·드론·사서·공무원, 스마트팜·사회복지사·여행 기획자·정치인·군인·기후·매장 매니저의 초년 e·중년 m·베테랑 v). 직업 생활 이벤트 `w.ev = 'f2:' + e|eb|eg|m|mb|v|vb`
 - `S.forkHist = [{ id: 'fork.직업.시기', job, stage: youth|rookie|early|mid|vet, kind: fork|back|gone, age, pick, t, gain, lose, result }]` 고른 갈림길 기록(forkinfo.js, 40개까지). 읽기는 `forkNow()`·`FORK_LIST`(GPT_INTEGRATION 8-3)
 
 ## 3. 친구·라이벌·사람
