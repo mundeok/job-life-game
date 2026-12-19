@@ -60,9 +60,26 @@ const { chromium } = require('playwright');
         if (from === 'wp' && B.m != null && F2[jid] && F2[jid].m) { S.wk.ev = 'f2:m'; chkD(`${jid}.own.m`, wkEventDef()); }
       }
     }
-    return { n, bad: [...bad], jo: [...jo], jobs: Object.keys(F2).length + 1, links };
+    // 축구선수 베테랑 갈림길·돌아온 장면·은퇴 경기(prolink.js): 일터 4곳·일터 없음 × 남기로 한 적 있음/없음 × 단계 × 고른 것
+    const proModes = {};
+    for (const k of [0, 1, 2, 3, null]) for (const stay of [0, 1]) for (const lv of [1, 2, 3]) for (const pick of [0, 1]) {
+      S = { name: '서연', wk: { job: 'athlete', t: 10, since: 26, jobs: ['athlete'], ev: 'pro:proVet', done: [], level: lv, years: { athlete: 9 } }, hireAge: 26, friends: [], log: [], rep: { msgs: [] }, flags: { sportSoccer: true }, stats: {}, wallet: { cash: 0, debt: 0 },
+        wp: k == null ? {} : { athlete: { k, n: 6, ev: [1, 1], hist: [k], stayed: stay && k === 1 ? true : undefined } },
+        pro: { done: ['proRookie'], pend: null, role: 'start', club: 'home', picks: {}, retire: 0, payPend: 0, stay: stay && k !== 1 ? 27 : undefined } };
+      const w = `soccer@${k}${stay ? 's' : ''}L${lv}`, mode = plVetMode(); proModes[mode] = (proModes[mode] || 0) + 1;
+      const v = proDef('proVet'); chk(w + ' 베테랑 제목', v.title); v.opts.forEach((o, i) => { chk(`${w}.${i} 글`, o.t); chk(`${w}.${i} 결과`, o.msg); chk(`${w}.${i} 얻음`, o.e.gl.g); chk(`${w}.${i} 포기`, o.e.gl.l); });
+      const o = v.opts[pick]; proPickState('proVet', o); proCommon(o, true);
+      if (mode === 'stay' && pick === 1 && !/남아/.test(o.t)) bad.add(`${w}: 남기로 했는데 옮기는 보기 ${o.t}`);
+      const b = proDef('back'); chk(w + ' 돌아옴 제목', b.title); chk(w + ' 돌아옴 태그', b.tag); b.opts.forEach((x, i) => { chk(`${w}.b${i} 글`, x.t); chk(`${w}.b${i} 결과`, x.msg); });
+      if (mode === 'stay' && /새 팀|옛 팀|다른 팀/.test(b.title + b.tag)) bad.add(`${w}: 남았는데 돌아온 장면이 이적 ${b.title.slice(0, 30)}`);
+      S.pro.pend = null; proCommon(b.opts[0], true);
+      const f = proDef('farewell'); chk(w + ' 은퇴 제목', f.title); f.opts.forEach((x, i) => { chk(`${w}.f${i} 글`, x.t); chk(`${w}.f${i} 결과`, x.msg); });
+      if (lv < 2 && f.opts.some(x => /주장 완장/.test(x.t))) bad.add(`${w}: 주장이 아닌데 완장`);
+      links++;
+    }
+    return { n, bad: [...bad], jo: [...jo], jobs: Object.keys(F2).length + 1, links, proModes };
   });
-  console.log(`직업 ${r.jobs}개 · 글 ${r.n}개 확인 (일터·가게 이어짐 ${r.links}가지)`);
+  console.log(`직업 ${r.jobs}개 · 글 ${r.n}개 확인 (일터·가게 이어짐 ${r.links}가지, 축구 베테랑 ${JSON.stringify(r.proModes)})`);
   console.log(`남은 표시·빈 값 ${r.bad.length}개${r.bad.length ? ':\n' + r.bad.slice(0, 40).join('\n') : ''}`);
   console.log(`조사 고침 필요 ${r.jo.length}개${r.jo.length ? ':\n' + r.jo.slice(0, 60).join('\n') : ''}`);
   console.log(`페이지 오류 ${errs.length}${errs.length ? ': ' + errs.join(' / ') : ''}`);

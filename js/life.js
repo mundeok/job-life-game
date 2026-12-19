@@ -3,6 +3,8 @@
 // 기획서 6장(직업별 고충), 9장(은퇴 후), 10장(가족: 결혼·아이는 선택, 성별 상관없음), 12장(돈) 기준. 돈 값은 게임용 대략값.
 
 const WK_TURNS = 22, RT_TURNS = 8;
+// 큰 프로젝트 성과(2026-12-19: 한 판 3번까지만 묻게 줄이면서(prolink.js) 한 번의 무게를 키움 → 최고 단계 비율 유지)
+const WK_PROJ_PERF = { win: 9, fail: 5 };
 // 첫 10년(26~35살)은 1년 = 1턴, 그 뒤는 2년 = 1턴 (2026-11-24 사용자 결정)
 const wkAgeAt = t => t < 10 ? 26 + t : 36 + (t - 10) * 2;
 const wkAge = () => wkAgeAt(S.wk.t);
@@ -16,7 +18,7 @@ const wjob = id => id === 'office' ? OFFICE : (typeof SIDE_JOBS !== 'undefined' 
 
 // 직급 4단계 (게임용)
 const WK_LEVELS = {
-  athlete: ['신인 선수', '주전 선수', '국가대표', '팀의 주장'], police: ['순경', '경장·경사', '경위', '경찰서장'], firefighter: ['소방사', '소방교', '소방장·위', '소방서장'],
+  athlete: ['신인 선수', '주전 선수', '팀의 주장', '국가대표'], police: ['순경', '경장·경사', '경위', '경찰서장'], firefighter: ['소방사', '소방교', '소방장·위', '소방서장'],
   smartfarm: ['새내기 농부', '스마트팜 운영자', '청년 농업 대표', '농업 법인 대표'], doctor: ['전공의(수련)', '전문의', '과장', '병원장'],
   biologist: ['연구원', '선임 연구원', '책임 연구원', '연구소장'], ai: ['주니어 개발자', '시니어 개발자', '기술 리더', '최고기술책임자'],
   gamer: ['연습생', '주전 선수', '팀의 에이스', '감독'], creator: ['새내기 크리에이터', '구독자 10만', '구독자 100만', '콘텐츠 회사 대표'],
@@ -213,7 +215,7 @@ function wkStartTurn() {
   if (w.paused) { S.rep.stories.push('🏡 일을 쉬며 아이를 돌봤다.'); }
   w.proj = null;
   w.evFriend = activeFriends().length ? pick(activeFriends()) : 0;
-  if (!w.paused && w.t % 3 === 1 && w.t < WK_TURNS && typeof WK_PROJECT !== 'undefined' && WK_PROJECT[w.job]) { w.projOpts = typeof wkProjPick === 'function' ? wkProjPick() : WK_PROJECT[w.job]; S.phase = 'wkProject'; save(); render(); return; }
+  if (!w.paused && (typeof wkProjDue === 'function' ? wkProjDue() : w.t % 3 === 1) && w.t < WK_TURNS && typeof WK_PROJECT !== 'undefined' && WK_PROJECT[w.job]) { w.projOpts = typeof wkProjPick === 'function' ? wkProjPick() : WK_PROJECT[w.job]; S.phase = 'wkProject'; save(); render(); return; }
   wkDeal();
 }
 function wkDeal() {
@@ -384,9 +386,9 @@ function wkEndTurn() {
   }
   if (w.proj) {
     const P = wkProjInfo(), r = rnd(6) + 1, win = r + P.bonus >= P.target;
-    if (win) { w.perf += 4; addLife('happy', 5); const bonus = 5000000 * (1 + w.level); addCash(bonus); S.wallet.received += bonus; w.projWin = (w.projWin || 0) + 1;
+    if (win) { w.perf += WK_PROJ_PERF.win; addLife('happy', 5); const bonus = 5000000 * (1 + w.level); addCash(bonus); S.wallet.received += bonus; w.projWin = (w.projWin || 0) + 1;
       st.push(`📌 「${w.proj.name}」 성공! (🎲${r} + ${P.bonus} = ${r + P.bonus}) 보너스 ${won(bonus)}을 받았다.`); moment('📌', `「${w.proj.name}」 성공!`, `🎲 ${r} + 보너스 ${P.bonus} = ${r + P.bonus}`); if (typeof portAdd === 'function') portAdd(`📌 ${w.proj.name} 성공`); }
-    else { w.perf += 2; addStat(wjob(w.job).main, 3); st.push(`📌 「${w.proj.name}」은(는) 아쉽게 목표에 못 미쳤다. (🎲${r} + ${P.bonus} = ${r + P.bonus}) 그래도 ${statName(wjob(w.job).main)}이(가) 늘었다.`); }
+    else { w.perf += WK_PROJ_PERF.fail; addStat(wjob(w.job).main, 3); st.push(`📌 「${w.proj.name}」은(는) 아쉽게 목표에 못 미쳤다. (🎲${r} + ${P.bonus} = ${r + P.bonus}) 그래도 ${statName(wjob(w.job).main)}이(가) 늘었다.`); }
     (w.projDone = w.projDone || []).push(w.proj.name);
     w.proj = null;
   }
@@ -402,7 +404,7 @@ function wkEndTurn() {
     if (w.job === 'politician' && w.level === 3) { S.flags.president = true; moment('🇰🇷', '대통령이 되었어요', '국민 모두를 위한 약속을 지켜 나가요.'); }
     if (w.level === 1 && typeof rookieReward === 'function') rookieReward(w.job, st);
     if (w.level === 3) w.top = true;
-    if (w.job === 'athlete' && w.level === 2) {
+    if (w.job === 'athlete' && w.level === 3) { // 2026-12-19 선생님: 국가대표가 주장보다 되기 어렵다 → 마지막 단계
       S.flags.olympic = true;
       if (Math.random() < 0.3) { S.flags.gold = true; moment('🥇', '올림픽 금메달!', '시상대 맨 위에서 애국가를 들었어요.'); st.push('🥇 올림픽에 나가 금메달을 땄다! 온 나라가 함께 기뻐했다.'); S.log.push({ age: wkAge(), t: '🥇 올림픽 금메달' }); }
       else st.push('🏟️ 국가대표로 올림픽에 나갔다. 메달은 못 땄지만 평생 잊지 못할 경험이었다.');
@@ -637,7 +639,7 @@ Object.assign(PHASES, {
     const w = S.wk, P = wkProjInfo();
     return `<div class="card event-card"><div class="ic">📌</div><h2>${wkAge()}살, 큰 프로젝트를 맡아 볼래요?</h2>
       <p>받으면 이번 ${wkYrs()}년 동안 고를 카드가 1개 줄어요. ${wkYrs()}년 뒤 🎲 주사위 + 보너스 ${P.bonus}(${P.parts.join(' + ')})가 ${P.target} 이상이면 성공!${P.target > 8 ? ' 자리가 높아질수록 더 큰 일을 맡아 목표도 높아요.' : ''}</p>
-      <div class="answer-list">${w.projOpts.map((nm, i) => `<button class="choice" data-a="wkProj" data-v="${i}">「${nm}」을(를) 맡는다<small>성공하면 📈성과 +4 · 😊+5 · 💰 보너스 / 실패해도 배움이 남아요</small></button>`).join('')}
+      <div class="answer-list">${w.projOpts.map((nm, i) => `<button class="choice" data-a="wkProj" data-v="${i}">「${nm}」을(를) 맡는다<small>성공하면 📈성과 +${WK_PROJ_PERF.win} · 😊+5 · 💰 보너스 / 실패해도 배움이 남아요</small></button>`).join('')}
         <button class="choice" data-a="wkProj" data-v="no">이번엔 맡지 않는다<small>카드를 평소대로 골라요</small></button></div></div>`;
   },
   rtIntro() {

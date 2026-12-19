@@ -416,7 +416,7 @@ const moneyChips = d => {
 yaEffChips = moneyChips;
 lifeChips = moneyChips;
 PHASES.wkProject = (f => function () {
-  return f.apply(this, arguments).replace(/성공하면 📈성과 \+4 · 😊\+5 · 💰 보너스/g, '성공하면 인정받고 💰 보너스');
+  return f.apply(this, arguments).replace(/성공하면 📈성과 \+\d+ · 😊\+5 · 💰 보너스/g, '성공하면 인정받고 💰 보너스');
 })(PHASES.wkProject);
 PHASES.yaPlan = (f => function () { return f.apply(this, arguments).replace(/<small style="display:block" class="muted"><\/small>/g, ''); })(PHASES.yaPlan);
 PHASES.yaFocus = (f => function () { return f.apply(this, arguments).replace(/<small><\/small>/g, ''); })(PHASES.yaFocus);

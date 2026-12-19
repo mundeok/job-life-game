@@ -57,14 +57,14 @@ const PRO = [
       ] },
       { title: '📌 이적 요청을 들은 작은 구단이 연락했어요. "우리 팀에선 바로 주전이에요. 연봉은 지금과 비슷해요."', opts: [
         po('"뛸 수 있는 곳으로 갈래요."', ['🏟️ 매주 출전', '🚌 이사'], { perf: 3, life: { social: -2 } }, { club: 'small', role: 'start' }, '새 팀 첫 경기에서 도움을 기록했다.'),
-        po('"마지막으로 한 번 더 지금 팀에서 해 볼래요."', ['🏠 지금 팀', '⚔️ 다시 경쟁'], { st: { body: 2 }, life: { happy: 2 } }, {}, '요청을 거두고 훈련장에 가장 먼저 나왔다. 감독님이 그걸 봤다.'),
+        po('"마지막으로 한 번 더 지금 팀에서 해 볼래요."', ['🏠 지금 팀', '⚔️ 다시 경쟁'], { st: { body: 2 }, life: { happy: 2 } }, { stay: 1 }, '요청을 거두고 훈련장에 가장 먼저 나왔다. 감독님이 그걸 봤다.'),
       ] },
     ][k] },
   { id: 'proContract', icon: '📝', cond: () => proLv() >= 1 || proS().role === 'start',
     title: () => `계약이 끝나 가요. 지금 팀은 "주장감"이라며 재계약을 원하고, 수도권 큰 구단은 연봉을 두 배 준대요. 대신 그 팀엔 국가대표가 셋이나 있어요.`,
     opts: () => [
       po('"큰 구단에 가 볼래. 최고들 사이에서 부딪쳐 봐야 알지."', ['💰 연봉 두 배', '⚔️ 국가대표 셋과 경쟁', '🚌 수도권'], { cash: 30000000 }, { k: 0, club: 'big', payUp: 0.4 }, '큰 구단과 계약했다. 계약금이 통장에 들어왔다.'),
-      po('"나를 키워 준 팀에 남을래. 여기서 주장이 되고 싶어."', ['🏠 지금 팀', '👫 동료·팬', '💰 연봉 조금 오름'], { life: { happy: 3, social: 3 } }, { k: 1, payUp: 0.15 }, '재계약서에 사인했다. 팬들이 박수를 쳤다.'),
+      po('"나를 키워 준 팀에 남을래. 여기서 주장이 되고 싶어."', ['🏠 지금 팀', '👫 동료·팬', '💰 연봉 조금 오름'], { life: { happy: 3, social: 3 } }, { k: 1, payUp: 0.15, stay: 1 }, '재계약서에 사인했다. 팬들이 박수를 쳤다.'),
       po('"해외 리그 입단 테스트에 도전해 볼래. 안 되면 돌아오면 돼."', ['✈️ 해외', '🗣️ 낯선 말', '🎲 테스트'], { st: { inquiry: 1 } }, { k: 2 }, '비행기표를 끊고, 그 나라 말 인사부터 외웠다.'),
     ],
     back: k => [
@@ -270,18 +270,20 @@ PHASES.wkEvent = (f => function () {
 })(PHASES.wkEvent);
 
 // ---------- 연봉: 주전·국가대표·주장이 되면 크게 오른다 ----------
-const PRO_PAY_UP = [0, 0.6, 1.4, 0.4]; // 레벨이 오를 때 payBonus 더하기 (국가대표면 신인의 약 5배)
+const PRO_PAY_UP = [0, 0.6, 1.4, 0.4]; // 프로게이머: 레벨이 오를 때 payBonus 더하기
+const PRO_PAY_UP_ATH = [0, 0.6, 0.6, 1.2]; // 운동선수: 주전 → 주장 → 국가대표(2026-12-19 국가대표가 마지막 단계, 합은 그대로 → 국가대표면 신인의 약 5배)
 wkEndTurn = (f => function () {
   const w = S.wk, lv = w && w.level, before = w && wkMonthPay();
   if (w && (w.job === 'athlete' || w.job === 'gamer')) {
     const res = f.apply(this, arguments);
     if (S.wk === w && w.level > lv) {
-      w.payBonus = (w.payBonus || 0) + PRO_PAY_UP[w.level];
+      const ath = w.job === 'athlete', natUp = ath && w.level === 3; // 국가대표 수당·광고는 운동선수가 국가대표가 됐을 때만
+      w.payBonus = (w.payBonus || 0) + (ath ? PRO_PAY_UP_ATH : PRO_PAY_UP)[w.level];
       const after = wkMonthPay(), last = S.feed[S.feed.length - 1];
-      const line = `💰 연봉 협상: 한 달 월급 ${won(before)} → ${won(after)}${w.level === 2 ? ' (국가대표 수당·광고도 들어와요)' : ''}`;
+      const line = `💰 연봉 협상: 한 달 월급 ${won(before)} → ${won(after)}${natUp ? ' (국가대표 수당·광고도 들어와요)' : ''}`;
       if (last) last.lines.push(line);
-      w.payNote = { t: w.t, text: line + (w.level === 2 ? `<br>📺 광고 제안도 들어왔어요: 광고비 ${won(50000000)}` : '') };
-      if (w.level === 2) { addCash(50000000); S.wallet.received += 50000000; if (last) last.lines.push(`📺 국가대표가 되자 광고 제안이 들어왔다. 광고비 ${won(50000000)}.`); }
+      w.payNote = { t: w.t, text: line + (natUp ? `<br>📺 광고 제안도 들어왔어요: 광고비 ${won(50000000)}` : '') };
+      if (natUp) { addCash(50000000); S.wallet.received += 50000000; if (last) last.lines.push(`📺 국가대표가 되자 광고 제안이 들어왔다. 광고비 ${won(50000000)}.`); }
       save(); if (S.phase === 'wkPlan') render();
     }
     return res;
