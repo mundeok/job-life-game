@@ -330,8 +330,9 @@ avatar = (f => function (age) {
   - 교사 `fork.teacher.early`, 게임 개발자 `fork.gamedev.early`
   - 의사·아이돌·요리사·과학수사관(profiler)·소방관·웹툰 작가·창업가(ceo) 각각 `fork.{job}.early|mid|vet`
   - 2026-12-19 더함(forks3.js): 크리에이터(creator)·경찰(police)·수의사(vet)·간호사(nurse)·제빵사(baker)·배우(actor)·디자이너(designer)·생명과학자(biologist) 각각 `fork.{job}.early|mid|vet`.
-  - 2026-12-19 더함(forks4.js): 비행기 조종사(pilot)·승무원(attendant)·작곡가(musician)·애니메이터(animator)·작가(novelist)·약사(pharmacist)·변호사(lawyer)·아나운서(announcer) 각각 `fork.{job}.early|mid|vet`. `g-turning.js`가 직업 목록을 따로 가지고 있다면 새 직업들도 넣어 주세요(넣지 않아도 게임은 그대로 돎).
-- **고르지 않은 길**: forks2·forks3·forks4 직업은 초년 갈림길에서 고르지 않은 쪽이 몇 해 뒤 `kind: 'gone'` 장면으로 돌아온다(그 길을 간 동료가 나타남).
+  - 2026-12-19 더함(forks4.js): 비행기 조종사(pilot)·승무원(attendant)·작곡가(musician)·애니메이터(animator)·작가(novelist)·약사(pharmacist)·변호사(lawyer)·아나운서(announcer) 각각 `fork.{job}.early|mid|vet`.
+  - 2026-12-19 더함(forks5.js): 메이크업 아티스트(makeup)·헤어 디자이너(hairdresser)·반려동물 훈련사(pettrainer)·사육사(zookeeper)·성우(voice)·건축가(architect)·로봇 공학자(robot)·AI 개발자(ai) 각각 `fork.{job}.early|mid|vet`. `g-turning.js`가 직업 목록을 따로 가지고 있다면 새 직업들도 넣어 주세요(넣지 않아도 게임은 그대로 돎).
+- **고르지 않은 길**: forks2~5 직업은 초년 갈림길에서 고르지 않은 쪽이 몇 해 뒤 `kind: 'gone'` 장면으로 돌아온다(그 길을 간 동료가 나타남).
 - 하지 말 것: `forkNow()`가 주는 객체를 고쳐 쓰지 않기(읽기 전용), 보기 순서 바꾸지 않기(`i`가 게임 쪽 선택 번호).
 
 ## 9. 효과음
