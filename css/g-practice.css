@@ -63,3 +63,32 @@
 .gx-panels button:disabled{background:#daeedc;color:#235543;box-shadow:none}
 .gx-panels button:first-letter{font-size:26px}
 .gx-drone{display:inline-block;vertical-align:middle;width:42px;height:42px;background:url("../assets/g-tools.webp") 14.285714% 57.142857%/800% 800%;mix-blend-mode:multiply}
+.gp-modal .gp-pixel{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 2px #14302d3d)}
+.gp-field{box-shadow:inset 0 5px #11524388,inset 0 -5px #105d4866}
+.gp-keeper{width:56px;height:56px}
+.gp-modal .gx-air{overflow:hidden;background:linear-gradient(#7fc9eb 0%,#dbf3f6 49%,#a9d88a 100%);box-shadow:inset 0 -6px #509f68}
+.gx-air>div:nth-last-child(2){background:#fff8ca99;border:2px solid #ffe18a}
+.gx-air>div>span{display:grid;place-items:center;border-right:1px dashed #307b8a55}
+.gx-air>div>span:last-child{border:0}
+.gx-air b{display:block;width:37px;height:40px}
+.gx-air .gx-drone{display:block;width:60px;height:40px;background:none;mix-blend-mode:normal}
+.gx-map [role=img]{display:block;width:84%;margin:auto}
+.gx-map button:enabled{box-shadow:inset 0 -4px #a2d2ed}
+.gp-plate{border-radius:12px;background:radial-gradient(ellipse 44% 15% at 50% 82%,#fcfffe 74%,#c9edf0 76% 84%,#5c98aa 86% 93%,transparent 95%),repeating-linear-gradient(#fff4dc44 0 18px,#9e5f200a 18px 20px),linear-gradient(#cce8db 70%,#efc28a 70%)}
+.gp-stack .gp-bread{border:2px solid #a35b31}
+.gp-stack .gp-f0{background:repeating-linear-gradient(90deg,#e94635 0 15px,#ff8360 15px 18px)}
+.gp-stack .gp-f1{background:radial-gradient(circle at 17% 42%,#f39e17 3px,transparent 4px),#ffd335}
+.gp-stack .gp-f3{border-radius:6px;background:repeating-linear-gradient(-45deg,#60a638 0 6px,#85ce4a 6px 13px)}
+.gp-note[data-result]{border-radius:10px;padding:5px;color:#663917;background:#fff1cd}
+.gp-note[data-result=ok]{background:#daf9e9;color:#145743}
+.gp-gamedev .gx-scan button{background:#d2f4ff;color:#12295f;box-shadow:inset 0 -3px #68aac5}
+.gp-webtoon .gx-panels button{border:2px solid #24324c;box-shadow:3px 3px #24324c}
+.gp-idol .gx-track{background:linear-gradient(90deg,#512e7b 36.5%,#ffdb69 36.5% 63.5%,#512e7b 63.5%)}
+.gp-baseball .gx-track{background:linear-gradient(90deg,#12564c 36.5%,#ffdb69 36.5% 63.5%,#12564c 63.5%)}
+@media(prefers-reduced-motion:no-preference){
+ .gp-blade{transform-origin:center;transform-box:fill-box;animation:gp-spin .16s steps(3) infinite alternate}
+ .gp-stack .gp-food,.gp-stack .gp-top{animation:gp-drop .19s ease-out}
+ .gx-air>div:nth-last-child(2) b{animation:gp-drop .14s ease-out}
+}
+@keyframes gp-spin{to{transform:scaleX(.35)}}
+@keyframes gp-drop{from{translate:0 -12px}75%{translate:0 2px}}

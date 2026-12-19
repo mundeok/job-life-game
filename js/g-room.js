@@ -92,7 +92,22 @@
     const jobs=[...new Set([...(s.wk?.jobs||[]),s.wk?.job||s.ya?.job].filter(id=>wjob(id)))];
     if(jobs.length)add(173,99,tool(s.wk?.job||jobs.at(-1)),'일터의 추억',jobs.map(id=>wjob(id).name).concat(lines(/은퇴$|두 번째 직업:/)));
     add(218,99,60,'첫 월급 기념품',lines(/^💌 첫 월급/));
-    const badges=(s.titles||[]).map(id=>TITLES.find(t=>t.id===id)?.name).filter(Boolean);
+    const earned=[...new Set([...(s.titles||[]),...(s.titleGot||[])])];
+    const badges=earned.map(id=>TITLES.find(t=>t.id===id)?.name).filter(Boolean);
+    const trophies=Object.entries(s.gMini?.jobs||{}).filter(([,d])=>d.stars>0).map(([id,d])=>{
+      const title=earned.includes('gMini_'+id)&&TITLES.find(t=>t.id==='gMini_'+id)?.name;
+      return (wjob(id)?.name||'직업 체험')+' · 별 '+d.stars+'개'+(title?' · '+title:'');
+    });
+    add(130,157,16,'도전 트로피',trophies);
+    if(s.wk?.job&&wjob(s.wk.job)){
+      const id=s.wk.job;
+      const at=wpPlace(id,s.wp?.[id]?.k);
+      const rank=WK_LEVELS[id]?.[s.wk.level||0];
+      add(204,146,tool(id),s.rt?'은퇴 기념 옷':'일할 때 입은 옷',[
+        [wjob(id).name,rank!==wjob(id).name&&rank].filter(Boolean).join(' · '),
+        ...(at?[s.wp[id].fk?.name||at.name]:[])
+      ]);
+    }
     add(270,99,63,'나의 칭호',badges);
     if(s.pet)add(67,167,4,'반려동물',['함께한 친구 · '+s.pet]);
     return {age,stage,items};
@@ -114,6 +129,14 @@
       b.setAttribute('aria-label',name);b.title=name;b.setAttribute('aria-pressed','false');
       b.style.left=x/3+'%';b.style.top=y/208*100+'%';
       b.innerHTML=`<span style="background-position:${k%8*100/7}% ${Math.floor(k/8)*100/7}%"></span>`;
+      if(name==='도전 트로피'){
+        b.innerHTML='<span class="grm-cup"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><path fill="#854722" d="M7 4H25V7H30V14H28V17H23L18 21V25H23V29H9V25H14V21L9 17H4V14H2V7H7Z"/><path fill="#fcb639" d="M8 6H24V14L18 19H14L8 14ZM15 19H17V26H15ZM10 26H22V28H10Z"/><path stroke="#ffce56" fill="none" stroke-width="2" d="M8 9H4V13L8 16M24 9H28V13L24 16"/><path fill="#fff7ca" d="M15 7H17V10H20V12H17V15H15V12H12V10H15Z"/></svg></span>';
+      }else if(name==='일할 때 입은 옷'||name==='은퇴 기념 옷'){
+        const shirt=document.createElement('span');
+        shirt.className='grm-shirt';
+        shirt.innerHTML=window.gLifeUniform();
+        b.replaceChildren(shirt);
+      }
       b.onclick=()=>{
         for(const other of picture.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));
         const title=document.createElement('b');title.textContent=name;

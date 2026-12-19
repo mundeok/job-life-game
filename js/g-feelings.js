@@ -4,14 +4,14 @@
  const motion=['hop','cheer','dip','wow','nod','shake','tired','calm'];
  function mood(){
    const t=UI.choiceReply||'',g=UI.growLine||'';
-   if(/불합격|탈락|실패했|실패한|아쉽게|눈물이|속상|졌어요|지고 말/.test(t))return 2;
+   if(/불합격|탈락|실패했|실패한|아쉽게|눈물이|속상|(?:^|\s)졌어요|지고 말/.test(t))return 2;
    if(/피곤|지쳤|지친|졸려/.test(t)||S.life?.health<25)return 6;
    if(/우승했|합격했|대성공|내 기록을 \d+m 넘|최고 기록|금메달/.test(t))return 1;
    if(/걱정|긴장|떨렸|불안|조마조마/.test(t))return 5;
    if(/뜻밖|깜짝|놀랐|갑자기/.test(t))return 3;
    if(/다짐|다시 도전|결심|해 보기로|포기하지/.test(t))return 4;
    if(/편안|뿌듯|만족|안심|푹 쉬/.test(t))return 7;
-   if(/웃었|기뻤|고마워|신났|즐거|성공했/.test(t))return 0;
+   if(/좋아졌어요|웃었|기뻤|고마워|신났|즐거|성공했/.test(t))return 0;
    if(g.includes('줄었')&&!g.includes('올랐'))return 5;
    if(g.includes('올랐')&&!g.includes('줄었'))return g.includes('많이')?1:0;
    return null;
@@ -69,10 +69,28 @@
     target.animate([{transform:'none'},{transform:mid},{transform:'none'}],{duration:350,iterations:[1,4,5].includes(i)?2:1,easing:'ease-out'});
    }
  }
+ // Style the existing feedback without changing its text (also the popup timer key).
+ function feedback(pop){
+   const line=pop.querySelector('.grow-line:not(.gf-painted)');
+   if(!line)return;
+   line.classList.add('gf-painted');
+   for(const node of [...line.childNodes]){
+     if(node.nodeType!==3)continue;
+     const out=document.createDocumentFragment();
+     for(const part of node.data.split(/( · )/)){
+       if(!/올랐어요|줄었어요/.test(part)){out.append(part);continue}
+       const tag=document.createElement('span');
+       tag.className=part.includes('줄었어요')?'gf-loss':'gf-gain';
+       tag.textContent=part;out.append(tag);
+     }
+     node.replaceWith(out);
+   }
+ }
  function sync(){
    const board=$app.querySelector('.board-main'),scene=board?.querySelector('.gs-view');
    const pop=board?.querySelector('.choice-reply.pop:not(.leave)');
    if(pop&&S){
+     feedback(pop);
      const i=mood();
      if(i!==null&&pop.dataset.gf!==String(i)){
        pop.dataset.gf=i;

@@ -20,3 +20,8 @@ dialog.grm::backdrop{background:#201727a8}
 .grm .grm-entry p{margin:3px 0;color:#503548;font-size:16px}
 @media(hover:hover){.grm-picture button:hover span{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.grm-picture button span{transition:none}}
+.grm-picture button .grm-cup{background:#274a60;box-shadow:0 0 0 2px #ffe6a4,0 3px 0 2px #51334b}
+.grm-picture button .grm-shirt{position:relative;background:#fff9df}
+.grm-picture button .grm-shirt .ga-shirt{position:absolute;inset:12% 7%;width:auto;aspect-ratio:auto;box-shadow:none;background:none;clip-path:polygon(0 18%,32% 0,50% 19%,68% 0,100% 18%,100% 52%,84% 52%,84% 100%,16% 100%,16% 52%,0 52%)}
+.grm-picture button .grm-shirt .gtool{display:none}
+.grm-picture button:is(:hover,[aria-pressed=true],:focus-visible) .grm-shirt span{transform:none;outline:none}

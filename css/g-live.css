@@ -1,0 +1,80 @@
+.gl-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gl-ready{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+.gl-shine{animation:gl-light 2.3s ease-in-out infinite alternate}
+.gl-flash{opacity:0;animation:gl-flash 4s ease-out infinite}
+.gl-spin{transform-box:fill-box;transform-origin:center;animation:gl-spin .17s steps(3) infinite alternate}
+.gl-flight{animation:gl-flight 6s ease-in-out infinite}
+.gl-mist{animation:gl-mist 1.3s linear infinite}
+.gl-drift{animation:gl-drift 15s linear infinite alternate}
+.gl-race{animation:gl-race 4s ease-in-out infinite alternate}
+.gl-run{animation:gl-run .25s steps(2) infinite alternate}
+.gl-hop{animation:gl-hop .6s ease-out infinite alternate}
+.gl-steam{animation:gl-steam 2.3s ease-in infinite}
+.gl-flame{animation:gl-flame .3s steps(3) infinite alternate}
+.gl-flip{animation:gl-flip 2.7s ease-in-out infinite}
+.gl-toss{animation:gl-toss 2.7s ease-in-out infinite}
+.gl-petal{animation:gl-petal 5s linear infinite}
+.gl-bob{animation:gl-bob 2s ease-in-out infinite alternate}
+.gl-chalk{animation:gl-chalk 6s steps(16) infinite}
+.gl-play{animation:gl-play 5s linear infinite}
+}
+@keyframes gl-light{to{opacity:.37}}
+@keyframes gl-flash{0%,9%,100%{opacity:0}3%{opacity:.87}}
+@keyframes gl-spin{to{transform:scaleX(.4)}}
+@keyframes gl-flight{0%,100%{transform:translate(-8px,2px)}38%{transform:translate(16px,-4px)}72%{transform:translate(7px,3px)}}
+@keyframes gl-mist{to{transform:translateY(16px);opacity:0}}
+@keyframes gl-drift{to{transform:translateX(28px)}}
+@keyframes gl-race{from{transform:translateX(-18px)}to{transform:translateX(32px)}}
+@keyframes gl-run{to{transform:scaleX(-1)}}
+@keyframes gl-hop{to{transform:translate(4px,-7px)}}
+@keyframes gl-steam{0%,100%{opacity:0}35%{opacity:.68}100%{transform:translate(6px,-15px)}}
+@keyframes gl-flame{to{transform:translateY(-1.5px)}}
+@keyframes gl-flip{0%,35%,100%{transform:rotate(0)}12%{transform:translateY(-3px) rotate(8deg)}}
+@keyframes gl-toss{0%,8%,45%,100%{transform:translateY(0)}25%{transform:translate(-2px,-15px)}}
+@keyframes gl-petal{0%,100%{opacity:0}25%,75%{opacity:1}to{transform:translate(12px,30px)}}
+@keyframes gl-bob{to{transform:translateY(-3px)}}
+@keyframes gl-chalk{0%,100%{clip-path:inset(0 0 0 0)}5%{clip-path:inset(0 40% 0 0)}42%{clip-path:inset(0 0 0 0)}}
+@keyframes gl-play{0%{opacity:0}8%,90%{opacity:1}40%{transform:translateX(30px)}54%{transform:translate(40px,-20px)}66%{transform:translate(48px,-8px)}100%{opacity:0;transform:translate(70px,-8px)}}
+@media(prefers-reduced-motion:no-preference){
+.gl-hit{animation:gl-hit 3.5s linear infinite}
+.gl-music{animation:gl-music 3.6s ease-in-out infinite}
+.gl-scan{animation:gl-scan 3s linear infinite alternate}
+.gl-pulse{animation:gl-pulse 2.5s steps(16) infinite}
+.gl-plane{animation:gl-plane 7s linear infinite}
+.gl-pen{animation:gl-pen 2.6s ease-in-out infinite}
+}
+@keyframes gl-hit{0%,90%,100%{opacity:0}6%,75%{opacity:1}46%{transform:translate(51px,-32px)}90%,100%{transform:translate(103px,0)}}
+@keyframes gl-music{0%,100%{opacity:0}30%,68%{opacity:1}to{transform:translate(8px,-25px)}}
+@keyframes gl-scan{to{transform:translateY(26px)}}
+@keyframes gl-pulse{0%{clip-path:inset(0 56% 0 0)}85%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes gl-plane{0%,100%{opacity:0}16%,80%{opacity:1}to{transform:translate(79px,-10px)}}
+@keyframes gl-pen{20%,60%{transform:translate(7px,-4px)}40%,80%{transform:translate(10px,1px)}}
+
+.gs-view .gl-pin,.ga-hero .gl-pin{border-radius:50%;border:2px solid #ffd269;background-color:#fff2cb;box-shadow:0 0 0 2px #a35e28,0 3px 3px #40203555}
+.ga-face:has([data-level="2"]) .gtool{box-shadow:0 0 0 2px #ffc13e,0 2px 4px #40203588}
+.ga-face:has([data-level="3"]) .gtool{background-color:#ffedb4;box-shadow:0 0 0 2px #f8aa33,0 0 0 4px #fff1b4,0 4px 5px #40203566}
+@container(max-width:455px){
+ .stage-work .gs-view .gs-portrait{width:72px;align-self:flex-start}
+ .stage-work .gs-view .gs-name{position:absolute;bottom:4px;left:7px;max-width:56%;gap:2px 6px;padding:4px 7px;font-size:14px;border-radius:9px}
+ .stage-work .gs-view .gs-name span{font-size:13px}
+}
+.gl-reel{margin:16px auto;max-width:840px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;background:#253c43;border-radius:16px}
+.gl-reel:has(figure:nth-child(4):last-child),.gl-reel:has(figure:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}
+.gl-reel figure{margin:0;min-width:0;padding:6px 6px 10px;background:#fff9e9;border-radius:7px;box-shadow:0 3px 0 #112631}
+.gl-photo{position:relative;isolation:isolate;height:clamp(80px,12vw,120px);overflow:hidden;border-radius:4px;background:url('../assets/g-places.png') center .45%/100% auto no-repeat}
+.gl-photo.gl-school{background:url('../assets/schoolyard.webp') center 58%/cover}
+.gl-photo.gl-later{background-position:center 99.55%}
+.gl-photo:is(.gl-later,.gl-young){background-size:max(100%,504px) auto}
+.gl-photo .gw-world{width:max(100%,380px)}
+.gl-photo .ga-face{width:auto;height:74%;position:absolute;bottom:5%;left:6%;border:2px solid #fff3cd;border-radius:24%;box-shadow:0 3px 6px #23252e66}
+.gl-photo .gtool{display:none}
+.gl-reel figcaption{font-size:15px;line-height:1.45;text-align:left;color:#392e36;margin:6px 4px 0;word-break:keep-all;overflow-wrap:anywhere}
+.gl-reel figcaption b{display:block;color:#126551;font-size:13px;margin-bottom:2px}
+@media(max-width:620px){.gl-reel{padding:9px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.gl-reel figcaption{font-size:14px}.gl-reel figure:last-child:nth-child(odd){grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.gl-reel figure{animation:gl-print .36s ease-out both;animation-delay:calc(var(--order)*.11s)}}
+@keyframes gl-print{from{transform:translateY(8px) rotate(-2deg);opacity:.4}}
+.gl-photo .gl-art{left:50%;width:auto;aspect-ratio:300/98;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #16233388)}
+.gl-reel:has(figure:nth-child(5):last-child) figure:last-child{grid-column:span 2}
+@media(max-width:620px){.gl-reel:has(figure:nth-child(5):last-child) figure:last-child{grid-column:1/-1}}
+@media(max-width:580px){body .title-pop{box-sizing:border-box;width:92vw;gap:8px;padding:10px 28px 10px 10px}body .title-pop .tp-ic{font-size:29px}body .title-pop .tp-name{font-size:18px}}

@@ -40,6 +40,27 @@
   const button=(action,label,v='',attrs='')=>`<button type="button" data-a="${action}" data-v="${v}" ${attrs}>${label}</button>`;
   const foods=['토마토','치즈','달걀','상추'];
   const layer=i=>`<i class="gp-food gp-f${i}" aria-hidden="true"></i>`;
+  // Decorative sprites keep the original labels, targets and timing.
+  const pixel=(size,body)=>`<svg aria-hidden="true" class="gp-pixel" viewBox="0 0 ${size}" shape-rendering="crispEdges">${body}</svg>`;
+  const keeperArt=pixel('26 26',`
+    <path fill="#18263b" d="M8 2H18V11H20V15H17V21H20V24H14V19H12V24H6V21H9V15H6V11H8Z"/>
+    <path fill="#ffd3a0" d="M9 5H17V10H9Z"/><path fill="#20223a" d="M10 6H12V8H10ZM14 6H16V8H14Z"/>
+    <path fill="#ffaf38" d="M7 11H19V8H23V14H17V17H9V14H3V8H7Z"/>
+    <path fill="white" d="M1 6H6V10H1ZM20 6H25V10H20ZM12 12H14V16H12Z"/>
+    <path fill="#88f2e6" d="M1 9H6V11H1ZM20 9H25V11H20Z"/>`);
+  const droneArt=pixel('36 22',`
+    <path fill="#243458" d="M4 4H8V8H11V9H14V6H22V9H25V8H28V4H32V11H25V13H23V16H26V20H24V18H21V16H15V18H12V20H10V16H13V13H11V11H4Z"/>
+    <path fill="#fffefa" d="M14 8H22V12H14ZM5 6H7V8H5ZM29 6H31V8H29Z"/>
+    <path fill="#0ac5ed" d="M16 10H20V14H16Z"/>
+    <path fill="#eb5349" d="M4 8H8V10H4ZM28 8H32V10H28Z"/>
+    <g fill="#314067"><path class="gp-blade" d="M0 2H12V4H0Z"/><path class="gp-blade" d="M24 2H36V4H24Z"/></g>`);
+  const treeArt=pixel('20 22',`<path fill="#773d29" d="M8 16H12V22H8Z"/>
+    <path fill="#165c50" d="M9 0H11L17 8H14L19 13H16L20 18H0L4 13H1L6 8H3Z"/>
+    <path fill="#409158" d="M9 0H11L16 7H13L17 12H13L16 16H3L8 10H5L9 6H6Z"/>
+    <path fill="#aed762" d="M9 1H11L12 5H7ZM7 8H11L8 11H5ZM6 13H9L7 15H4Z"/>`);
+  const truckArt=pixel('26 20',`<path fill="#182842" d="M1 5H15V3H20V5H22L25 10V16H22V19H17V16H10V19H5V16H1Z"/>
+    <path fill="#f04a35" d="M2 6H21V9H23V11H24V15H2Z"/><path fill="white" d="M3 7H14V12H3ZM2 13H24V14H2Z"/>
+    <path fill="#77dff4" d="M17 6H20L22 10H17ZM16 1H20V4H16Z"/><path fill="#fbe171" d="M2 3H14V5H2ZM22 11H25V13H22Z"/>`);
   function sole(n){
     const pattern=Array.from({length:4},(_,i)=>{
       const y=15+16*i;
@@ -67,7 +88,7 @@
     function field(){
       keeper=rand(3);
       return `<div class="gp-field"><div class="gp-goal">${['왼쪽','가운데','오른쪽'].map((s,i)=>button('gpKick',s,i)).join('')}
-      <span class="gp-keeper" aria-hidden="true">🧤</span></div><div class="gp-ball">⚽</div></div>`;
+      <span class="gp-keeper" aria-hidden="true">${keeperArt}</span></div><div class="gp-ball">⚽</div></div>`;
     }
     function lab(){
       let n=rand(16);if(n===previous)n=(n+1)%16;previous=n;
@@ -133,15 +154,15 @@
     function air(){
       const area=dialog.querySelector('.gx-air');
       area.innerHTML=layout.slice(steps,steps+4).reverse().map((block,i,arr)=>
-        '<div>'+[0,1,2].map(x=>'<span>'+(block===x?'🌲':'·')+'</span>').join('')+'</div>').join('')+
-        '<div>'+[0,1,2].map(x=>'<span>'+(x===lane?'<i class="gx-drone" role="img" aria-label="드론"></i>':'')+'</span>').join('')+'</div>';
+        '<div>'+[0,1,2].map(x=>'<span>'+(block===x?'<b role="img" aria-label="나무">'+treeArt+'</b>':'·')+'</span>').join('')+'</div>').join('')+
+        '<div>'+[0,1,2].map(x=>'<span>'+(x===lane?'<i class="gx-drone" role="img" aria-label="드론">'+droneArt+'</i>':'')+'</span>').join('')+'</div>';
       const btns=dialog.querySelectorAll('[data-a=gpFly]');
       btns[0].disabled=lane===0;btns[2].disabled=lane===2;
     }
     function routeMap(){
       dialog.querySelector('.gx-map').innerHTML=layout.map((v,i)=>{
         const distance=Math.abs(i%4-position%4)+Math.abs((i>>2)-(position>>2));
-        return button('gpWalk',i===position?'🚒':i===3?'🏁':v==='#'?'🚧':distance===1?'●':'·',i,
+        return button('gpWalk',i===position?'<span role="img" aria-label="소방차">'+truckArt+'</span>' :i===3?'🏁':v==='#'?'🚧':distance===1?'●':'·',i,
           v==='#'||distance!==1?'disabled':'aria-label="'+(i<position?(i===position-1?'왼쪽':'위'):(i===position+1?'오른쪽':'아래'))+'으로 이동"');
       }).join('');
     }
@@ -211,6 +232,7 @@
     function result(ok,msg){
       busy=true;stop();if(ok)score++;
       const note=dialog.querySelector('.gp-note');
+      note.dataset.result=ok?'ok':'retry';
       note.textContent=msg;
       dialog.querySelector('.gp-progress b').textContent=score+' '+unit;
       if(round===2&&complete)complete(score);

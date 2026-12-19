@@ -61,7 +61,22 @@ ceo suit 253747 d5aa51 성장그래프
 travel scarf 197974 fed65f 지구본
 astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [id,type,a,b,label]=line.split(' ');return [id,{type,a:'#'+a,b:'#'+b,label,k}]}));
  window.gToolIndex = id => wardrobe.get(id)?.k;
- function uniform(id){
+ function regalia(id,level,team){
+   const trim=['#bed5f0','#66e3da','#ffbd51','#ffe68e'][level];
+   const badge='<path fill="#283555" d="M27 5H36V10L32 12L27 10Z"/>'+
+     '<path fill="'+trim+'" d="M28 6H35V9L32 11L28 9Z"/>'+
+     '<path fill="#253454" d="M30 7H33V9H30Z"/>';
+   const sash='<path fill="'+trim+'" d="M7 5H15V7H7ZM33 5H41V7H33Z"/>';
+   const star='<path fill="#fff3ae" d="M11 4H13V6H15V8H13V10H11V8H9V6H11Z"/>';
+   if(team)return '<path fill="#d9334c" d="M0 0H48V12H0Z"/><path fill="#203155" d="M0 0H18L7 12H0ZM48 0H30L41 12H48Z"/>'+
+     '<path fill="white" d="M14 1H16L6 12H4ZM32 1H34L44 12H42ZM28 5H35V10H28Z"/><path fill="#eb3446" d="M30 6H33V8H30Z"/><path fill="#27469b" d="M30 8H33V9H30Z"/>'+star;
+   if(id==='athlete'&&level===2)return '<path fill="#ffc632" d="M3 7H12V10H3Z"/>'+badge;
+   return ['' ,badge,sash+badge,sash+badge+star][level];
+ }
+ function uniform(id,current){
+   const level=current?Math.min(3,Math.max(0,S.wk.level||0)):0;
+   const team=current&&id==='athlete'&&(level===3||S.pro?.nat>0);
+
    const d=wardrobe.get(id);if(!d)return '';
    const {type,a,b,k,label}=d;
    const path=(fill,p)=>'<path fill="'+fill+'" d="'+p+'"/>';
@@ -84,19 +99,25 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
      show:pair('M16 2l8 3v3l-8 2z M8 6h2v4H8z M7 7h4v2H7z')+path(white,'M23 5h2v3h-2z'),
      chef:pair('M17 2h3v10h-1V4h-2z M13 6h2v2h-2z M13 10h2v2h-2z')
    };
-   return `<span class="ga-shirt gwear" data-uniform="${id}"><svg viewBox="0 0 48 12" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">${path(a,'M0 0h48v12H0z')}${pattern[type]}</svg></span><span class="gtool" role="img" aria-label="${label}" style="background-position:${k%8*100/7}% ${Math.floor(k/8)*100/7}%"></span>`;
+   return `<span class="ga-shirt gwear" data-uniform="${id}" data-level="${level}"><svg viewBox="0 0 48 12" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">${path(a,'M0 0h48v12H0z')}${pattern[type]}${regalia(id,level,team)}</svg></span><span class="gtool" role="img" aria-label="${label}" style="background-position:${k%8*100/7}% ${Math.floor(k/8)*100/7}%"></span>`;
  }
- function face(g,i,j){
+ function face(g,i,j,current=false){
    const row=Math.floor(i/4)+(g==='남자'?2:0);
-   const dress=j&&i>=4&&i<=6;
-   return `<span class="ga-face" style="background-position:${i%4*100/3}% ${row*100/3}%">${dress?uniform(j.id):""}</span>`;
+   const dress=j&&i>=4&&(i<=6||current);
+   const last=current&&S.rt&&wardrobe.get(S.wk?.job);
+   const pin=last?`<span class="gtool gl-pin" role="img" aria-label="은퇴 기념 배지 · ${last.label}" style="background-position:${last.k%8*100/7}% ${Math.floor(last.k/8)*100/7}%"></span>`:'';
+   return `<span class="ga-face" style="background-position:${i%4*100/3}% ${row*100/3}%">${dress?uniform(j.id,current):pin}</span>`;
  }
+ // Same wardrobe in the room and the closing album. Preview portraits stay independent of S.
+ window.gLifePortrait=(age,id)=>face(S.gender,stage(age),id?wjob(id):null);
+ window.gLifeUniform=()=>S.wk?.job?uniform(S.wk.job,true):'';
  const now=()=>S.rt?Math.max(60,rtAge()):S.wk?wkAge():S.ya?yaAge():S.phase==='child'?parseInt(CHILDHOOD[S.childStep].age):S.turn<0?0:ageOf(S.turn);
- const jobNow=()=>S.wk?.job&&!S.rt?wjob(S.wk.job):null;
+ const inService=()=>S.phase==='wkEvent'&&S.wk?.ev==='gmil';
+ const jobNow=()=>S.wk?.job&&!S.rt?wjob(inService()?'soldier':S.wk.job):null;
  const previous=hud;
  hud=function(){
    const h=previous.apply(this,arguments),i=stage(now()),j=jobNow();
-   return h.replace(/<div class="avatar">[^<]*<\/div>/,()=>`<button type="button" data-a="myGrowth" class="avatar ga-me" aria-label="내 성장 앨범">${face(S.gender,i,j)}${j?'<span class="ga-badge">'+j.icon+'</span>':''}</button>`);
+   return h.replace(/<div class="avatar">[^<]*<\/div>/,()=>`<button type="button" data-a="myGrowth" class="avatar ga-me" aria-label="내 성장 앨범">${face(S.gender,i,j,!inService())}${j?'<span class="ga-badge">'+j.icon+'</span>':''}</button>`);
  };
  const birth=renderBirth;
  renderBirth=function(){
@@ -118,10 +139,10 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
    const draw=()=>{
      const chosen=demo?jobs.find(j=>j.id===work.value):jobNow();
      const career=idx>=4&&idx<=6&&(demo?idx>=5:idx===limit)&&chosen;
-     d.querySelector('.ga-hero').innerHTML=face(gender,idx,career)+'<b>'+labels[idx]+(career?' · '+career.icon+' '+esc(career.name):'')+'</b>';
+     d.querySelector('.ga-hero').innerHTML=face(gender,idx,career,!demo&&idx===limit)+'<b>'+labels[idx]+(career?' · '+career.icon+' '+esc(career.name):'')+'</b>';
      d.querySelectorAll('.ga-track button').forEach((el,i)=>{
        el.setAttribute('aria-pressed',String(i===idx));
-       el.innerHTML=face(gender,i,(demo?i>=5:i===limit)&&chosen)+'<span>'+ages[i]+'살~</span>';
+       el.innerHTML=face(gender,i,(demo?i>=5:i===limit)&&chosen,!demo&&i===limit)+'<span>'+ages[i]+'살~</span>';
      });
    };
    for(let i=0;i<=limit;i++){
