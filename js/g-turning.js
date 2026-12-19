@@ -10,11 +10,54 @@
     webtoon:['웹툰 작가','다음 연재의 첫 컷','새로운 작업실','내 그림이 남을 곳'],
     ceo:['창업가','회사를 키우는 속도','회사를 맡길까?','다음 세대의 창업']
   };
+  // 새 직업은 직업 생활의 배경과 성장 앨범의 도구를 함께 쓴다.
+  const routes={
+    creator:['짧은 영상과 긴 영상','혼자 찍을까, 함께 찍을까?','채널의 마지막 이야기'],
+    police:['지구대와 교통 경찰','수사팀과 학교','경찰서장과 현장'],
+    vet:['동물병원과 농장','구조 센터와 동물병원','강의실과 진료실'],
+    nurse:['응급실과 소아 병동','간호 팀장과 섬마을','학교와 환자 곁'],
+    baker:['제빵 공장과 동네 빵집','내 빵집과 제빵 교실','빵집의 다음 주인공'],
+    actor:['무대와 드라마','주인공과 어린이 연극단','영화와 첫 무대'],
+    designer:['유명 브랜드와 작은 공방','새 옷과 다시 입는 옷','패션쇼와 디자인 공책'],
+    biologist:['실험실과 자연','연구소와 박물관','연구를 남기는 법'],
+    pilot:['짧은 노선과 장거리 비행','신입 교육과 시험 비행','마지막 착륙지'],
+    attendant:['국내선과 국제선','객실 책임자와 교육 담당','마지막 비행 노선'],
+    musician:['누구의 목소리로 부를까?','영화 음악과 신인 가수','마지막 앨범의 주인공'],
+    animator:['극장과 TV 시리즈','연출과 그림 사이','마지막 작품의 감독'],
+    novelist:['내 첫 독자는 누구일까?','대본과 새 책','내 이야기와 후배의 첫 책'],
+    pharmacist:['병원과 동네 약국','신약 연구와 내 약국','후배와 섬마을'],
+    lawyer:['법률 회사와 작은 사무실','판사와 공익 변호사','어린이 법률책과 법정'],
+    announcer:['뉴스와 예능','국제 대회와 어린이 방송','마지막 방송을 여는 법'],
+    makeup:['분장실과 웨딩숍','분장 학원과 해외 패션쇼','도구 상자를 들고'],
+    hairdresser:['큰 미용실과 동네 미용실','내 가게와 미용 학교','후배와 단골손님'],
+    pettrainer:['안내견과 가정 방문','놀이 학교와 보호소','다음 강아지를 만날까?'],
+    zookeeper:['큰 동물과 아기 동물','동물 교육과 멸종 위기종','사육 일지의 마지막 장'],
+    voice:['만화 영화와 다큐멘터리','더빙 감독과 오디오북','첫 캐릭터의 목소리'],
+    architect:['새 건물과 오래된 집','설계 사무소와 학교','내 집과 마을 회관'],
+    robot:['공장 로봇과 돌봄 로봇','로봇 회사와 바다 탐사','설계도와 마지막 로봇'],
+    ai:['병원과 교실을 위한 AI','창업과 공정성 검사','다음 세대에 남길 AI'],
+    astronaut:['우주 정거장과 달 탐사','후배 훈련과 화성 탐사','우주와 지구 사이'],
+    reporter:['현장 취재와 기획 기사','편집장과 어린이 신문','첫 기사와 후배 기자'],
+    counselor:['학교와 동네 상담실','상담사 교육과 마음 지원','책 한 권과 한 사람'],
+    weather:['상황실과 섬 관측소','날씨 방송과 기후 연구','마지막 관측 장소'],
+    magician:['극장과 찾아가는 공연','마술 학교와 세계 대회','마술 비밀을 남기는 법'],
+    drone:['구조 비행과 배송 비행','드론 회사와 비행 학교','비행 규칙과 현장'],
+    librarian:['시립 도서관과 책 버스','도서관 운영과 기록 보존','책 백 권과 작은 책방'],
+    civil:['주민센터와 시청','재난 대비와 놀이 공간','주민 곁과 후배 곁'],
+    smartfarm:['딸기와 여러 작물','농업 회사와 농부 학교','농장과 새 품종'],
+    socialworker:['어르신 댁과 공부방','복지관 운영과 현장','경험을 나누는 방법'],
+    travel:['마을 안내와 바닷가 청소','여행사와 협동조합','해외 마을과 동네 산책'],
+    politician:['주민의 이야기와 법안','새 도전과 지역의 약속','다음 세대의 목소리'],
+    soldier:['재난 구조와 통신 장비','부대 지휘와 평화 활동','후배 교육과 마을 안전'],
+    climate:['기후 관측과 교육','기후 정책과 도시 숲','기후 기록과 청소년 모임'],
+    store:['동네 가게와 쇼핑몰','지역 매니저와 내 가게','후배와 청소년 가게 체험']
+  };
   function careerScene(card){
     const id=card.dataset.forkId;
     if(!id || id!==$app.dataset.forkId)return;
     const [,job,stage]=id.split('.');
-    const titles=chapters[job],n=['early','mid','vet'].indexOf(stage);
+    const titles=chapters[job] || (routes[job] && [wjob(job).name,...routes[job]]);
+    const n=['early','mid','vet'].indexOf(stage);
     if(!titles||n<0)return;
     const kind=$app.dataset.forkKind;
     const label=kind==='gone'?'동료가 걸어온 길':kind==='back'?'내 선택이 돌아왔다':titles[n+1];
@@ -127,8 +170,18 @@
     const header=document.createElement('div');
     header.className='gt-banner';
     header.innerHTML=`<div><small>${caption||(back?'그때의 선택이 돌아왔어요':'내 인생의 갈림길')}</small><strong>${title}</strong></div>
-      <svg aria-hidden="true" viewBox="0 0 195 100"><path fill="#ffffff18" d="M10 100L80 0H120L50 100M70 100L140 0H155L85 100"/>
-      ${art[kind]}<path fill="#ffe997" d="M40 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM24 42l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>`;
+      ${routes[kind]?'':`<svg aria-hidden="true" viewBox="0 0 195 100"><path fill="#ffffff18" d="M10 100L80 0H120L50 100M70 100L140 0H155L85 100"/>
+      ${art[kind]}<path fill="#ffe997" d="M40 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM24 42l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>`}`;
+    if(routes[kind]){
+      header.classList.add('gt-place');
+      window.gPaintWorkplace(header,kind);
+      const k=window.gToolIndex(kind);
+      const badge=document.createElement('span');
+      badge.className='gt-emblem';
+      badge.setAttribute('aria-hidden','true');
+      badge.style.backgroundPosition=(k%8*100/7)+'% '+(Math.floor(k/8)*100/7)+'%';
+      header.append(badge);
+    }
     card.prepend(header);
     const tag=card.querySelector(":scope > .back-tag");
     if(step==='fork' && tag?.textContent.includes('🔀'))tag.hidden=true;

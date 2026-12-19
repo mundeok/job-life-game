@@ -36,3 +36,13 @@
 #play .gt-scene[data-gt-step]>.back-tag[hidden]{display:none}
 #play .gt-scene[data-gt-step=back]>.back-tag{background:#def4e8;color:#134a3b}
 #play .gt-scene[data-gt-step=gone]>.back-tag{background:#fff0cd;color:#704013}
+/* 일터 그림 위에서 제목과 도구가 작은 화면에서도 겹치지 않도록 한다. */
+.gt-banner.gt-place{position:relative;isolation:isolate;min-height:clamp(100px,27cqw,148px);padding-right:5%;gap:10px;--veil:#10273c}
+.gt-place>.gw-world{width:max(100%,490px);padding:0;z-index:-2}
+.gt-place:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--veil) 1%,transparent 96%),linear-gradient(90deg,#101a30ce 10%,#101a3099 52%,transparent 80%)}
+.gt-place>div:not(.gw-world){max-width:68%;text-shadow:0 2px 4px #131b32;overflow-wrap:anywhere}
+.gt-place .gt-emblem{width:clamp(50px,14cqw,78px);aspect-ratio:1;flex:none;background:#fff8e2 url('../assets/g-tools.webp') 0 0/800% 800% no-repeat;border:4px solid #fff9e4;border-radius:23%;box-shadow:0 0 0 2px #633f32,0 5px 0 2px #3d233493;transform:rotate(5deg)}
+[data-gt-step=back] .gt-place{--veil:#08382e;--accent:#a0ffe5}
+[data-gt-step=gone] .gt-place{--veil:#442557;--accent:#ffe0a3}
+[data-gt-step=gone] .gt-emblem{transform:rotate(-5deg)}
+@media(prefers-reduced-motion:no-preference){.gt-emblem{animation:gt-arrive .32s ease-out}}
