@@ -122,6 +122,7 @@ wkPickEvent = (f => function () {
 | `backlog.js` | 📌 돌아온 장면 모으기 `S.backs` | `renderGame` 뒤 |
 | `workplace.js` `xpback.js` `latedream.js` `slump.js` `works.js` `era.js` `crossroads.js` | 일터·경험 재활용·뒤늦은 꿈·슬럼프·대표작 앨범·시대 변화·갈림길 | `wkPickEvent` 등 |
 | `jobplace1.js` ~ `jobplace5.js` | 나머지 45개 직업의 일터(`wpRegister`, `WP_ASK`)·대표작(`WO`)·경험 장면(`xpRegister`) 자료만 | works.js 뒤 |
+| `josa2.js` | 화면 글의 이름·직업·직급·일터 이름과 「…」 뒤 조사 바로잡기(josaFix·innerHTML 감싸기), `jxPick`·`jxStats` | jobplace5.js 뒤 |
 | `pace-base.js` | 평소 장면 고르기 함수를 `WK_PICK_ORDINARY`로 붙잡아 둠 | polish.js 바로 뒤 |
 | `balance.js` | 밸런스 손보기(📌 보너스 상한 등) | `rtEndTurn` 등 |
 | `pace.js` | 이야기 감독: 큰 장면 다음 턴은 평범한 해(가족·집·옛 친구 먼저, `PACE_LIFE`) | `wkPickEvent` 맨 바깥 |
@@ -137,6 +138,7 @@ wkPickEvent = (f => function () {
 | `forks5.js` | 8개 직업(메이크업·헤어·반려동물 훈련사·사육사·성우·건축가·로봇 공학자·AI 개발자) 갈림길 자료를 `F2`에 더함 | forks4.js 뒤, forkinfo.js 앞 |
 | `forks6.js` | 8개 직업(우주비행사·기자·심리 상담사·기상 캐스터·마술사·드론 전문가·사서·공무원) 갈림길 자료를 `F2`에 더함 | forks5.js 뒤, forkinfo.js 앞 |
 | `forks7.js` | 7개 직업(스마트팜 농업인·사회복지사·공정여행 기획자·정치인·직업 군인·기후 환경 전문가·매장 매니저) 갈림길 자료를 `F2`에 더함 | forks6.js 뒤, forkinfo.js 앞 |
+|  | 갈림길 글 표시(forks2.js `f2Txt`): `{p}` `{q}` `{role}` `{yrs}` `{e:A|B}` `{m:A|B}` `{v:A|B}`, 이름 뒤 조사 자동. 점검 `node tests/forktext.cjs` | |
 | `forks.js` | 중요한 갈림길(보기 2개 + 얻는 것/포기하는 것): 축구 유소년 자리 → 프로 첫 출전, 신인 남기/임대, 베테랑 양보/한 시즌 더, 야구 투수/유격수 → 2군/1군 → 플레잉 코치/한 시즌 더, 교사 발표 기회, 개발자 출시 직전 | retire.js 앞. `dpSeed`(deep3) `PRO`·`proNow`·`proCommon`(deep3pro) `effPreview` `PHASES.wkEvent/proYa` `wkPickEvent` `wkEventDef` `wkChoose` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
 | `retire.js` | 선수(축구·야구·프로게이머) 은퇴 나이와 에이징 커브. 은퇴 확인을 다른 장면보다 먼저 | `wkPickEvent` 맨 바깥(pace.js보다 바깥), `wkEventDef` `wkEndTurn` |
