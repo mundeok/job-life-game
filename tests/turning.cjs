@@ -38,7 +38,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     let n=0;
     newGame({name:'하늘',gender:'여자',childDream:'chef',cards:[]});
     UI.screen='game';S.phase='wkEvent';S.turn=23;
-    for(const job of ['doctor','idol','chef','profiler','firefighter','webtoon','ceo']){
+    for(const job of Object.keys(F2)){
      for(const key of ['e','eb','eg','m','mb','v','vb']){
       for(const k of key.length===1?[0]:[0,1]){
        const role={k,age:27,t:1};
@@ -46,11 +46,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
        S.wk={job,t:3,ev:'f2:'+key,jobs:[job],level:0,done:[],years:{},perf:0,evFriend:0};
        renderGame();
        const before=JSON.stringify(S);
-       await new Promise(requestAnimationFrame);
+       await Promise.resolve();
        const card=$app.querySelector('#play .gt-'+job);
        const buttons=[...$app.querySelectorAll('#play .gt-option')];
        if(!card||card.dataset.gtStep!==({b:'back',g:'gone'}[key[1]]||'fork')||
-         card.querySelectorAll('.gt-banner svg').length!==1||
+         card.querySelectorAll('.gt-banner svg,.gt-banner .gt-emblem').length!==1||
+         !card.querySelector('.gt-banner strong')?.textContent.trim()||
+         (card.querySelector('.gt-emblem') && (!card.querySelector('.gw-world') || !card.querySelector('.gt-emblem').style.backgroundPosition))||
          buttons.map(b=>b.dataset.v).join()!=='0,1'||buttons.some(b=>b.dataset.a!=='wkChoose')||
          card.scrollWidth>card.clientWidth+1||JSON.stringify(S)!==before)
          throw Error([job,key,k,card?.dataset.gtStep,buttons.length,card?.scrollWidth,card?.clientWidth,JSON.stringify(S)===before].join('/'));
@@ -60,7 +62,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     }
     return n;
    });
-   assert.equal(total,77);
+   assert.equal(total,46*11);
    assert.deepEqual(errors,[]);await p.close();console.log('PASS',file);
   }
  }finally{await browser.close()}

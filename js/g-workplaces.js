@@ -15,6 +15,8 @@ function paint(el,id){
  el.prepend(tile);
  el.classList.add('gw-show');
 }
+// 갈림길 배너에서도 일터 그림의 좌표를 공유한다.
+window.gPaintWorkplace=paint;
 function update(){
  const scene=$app.querySelector('.stage-work .gs-view:not(.gw-show)');
  if(scene&&S?.wk?.job)paint(scene,S.wk.job);
