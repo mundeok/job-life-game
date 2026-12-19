@@ -42,7 +42,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     for(const job of Object.keys(F2)){
      for(const key of ['e','eb','eg','m','mb','v','vb']){
       if(!F2[job][key[0]])continue; // 교사·게임 개발자 F2는 중년·베테랑만(초년은 forks.js)
-      if(['teacher','gamedev'].includes(job))continue; // 2026-12-19 새로 더한 교사·게임 개발자 중년·베테랑 갈림길은 GPT 연출(g-turning.js) 뒤에 검사
       for(const k of key.length===1?[0]:[0,1]){
        const role={k,age:27,t:1};
        S.fork={j:{[job]:{jid:job,p:'하준',e:role,m:role,v:role}}};
@@ -80,8 +79,58 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       if(!card?.dataset.forkId||card.dataset.gtStep!=='fork'||!card.querySelector('.gt-banner'))throw Error('missing '+event);
       seen.add(card.dataset.forkId);
     }
-    const GPT_WAIT=['fork.gamer.rookie','fork.gamer.vet','fork.teacher.mid','fork.teacher.vet','fork.gamedev.mid','fork.gamedev.vet']; // 2026-12-19 새 갈림길: GPT 연출 뒤 이 줄을 지운다
-    const missing=FORK_LIST.filter(x=>!seen.has(x.id)&&!GPT_WAIT.includes(x.id));
+    // 프로게이머는 첫해가 진로 준비 중일 수도 있다. 두 시기의 선택과 양쪽 후속 장면을 확인한다.
+    for(const ev of ['fg:r','fg:rb','fg:x','fg:xb','fg_r','fg_rb']){
+      const ya=ev[2]==='_',back=ev.endsWith('b'),rookie=ev[3]==='r';
+      const titles=new Set();
+      for(const k of back?[0,1]:[0]){
+        S.phase=ya?'yaEvent':'wkEvent';
+        S.fork={gr:{k,age:21,t:0},gx:{k,age:28,t:2},gm:{p:'서연',q:'민재'}};
+        S.ya=ya?{job:'gamer',ev,t:2,evFriend:0,done:[]}:null;
+        S.wk=ya?null:{job:'gamer',t:3,ev,jobs:['gamer'],level:0,done:[],years:{},perf:0,evFriend:0};
+        renderGame();
+        const before=JSON.stringify(S);
+        await Promise.resolve();
+        const card=$app.querySelector('#play .gt-gamer');
+        const id='fork.gamer.'+(rookie?'rookie':'vet');
+        const btn=[...$app.querySelectorAll('#play .gt-option')];
+        if(card?.dataset.forkId!==id||card.dataset.gtStep!==(back?'back':'fork')||
+          card.querySelectorAll('.gt-stages i').length!==2||!card.querySelector('.gt-banner .gw-world')||
+          !card.querySelector('.gt-stages i:nth-child('+(rookie?1:2)+').now')||
+          btn.map(b=>b.dataset.v).join()!=='0,1'||btn.some(b=>b.dataset.a!==(ya?'yaChoose':'wkChoose'))||
+          card.scrollWidth>card.clientWidth+1||JSON.stringify(S)!==before)throw Error([ev,k,card?.dataset.forkId,btn.length].join('/'));
+        titles.add(card.querySelector('.gt-banner strong').textContent);
+        seen.add(id);
+      }
+      if(back&&titles.size!==2)throw Error('same title '+ev);
+    }
+    S.ya=null;S.fork={};S.phase='wkEvent';
+    // 같은 초년 ID에서 일터에 따라 달라지는 제목과 '남는다' 보기까지 확인한다.
+    for(const [job,k,title] of [['drone',0,'응급 배송'],['drone',1,'작물 지도'],['drone',2,'드론 쇼'],['vet',2,'동물병원'],['teacher',0,'우리 반']]){
+      S.wp={[job]:{k,n:2,hist:[k],ev:[0,0]}};
+      S.fork={j:{[job]:{jid:job,p:'서연',q:'지후'}}};
+      S.wk={job,t:3,ev:job==='teacher'?'f2:m':'f2:e',jobs:[job],level:0,done:[],years:{},perf:0,evFriend:0};
+      renderGame();
+      await Promise.resolve();
+      const card=$app.querySelector('#play .gt-'+job);
+      const opts=[...card.querySelectorAll('.gt-option')];
+      if(!card.querySelector('.gt-banner strong').textContent.includes(title)||
+          opts.map(b=>b.dataset.v).join()!==(job==='vet'?'0,1,2':'0,1')||
+          (job==='vet'&&(!opts[2].textContent.includes('남는다')||!getComputedStyle(opts[2],'::before').content.includes('C')))||
+          card.scrollWidth>card.clientWidth+1)throw Error('workplace '+job+k);
+    }
+    S.wp={}; S.fork={biz:{drone:{from:'m',t:6,age:36,b1t:9,b1age:40}}};
+    for(const [ev,b1,ok] of [['fl:b1'],['fl:b2',0,true],['fl:b2',0,false],['fl:b2',1,false]]){
+      Object.assign(S.fork.biz.drone,{b1,ok});
+      S.wk={job:'drone',t:12,ev,jobs:['drone'],level:1,done:[],years:{},perf:0,evFriend:0};
+      renderGame();
+      await Promise.resolve();
+      const card=$app.querySelector('#play .gt-drone');
+      if(!card||card.dataset.forkId||card.querySelectorAll('.gt-option').length!==2||
+         card.dataset.gtStep!==(ev==='fl:b1'?'business':'back'))throw Error('business '+ev);
+    }
+    S.fork={};
+    const missing=FORK_LIST.filter(x=>!seen.has(x.id));
     if(missing.length)throw Error(missing.map(x=>x.id).join(','));
     for(const k of Object.keys(CR)){
       for(const pick of [null,'yes','no']){
@@ -100,7 +149,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       !$app.querySelector('[data-a=wkChoose]'))throw Error('gamer');
     return n;
    });
-   assert.equal(total,46*11);
+   assert.equal(total,46*11+2*6);
    assert.deepEqual(errors,[]);await p.close();console.log('PASS',file);
   }
  }finally{await browser.close()}

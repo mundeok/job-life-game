@@ -336,17 +336,26 @@ avatar = (f => function (age) {
   - 2026-12-19 더함(forks7.js): 스마트팜 농업인(smartfarm)·사회복지사(socialworker)·공정여행 기획자(travel)·정치인(politician)·직업 군인(soldier)·기후 환경 전문가(climate)·매장 매니저(store) 각각 `fork.{job}.early|mid|vet`. 이제 일반 직업 모두 갈림길이 있음.
   - 2026-12-19 forklink.js(Claude): 갈림길 ID는 그대로. 초년 갈림길 카드에 셋째 보기 "지금 「일터」에 남는다"가 붙을 수 있고(이때 `S.forkHist`엔 안 남음), 태그 끝에 "🏢 지금 일터 「…」". 드론 초년 갈림길은 일터마다 글이 다름(ID 같음). 가게·회사 흥망 `fl:b1`·`fl:b2`는 갈림길 ID가 없는 독립 장면(연출하려면 `S.wk.ev`로 구분).
   - 2026-12-19 prolink.js(Claude): `fork.soccer.vet` 보기 둘째가 상황에 따라 "이 팀에서 한 시즌 더 경쟁"(k=2, `S.pro.vet = 'stay'`)·"고향 팀으로 돌아가 한 시즌 더"(k=1, `vetHome`)·원래 "다른 팀에서 한 시즌 더"(k=1)로 바뀜. 돌아온 장면도 세 가지. 운동선수 단계 이름 순서가 신인·주전·팀의 주장·국가대표로 바뀜(레벨 2 = 주장, 3 = 국가대표).
-  - 2026-12-19 더함(forks8.js, Claude): `fork.teacher.mid|vet`, `fork.gamedev.mid|vet`(F2 틀), `fork.gamer.rookie`(진로 준비 `fg_r`·직업 생활 `fg:r`, 돌아옴 `fg_rb`·`fg:rb`)·`fork.gamer.vet`(`fg:x`, 돌아옴 `fg:xb`). **GPT 연출이 아직 없음** → 연출을 넣으면 tests/turning.cjs의 `GPT_WAIT` 목록을 지운다. 프로게이머는 `fg:x`에서 고른 쪽이 은퇴 뒤 `second` 화면 맨 위(🔁 표시)로 온다.
+  - 2026-12-19 더함(forks8.js, Claude): `fork.teacher.mid|vet`, `fork.gamedev.mid|vet`(F2 틀), `fork.gamer.rookie`(진로 준비 `fg_r`·직업 생활 `fg:r`, 돌아옴 `fg_rb`·`fg:rb`)·`fork.gamer.vet`(`fg:x`, 돌아옴 `fg:xb`). GPT 17차에서 6개 ID와 각 선택의 후속 장면에 연출을 붙였고 tests/turning.cjs의 예외 목록을 없앴다. 프로게이머는 `fg:x`에서 고른 쪽이 은퇴 뒤 `second` 화면 맨 위(🔁 표시)로 온다.
 - **고르지 않은 길**: forks2~7 직업은 초년 갈림길에서 고르지 않은 쪽이 몇 해 뒤 `kind: 'gone'` 장면으로 돌아온다(그 길을 간 동료가 나타남).
 - 하지 말 것: `forkNow()`가 주는 객체를 고쳐 쓰지 않기(읽기 전용), 보기 순서 바꾸지 않기(`i`가 게임 쪽 선택 번호).
 
 ## 8-4. 갈림길·일터·대표작과 은퇴 앨범 (2026-12-19)
 
 - `js/g-turning.js`의 `careerScene(card)`는 `renderGame`이 이미 호출한 `forkNow()`의 결과인 `UI.forkCur`를 읽는다. 연속 장면에서 캐시가 지워진 경우에는 카드와 앱의 ID가 같을 때 화면 속성을 사용한다. 직업별 장면에 맞는 제목은 `chapters`와 `routes`에 있다. 새 직업에 전용 제목이 없어도 도구와 일터 그림이 있으면 기본 제목을 사용한다.
-- `FORK_LIST`의 ID 146개는 일반 46개 직업의 세 시기 138개, 교사·게임 개발자 초년 각 1개, 축구·야구 각 3개다. `transition(card)`는 별도로 공통 중년 제안과 후속 이야기(`cr`), 선수의 두 번째 진로(`second`, 프로게이머 포함)를 꾸민다. 원래 현수막이 있으면 그대로 쓴다. 이 두 장면에 가짜 ID를 붙이거나 `S.forkHist`에 추가하지 않는다.
+- `FORK_LIST`의 ID 152개는 일반 46개 직업의 세 시기 138개, 교사·게임 개발자 각 3개, 프로게이머 2개, 축구·야구 각 3개다. `transition(card)`는 별도로 공통 중년 제안과 후속 이야기(`cr`), 선수의 두 번째 진로(`second`, 프로게이머 포함)를 꾸민다. 원래 현수막이 있으면 그대로 쓴다. 이 두 장면에 가짜 ID를 붙이거나 `S.forkHist`에 추가하지 않는다.
 - `js/g-keepsakes.js`와 `css/g-keepsakes.css`는 두 HTML 파일 끝에 추가했다. `scan()`은 `#play`의 카드와 `.legacy-album`을 한 번씩 꾸민다. `workplace()`는 `wpPick`·`wpMove` 버튼과 단서를 유지한다. `naming()`은 기존 `#woName` 입력칸과 확정 버튼을 연결하고 `postcard()`에 입력 중인 이름을 텍스트로만 표시한다. 이름 결정과 저장은 계속 `works.js`가 담당한다.
 - `album()`은 직업별 기록, 숫자, 해당 직업의 `S.forkHist` 중 `kind === 'fork'`인 선택을 모은다. 이전 기록이 없으면 펼침 영역이 생기지 않는다. 일한 햇수만 있는 경우 실제 `S.wk.years` 값을 사용한다. 그림은 기존 `window.gPaintWorkplace`, `window.gToolIndex`와 이번에 공개한 `window.gGalleryArt(jobId)`를 사용한다. 마지막 함수는 기존 도감의 직업 그림 HTML이나 빈 문자열을 반환한다.
 - 새 저장 상태, 행동, 난수 호출은 없다. `node tests/turning.cjs`와 `node tests/keepsakes.cjs`로 두 진입 화면을 확인한다.
+
+## 8-5. 성장기와 갈림길 화면 (2026-12-20, GPT 17차)
+
+- `js/g-reading.js`는 `renderSetup`의 첫 화면에 선택 항목을 넣는다. `UI.setup.gMoneyScenes`가 참이면 `applyBonus(setup)`을 감싼 함수가 첫 저장 전에 `S.flags.gMoneyScenes`를 참으로 둔다. 보너스 선택과 무관하며 다른 판으로 복사하지 않는다.
+- `js/scenes.js`의 `SCENE_AT[3]`과 `[9]`는 위 값이 참일 때만 문구점과 용돈 계획을 돌려준다. 달력도 이 값을 읽는다. 예전 저장에 이 값이 없으면 앞으로 남은 두 체험은 생략한다. 이미 시작한 체험은 `S.scene`으로 계속하고, 뒤의 직업 일 순서와 면접은 그대로 진행한다. 두 체험으로 얻는 경제 감각 칭호는 선택한 판에서만 새로 얻을 수 있다.
+- `js/game.js`의 `pickEvent`에서 중3 2학기에만 나오는 `highSchoolPick`이 후보에 있으면 먼저 고른다. 졸업식과 고등학교 선택 순서, 선택 번호와 입학 판정은 기존과 같다. 이전 저장의 지난 학기를 되돌리지는 않는다.
+- 빠른 진행에서 `hdBar`는 `fpFirst('gHold-'+종류,1)`로 단계별 첫 안내만 길게 보여 준다. 기존 `S.fp.seen`과 `seenAt`을 사용한다. 활동 목록을 접어도 `holdStop`이 보인다. `PHASES.wkPlan`은 바로 진행되는 `jpPick`·`spPick`에만 비활성 확인 버튼을 숨기고 `wkYrs()`로 기간을 표시한다.
+- `js/g-turning.js`에서 `returnTitles`는 새 갈림길 6개의 후속 제목을 선택 번호순으로 담는다. 프로게이머는 `S.fork.gr`·`gx`, 나머지는 `S.fork.j`의 기록을 읽는다. 드론은 현재 일터에 맞는 제목을 쓰고, 세 번째 보기도 원래 버튼 순서와 값을 유지한다. `transition(card)`는 `fl:b1`·`fl:b2`에도 일터 그림과 제목을 붙인다. 기존 갈림길 이력은 건드리지 않는다.
+- `node tests/reading.cjs`는 두 진입 화면에서 50개 꿈별 진학 선택, 돈 관리 설정, 학예회, 반복 안내와 수동 진행을 점검한다. `node tests/turning.cjs`는 모든 등록 ID, 프로게이머 진로 준비·직업 생활, 일터별 드론 제목, 세 번째 보기와 사업 후속 장면을 점검한다.
 
 ## 9. 효과음
 

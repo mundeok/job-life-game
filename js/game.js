@@ -788,7 +788,9 @@ function pickEvent() {
     const th = thoughtEvent();
     if (th) return setEvent(th);
   }
-  const from = must.length ? must : pool;
+  // 중3 2학기에만 가능한 진학 선택을 먼저 보장한다. 꿈 이야기는 다음 학기에도 나올 수 있다.
+  const school = must.find(e => e.id === 'highSchoolPick');
+  const from = school ? [school] : must.length ? must : pool;
   let sum = from.reduce((a, e) => a + e.w, 0), r = Math.random() * sum, ev = from[0];
   for (const e of from) { r -= e.w; if (r <= 0) { ev = e; break; } }
   let friend;

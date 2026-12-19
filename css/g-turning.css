@@ -13,6 +13,8 @@
 #play .gt-option{margin:0;text-align:left;background:#fffefa;color:#243243;border:2px solid #cfd8d7;border-radius:14px;padding:12px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 #play .gt-option:before{content:'A';display:inline-grid;place-items:center;width:24px;height:24px;background:var(--ink);color:white;border-radius:7px;margin-right:7px;font:800 15px sans-serif}
 #play .gt-option~.gt-option:before{content:'B'}
+#play .gt-option~.gt-option~.gt-option:before{content:'C'}
+#play .gt-option~.gt-option~.gt-option{grid-column:1/-1}
 .gt-option .fork-gl>span{padding:5px 8px;border-radius:7px;background:#e3f5ec;color:#145341;margin-top:5px}
 .gt-option .fork-gl>span+span{background:#fff0d9;color:#754116}
 #play .gt-option:is(:focus-visible,:active){border-color:var(--light);box-shadow:0 0 0 2px var(--light)}
@@ -55,3 +57,9 @@
 #play .rd-banner.gt-place:after{background:linear-gradient(105deg,#122444ed,#153444b5)}
 #play .rd-banner.gt-place>div:not(.gw-world){max-width:none}
 #play .rd-banner.gt-place>.gw-world{min-width:680px}
+#play .gt-teacher{--veil:#143f34;--accent:#ffe596}
+#play .gt-gamedev{--accent:#bcf6ff}
+#play .gt-gamer{--ink:#3c255e;--light:#8452a8;--accent:#a4f2ff}
+.gt-gamer[data-gt-step=fork] .gt-place{--veil:#332159}
+.gt-gamedev[data-gt-step=fork] .gt-place{--veil:#162150}
+.gt-teacher[data-gt-step=fork] .gt-place{--veil:#133d32}
