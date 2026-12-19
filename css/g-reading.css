@@ -5,3 +5,15 @@
 #feed.gr-history{height:auto;max-height:none;overflow:visible}
 .gr-history summary{cursor:pointer;min-height:44px;padding:12px 4px;color:#c3f5df;font-weight:700}
 .gr-scroll{max-height:235px;overflow-y:auto}
+.gr-money{display:flex;align-items:center;gap:12px;cursor:pointer;background:#f2f7ed;color:#20473f;
+ border:1px solid #bdd3c7;border-radius:12px;padding:11px 14px;margin:14px 0;font-size:16px;font-weight:700;line-height:1.5}
+.gr-money input[type=checkbox]{appearance:auto;flex:none;width:21px;height:21px;padding:0;margin:0;accent-color:#226a59}
+.gr-money small{color:#326657;font-size:13px}
+.gr-money span span{font-size:14px;font-weight:500;color:#456258}
+#play .hold-bar{background:#e6f2ea;color:#164336;border-radius:12px;margin:0 0 10px;padding:9px 12px;line-height:1.5;font-size:15px;overflow-wrap:anywhere}
+#play .hold-bar .btn{min-height:44px;color:#125242;padding:7px 11px;font-size:14px;background:#fff;border:1px solid #8eb8a4}
+#play .gr-hold{display:flex;align-items:flex-start;gap:6px;padding:4px 6px 4px 10px}
+.gr-hold details{flex:1;min-width:0}
+.gr-hold summary{cursor:pointer;padding:11px 0;min-height:44px;font-weight:700;font-size:14px}
+.gr-hold details div{padding:0 0 8px}
+.gr-hold button{flex:none}

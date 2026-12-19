@@ -139,7 +139,12 @@ function effPreview(e) {
 
 // ---------- 체험 장면 (학교급마다, 1분 안에 끝나요) ----------
 // turn: 9살 2학기(3), 12살 2학기(9), 15살 2학기(15), 18살 2학기(21)
-const SCENE_AT = { 3: 'shop', 9: 'budget', 15: 'jobSteps', 21: 'interview' };
+// 달력과 실제 학기 진행이 같은 선택 사항을 따른다. 진행 중인 저장은 S.scene으로 그대로 연다.
+const SCENE_AT = {
+  get 3() { return S?.flags?.gMoneyScenes ? 'shop' : null; },
+  get 9() { return S?.flags?.gMoneyScenes ? 'budget' : null; },
+  15: 'jobSteps', 21: 'interview'
+};
 
 const SHOP_ITEMS = [
   { id: 'note', name: '공책', icon: '📒', price: 1000, need: true },

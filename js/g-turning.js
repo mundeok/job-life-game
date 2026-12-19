@@ -2,20 +2,22 @@
 (()=>{
   // forkinfo.js가 렌더링 후 붙인 ID만 읽는다. 이벤트 정의를 다시 호출하지 않는다.
   const chapters={
-    doctor:['의사','전공을 정하는 날','연구실과 섬마을','환자 곁과 후배 곁'],
+    doctor:['의사','전공을 정하는 날','연구실과 섬마을','섬마을 진료와 희귀병 연구'],
     idol:['아이돌','첫 컴백 무대','계약이 끝나는 날','무대와 다음 세대'],
     chef:['요리사','나의 첫 주방','내 가게와 호텔 주방','레시피를 남기는 법'],
     profiler:['과학수사관','현장과 분석실','옛 사건과 새 후배','수사 노트를 펼치며'],
-    firefighter:['소방관','진압대와 구조대','우리 동네의 안전','현장과 소방학교'],
+    firefighter:['소방관','진압대와 구조대','우리 동네의 안전','산불과 고층 건물 구조'],
     webtoon:['웹툰 작가','다음 연재의 첫 컷','새로운 작업실','내 그림이 남을 곳'],
     ceo:['창업가','회사를 키우는 속도','회사를 맡길까?','다음 세대의 창업']
   };
   // 새 직업은 직업 생활의 배경과 성장 앨범의 도구를 함께 쓴다.
   const routes={
-    creator:['짧은 영상과 긴 영상','혼자 찍을까, 함께 찍을까?','채널의 마지막 이야기'],
+    teacher:['첫 발표를 앞두고','우리 반과 학년 전체','섬마을 학교와 새내기 교사'],
+    gamedev:['출시까지 일주일','큰 게임과 나만의 게임','강의실과 마지막 작품'],
+    creator:['짧은 영상과 긴 영상','혼자 찍을까, 함께 찍을까?','장난감 광고를 찍을까?'],
     police:['지구대와 교통 경찰','수사팀과 학교','경찰서장과 현장'],
     vet:['동물병원과 농장','구조 센터와 동물병원','강의실과 진료실'],
-    nurse:['응급실과 소아 병동','간호 팀장과 섬마을','학교와 환자 곁'],
+    nurse:['응급실과 소아 병동','간호 팀장과 섬마을','방문 간호와 병동 근무'],
     baker:['제빵 공장과 동네 빵집','내 빵집과 제빵 교실','빵집의 다음 주인공'],
     actor:['무대와 드라마','주인공과 어린이 연극단','영화와 첫 무대'],
     designer:['유명 브랜드와 작은 공방','새 옷과 다시 입는 옷','패션쇼와 디자인 공책'],
@@ -28,7 +30,7 @@
     pharmacist:['병원과 동네 약국','신약 연구와 내 약국','후배와 섬마을'],
     lawyer:['법률 회사와 작은 사무실','판사와 공익 변호사','어린이 법률책과 법정'],
     announcer:['뉴스와 예능','국제 대회와 어린이 방송','마지막 방송을 여는 법'],
-    makeup:['분장실과 웨딩숍','분장 학원과 해외 패션쇼','도구 상자를 들고'],
+    makeup:['분장실과 웨딩숍','분장 학원과 해외 패션쇼','영화 분장과 아이의 부탁'],
     hairdresser:['큰 미용실과 동네 미용실','내 가게와 미용 학교','후배와 단골손님'],
     pettrainer:['안내견과 가정 방문','놀이 학교와 보호소','다음 강아지를 만날까?'],
     zookeeper:['큰 동물과 아기 동물','동물 교육과 멸종 위기종','사육 일지의 마지막 장'],
@@ -52,7 +54,16 @@
     climate:['기후 관측과 교육','기후 정책과 도시 숲','기후 기록과 청소년 모임'],
     store:['동네 가게와 쇼핑몰','지역 매니저와 내 가게','후배와 청소년 가게 체험']
   };
-  // forkNow()는 이미 renderGame에서 호출된다. 그때의 결과를 읽어 추첨이나 이름 배정을 반복하지 않는다.
+  // 후속 장면 제목은 직전 갈림길의 선택 번호 순서다.
+  const returnTitles={
+    'fork.teacher.mid':['고민 우체통에 온 쪽지','멈춰 선 버스'],
+    'fork.teacher.vet':['두 아이의 졸업식','새내기 선생님의 고민'],
+    'fork.gamedev.mid':['너무 어려운 보스','내 게임을 팔까?'],
+    'fork.gamedev.vet':['대회 전날의 연락','두 세대가 만난 게임'],
+    'fork.gamer.rookie':['결승전의 기회','강팀에서 온 제안'],
+    'fork.gamer.vet':['연습생의 첫 대회','다시 보는 내 경기']
+  };
+  // renderGame이 호출한 forkNow()의 결과만 읽어 추첨이나 이름 배정을 반복하지 않는다.
   function careerScene(card){
     const id=card.dataset.forkId;
     if(!id || id!==$app.dataset.forkId)return;
@@ -63,6 +74,13 @@
       stageName:FORK_STAGE_NAME[$app.dataset.forkStage]
     };
     const n=['early','mid','vet'].indexOf(stage);
+    if(returnTitles[id]){
+      const gamer=job==='gamer';
+      const pick=gamer?S.fork?.[stage==='rookie'?'gr':'gx']?.k:S.fork?.j?.[job]?.[stage==='mid'?'m':'v']?.k;
+      const heading=gamer?(stage==='rookie'?'강팀 후보와 작은 팀 주전':'연습생 코치와 경기 해설'):routes[job][n];
+      const back=kind==='back',when=gamer&&stage==='vet'?'은퇴 전':stageName;
+      return [job,back?(returnTitles[id][pick]||'내 선택이 돌아왔다'):heading,back,wjob(job).name+' · '+when,kind];
+    }
     const label=kind==='gone'?'동료가 걸어온 길':kind==='back'?'내 선택이 돌아왔다':'';
     const special=scene();
     if(special){
@@ -71,7 +89,9 @@
       return [special[0],special[1],kind!=='fork',name+' · '+stageName,kind];
     }
     if(!chapters[job] && window.gToolIndex?.(job)==null)return;
-    const title=chapters[job]?.[n+1] || routes[job]?.[n] || '어떤 길을 고를까?';
+    // 같은 ID라도 드론 초년의 두 선택지는 현재 일터에 따라 달라진다.
+    const drone=job==='drone' && stage==='early' && ['응급 배송과 마을 배송','재난 감시와 작물 지도','야간 구조와 드론 쇼'][S.wp?.drone?.k];
+    const title=drone||chapters[job]?.[n+1] || routes[job]?.[n] || '어떤 길을 고를까?';
     return [job,label||title,kind!=='fork',wjob(job).name+' · '+stageName,kind];
   }
   // 공통 제안과 선수의 다음 진로는 forkHist에 쓰이지 않는 독립 장면이다.
@@ -87,6 +107,12 @@
         return;
       }
       return [w.job,'다음엔 어떤 일을 할까?',false,wjob(w.job).name+' · 선수 은퇴','second'];
+    }
+    if(w.ev==='fl:b1'||w.ev==='fl:b2'){
+      const back=w.ev==='fl:b2';
+      const biz=S.fork?.biz?.[w.job];
+      const after=biz?.b1===1?'단골과 함께 가는 길':biz?.ok?'두 배로 커진 사업':'다시 일어설 방법';
+      return [w.job,back?after:'사업을 더 키울까?',back,wjob(w.job).name+' · 내 사업',back?'back':'business'];
     }
     if(w.ev!=='cr')return;
     const back=S.cross?.pick!=null;
@@ -214,17 +240,24 @@
       header.append(badge);
     }
     const stage=card.dataset.forkId && $app.dataset.forkStage;
-    if(routes[kind]||chapters[kind]){
-      const n=['early','mid','vet'].indexOf(stage);
+    if(routes[kind]||chapters[kind]||kind==='gamer'||kind==='class'||kind==='game'){
+      const steps=kind==='gamer'?['rookie','vet']:['early','mid','vet'];
+      const n=steps.indexOf(stage);
       if(n>=0)header.querySelector('strong').insertAdjacentHTML('afterend',
-        '<span class="gt-stages" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i===n?'now':i<n?'past':'')+'"></i>').join('')+'</span>');
+        '<span class="gt-stages" aria-hidden="true">'+steps.map((_,i)=>'<i class="'+(i===n?'now':i<n?'past':'')+'"></i>').join('')+'</span>');
     }
     card.prepend(header);
     const tag=card.querySelector(":scope > .back-tag");
-    if(tag && (step==='cross'||(step==='fork' && tag.textContent.includes('🔀'))))tag.hidden=true;
+    if(tag && step==='fork' && tag.textContent.includes('🏢')){
+      const workplace=tag.textContent.slice(tag.textContent.indexOf('🏢'));
+      const name=workplace.match(/「(.+?)」/)?.[1];
+      if(name && card.querySelector('h2')?.textContent.includes(name))tag.hidden=true;
+      else tag.textContent=workplace;
+    }else if(tag && (step==='cross'||step==='business'||(step==='fork' && tag.textContent.includes('🔀'))))tag.hidden=true;
     if(!back && ["fk:t","fk:g"].includes(S.wk?.ev) && S.phase==="wkEvent" && tag)tag.style.display="none";
-    const buttons=[...card.querySelectorAll('button.choice')].filter(b=>b.querySelector('.fork-gl'));
-    if(buttons.length===2 && buttons[0].parentElement===buttons[1].parentElement){
+    const businessBack=S.phase==='wkEvent' && S.wk?.ev==='fl:b2';
+    const buttons=[...card.querySelectorAll('button.choice')].filter(b=>b.querySelector('.fork-gl')||(businessBack&&b.dataset.a==='wkChoose'));
+    if([2,3].includes(buttons.length) && buttons.every(b=>b.parentElement===buttons[0].parentElement)){
       buttons[0].parentElement.classList.add('gt-pair');
       buttons.forEach(b=>b.classList.add('gt-option'));
     }
