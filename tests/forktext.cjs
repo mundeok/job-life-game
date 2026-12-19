@@ -77,6 +77,14 @@ const { chromium } = require('playwright');
       if (lv < 2 && f.opts.some(x => /주장 완장/.test(x.t))) bad.add(`${w}: 주장이 아닌데 완장`);
       links++;
     }
+    // 라이벌 어른 재회(rival.js): 지금 같은 일 / 예전에 했지만 지금은 다른 일(은퇴 뒤 해설가 등) / 처음부터 다른 일
+    for (const [cur, jobs, retired] of [['athlete', ['athlete'], 0], ['commentator', ['athlete', 'commentator'], 1], ['office', ['office'], 0], ['chef', ['chef'], 0]]) for (const t of [3, 9, 14]) for (const st of [3, 4, 5]) {
+      S = { name: '서연', wk: { job: cur, t, since: 26, jobs, ev: 'rv:' + st, done: [], level: 1 }, hireAge: 26, friends: [], log: [], rep: { msgs: [] }, flags: { sportSoccer: true }, stats: {}, wallet: { cash: 0, debt: 0 },
+        pro: retired ? { done: [], retired: 34 } : undefined, rival: { name: '정우', job: cur === 'chef' ? 'chef' : 'athlete', sp: 'soccer', stage: st, picks: [{ age: 18, t: '"좋아"', k: 's' }] } };
+      const d = wkEventDef(), w = `rival@${cur}.t${t}.${st}`; chk(w + ' 제목', josaFix(d.title)); chk(w + ' 태그', josaFix(d.tag));
+      if (cur !== S.rival.job && /소집 날|개막전\. 상대 팀|명단에 나와|길 건너편에/.test(d.title)) bad.add(`${w}: 지금 다른 일인데 같은 일 장면 ${d.title.slice(0, 40)}`);
+      links++;
+    }
     return { n, bad: [...bad], jo: [...jo], jobs: Object.keys(F2).length + 1, links, proModes };
   });
   console.log(`직업 ${r.jobs}개 · 글 ${r.n}개 확인 (일터·가게 이어짐 ${r.links}가지, 축구 베테랑 ${JSON.stringify(r.proModes)})`);

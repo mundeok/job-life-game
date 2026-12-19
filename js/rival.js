@@ -128,7 +128,26 @@ function rvTag(stage) {
   if (!R || !p) return `🤝 같은 꿈을 꾸는 친구`;
   return `📌 ${p.age}살 때 나는 ${R.name}에게: ${p.t.replace(/^"|"$/g, '')}`;
 }
-function rvMe() { const R = rvS(); return !!(S.wk && (S.wk.job === R.job || (S.wk.jobs || []).includes(R.job))); }
+// 지금 같은 일을 하고 있을 때만 "나도"(2026-12-19 선생님: 은퇴해서 해설가인데 "국가대표 소집 날 같은 방" 장면이 나옴)
+function rvMe() {
+  const R = rvS(), w = S.wk; if (!R || !w || w.paused || w.job !== R.job) return false;
+  if (R.job === 'athlete') { const sp = rvSpNow(S); if ((R.sp == null ? 'soccer' : R.sp) !== sp) return false; if (S.pro && S.pro.retired) return false; }
+  return true;
+}
+// 예전에 같은 일을 했지만 지금은 다른 일(은퇴 뒤 두 번째 진로·전직)이면 장면 앞에 지금의 나를 한 줄
+function rvWasLine() {
+  const R = rvS(), w = S.wk; if (!R || !w || rvMe() || !(w.jobs || []).includes(R.job)) return '';
+  const nm = typeof wjob === 'function' && wjob(w.job) ? wjob(w.job).name : '';
+  return nm ? `이제는 ${nm}(으)로 일하는 나. ` : '';
+}
+// 운동선수 라이벌이 마흔 가까이 되면 '국가대표가 됐다' 대신 지도자로
+function rvLate(st, t, R) {
+  if (R.job === 'athlete' && st === 4 && rvMe() && (R.sp == null || R.sp === 'soccer') && !(S.wk.level >= 3 || (S.pro && S.pro.nat)))
+    return `국가대표 명단이 발표된 날, ${R.name}의 이름이 불렸어요. 내 이름은 아직 없어요. 그날 밤 ${R.name}에게서 먼저 전화가 왔어요. "다음엔 꼭 같이 가자."`;
+  if (R.job === 'athlete' && st === 4 && typeof wkAge === 'function' && wkAge() >= 36 && !rvMe())
+    return `${R.name}이(가) 국가대표팀 코치가 됐어요. 첫 경기 전날 밤 전화가 왔어요. "떨려. 우리 어릴 때 얘기 좀 해 줘."`;
+  return t;
+}
 function rvOpts(stage) { return RV_OPT[stage].map(([t, k]) => ({ t, k, e: Object.assign({}, RV_EFF[k]), msg: RV_MSG[k] })); }
 function rvPick(stage, i, age) {
   const R = rvS(), o = RV_OPT[stage][i];
@@ -198,7 +217,7 @@ wkEventDef = (f => function () {
   if (w && typeof w.ev === 'string' && w.ev.startsWith('rv:')) {
     if (UI.rvCache && UI.rvCache.ev === w.ev) return UI.rvCache.def;
     const st = +w.ev.slice(3), R = S.rival;
-    return { icon: '🤝', title: rvTxt(R)[st](R.name, rvMe()), tag: rvTag(st), choices: rvOpts(st).map(o => ({ t: o.t, e: { life: (o.e.life || { happy: 2 }), st: o.e.st, mentor: st === 5 ? 1 : 0 }, msg: o.msg })) };
+    return { icon: '🤝', title: rvWasLine() + rvLate(st, rvTxt(R)[st](R.name, rvMe()), R), tag: rvTag(st), choices: rvOpts(st).map(o => ({ t: o.t, e: { life: (o.e.life || { happy: 2 }), st: o.e.st, mentor: st === 5 ? 1 : 0 }, msg: o.msg })) };
   }
   return f.apply(this, arguments);
 })(wkEventDef);
