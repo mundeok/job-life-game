@@ -20,13 +20,14 @@ const WO = {
     sug: ['오늘도 출근', '우리 반 히어로', '편의점 고양이', '달빛 분식집', '열두 살의 여름'],
     next: ['새 작품 연재가 정해졌어요. 이번 제목은?', ['옥상 텃밭 일기', '버스 마지막 자리', '할머니는 게이머', '구름 우체국', '두 번째 봄']] },
 };
+const WO_MAX = 3; // 대표작 이름 짓기는 한 직업에 3번까지(2026-12-19, 지은 이름이 뒤 장면에서 다시 불리게 횟수를 줄임)
 function woS() { return S.works || (S.works = {}); }
 function woCur() { const w = S.wk; return w && woS()[w.job]; }
 function woDue() {
   const w = S.wk; if (!w || w.paused || w.ev === 'second' || !WO[w.job]) return null;
   const c = woS()[w.job];
   if (!c) return w.t - (w.startT || 0) >= 1 || (w.years[w.job] || 0) >= 1 ? 'first' : null;
-  if (WO[w.job].next && c.list.length < 5 && w.t - c.lastT >= 4 && wkAge() < 58) return 'next';
+  if (WO[w.job].next && c.list.length < WO_MAX && w.t - c.lastT >= 4 && wkAge() < 58) return 'next';
   return null;
 }
 function woDef() {

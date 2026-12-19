@@ -334,6 +334,7 @@ avatar = (f => function (age) {
   - 2026-12-19 더함(forks5.js): 메이크업 아티스트(makeup)·헤어 디자이너(hairdresser)·반려동물 훈련사(pettrainer)·사육사(zookeeper)·성우(voice)·건축가(architect)·로봇 공학자(robot)·AI 개발자(ai) 각각 `fork.{job}.early|mid|vet`. `g-turning.js`가 직업 목록을 따로 가지고 있다면 새 직업들도 넣어 주세요(넣지 않아도 게임은 그대로 돎).
   - 2026-12-19 더함(forks6.js): 우주비행사(astronaut)·기자(reporter)·심리 상담사(counselor)·기상 캐스터(weather)·마술사(magician)·드론 전문가(drone)·사서(librarian)·공무원(civil) 각각 `fork.{job}.early|mid|vet`.
   - 2026-12-19 더함(forks7.js): 스마트팜 농업인(smartfarm)·사회복지사(socialworker)·공정여행 기획자(travel)·정치인(politician)·직업 군인(soldier)·기후 환경 전문가(climate)·매장 매니저(store) 각각 `fork.{job}.early|mid|vet`. 이제 일반 직업 모두 갈림길이 있음.
+  - 2026-12-19 더함(forks8.js, Claude): `fork.teacher.mid|vet`, `fork.gamedev.mid|vet`(F2 틀), `fork.gamer.rookie`(진로 준비 `fg_r`·직업 생활 `fg:r`, 돌아옴 `fg_rb`·`fg:rb`)·`fork.gamer.vet`(`fg:x`, 돌아옴 `fg:xb`). **GPT 연출이 아직 없음** → 연출을 넣으면 tests/turning.cjs의 `GPT_WAIT` 목록을 지운다. 프로게이머는 `fg:x`에서 고른 쪽이 은퇴 뒤 `second` 화면 맨 위(🔁 표시)로 온다.
 - **고르지 않은 길**: forks2~7 직업은 초년 갈림길에서 고르지 않은 쪽이 몇 해 뒤 `kind: 'gone'` 장면으로 돌아온다(그 길을 간 동료가 나타남).
 - 하지 말 것: `forkNow()`가 주는 객체를 고쳐 쓰지 않기(읽기 전용), 보기 순서 바꾸지 않기(`i`가 게임 쪽 선택 번호).
 

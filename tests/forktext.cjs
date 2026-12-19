@@ -19,9 +19,10 @@ const { chromium } = require('playwright');
     for (const jid of Object.keys(F2)) for (let c = 0; c < 8; c++) for (const [pp, qq] of [['서연', '지후'], ['지후', '서연']]) {
       const ek = c & 1, mk = (c >> 1) & 1, vk = (c >> 2) & 1;
       S = { wk: { job: jid, t: 14, since: 26, jobs: [jid] }, hireAge: 26, friends: [], log: [], rep: { msgs: [] }, flags: {},
+        works: c & 1 ? { [jid]: { list: [{ n: pp === '서연' ? '꿈나무반' : '번개' }] } } : undefined,
         fork: { j: { [jid]: { p: pp, q: qq, e: { k: ek, age: 28, t: 1, back: true }, m: { k: mk, age: 42, t: 12, back: true }, v: { k: vk, age: 52, t: 17, back: true } } } } };
       const J = S.fork.j[jid];
-      for (const key of ['e', 'eb', 'eg', 'm', 'mb', 'v', 'vb']) {
+      for (const key of (F2[jid].e ? ['e', 'eb', 'eg'] : []).concat(['m', 'mb', 'v', 'vb'])) {
         const d = f2Def(key), w = `${jid}.${key}[${ek}${mk}${vk}]`;
         chk(w + ' 제목', d.title); chk(w + ' 태그', d.tag);
         d.choices.forEach((o, i) => { chk(`${w}.${i} 글`, o.t); chk(`${w}.${i} 결과`, o.msg); chk(`${w}.${i} 얻음`, o.e.gl.g); chk(`${w}.${i} 포기`, o.e.gl.l); });
@@ -29,7 +30,14 @@ const { chromium } = require('playwright');
       const rt = F2[jid].v.o[vk].rt; if (rt) chk(`${jid}.rt[${ek}${mk}${vk}]`, f2Txt(rt, J));
       f2Role(J).forEach(x => chk(`${jid} 역할`, x));
     }
-    return { n, bad: [...bad], jo: [...jo], jobs: Object.keys(F2).length };
+    // 프로게이머 갈림길(forks8.js): 신인 r·rb, 은퇴 무렵 x·xb, 진로 준비 때와 직업 생활 때
+    for (let c = 0; c < 4; c++) for (const nm of ['번개', '강철 심장']) {
+      S = { wk: { job: 'gamer', t: 3, since: 26, jobs: ['gamer'] }, hireAge: 26, friends: [], log: [], rep: { msgs: [] }, flags: {}, works: c & 2 ? { gamer: { list: [{ n: nm }] } } : undefined,
+        fork: { gm: { p: '서연', q: '지후' }, gr: { k: c & 1, age: 22, t: -1, back: true }, gx: { k: (c >> 1) & 1, age: 28, t: 2, back: true } } };
+      for (const key of ['r', 'rb', 'x', 'xb']) { const d = fgDef(key), w = `gamer.${key}[${c}]`;
+        chk(w + ' 제목', d.title); chk(w + ' 태그', d.tag); d.choices.forEach((o, i) => { chk(`${w}.${i} 글`, o.t); chk(`${w}.${i} 결과`, o.msg); chk(`${w}.${i} 얻음`, o.e.gl.g); chk(`${w}.${i} 포기`, o.e.gl.l); }); }
+    }
+    return { n, bad: [...bad], jo: [...jo], jobs: Object.keys(F2).length + 1 };
   });
   console.log(`직업 ${r.jobs}개 · 글 ${r.n}개 확인`);
   console.log(`남은 표시·빈 값 ${r.bad.length}개${r.bad.length ? ':\n' + r.bad.slice(0, 40).join('\n') : ''}`);

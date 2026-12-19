@@ -138,6 +138,8 @@ wkPickEvent = (f => function () {
 | `forks5.js` | 8개 직업(메이크업·헤어·반려동물 훈련사·사육사·성우·건축가·로봇 공학자·AI 개발자) 갈림길 자료를 `F2`에 더함 | forks4.js 뒤, forkinfo.js 앞 |
 | `forks6.js` | 8개 직업(우주비행사·기자·심리 상담사·기상 캐스터·마술사·드론 전문가·사서·공무원) 갈림길 자료를 `F2`에 더함 | forks5.js 뒤, forkinfo.js 앞 |
 | `forks7.js` | 7개 직업(스마트팜 농업인·사회복지사·공정여행 기획자·정치인·직업 군인·기후 환경 전문가·매장 매니저) 갈림길 자료를 `F2`에 더함 | forks6.js 뒤, forkinfo.js 앞 |
+| `forks8.js` | 교사·게임 개발자 중년·베테랑 갈림길(`F2`), 프로게이머 첫해·은퇴 전 갈림길(`fg_r`·`fg:x`, 두 번째 진로 순서) | forks7.js 뒤, wonames.js·forkinfo.js 앞. `yaPickEvent` `yaChoose` `wkPickEvent` `wkEventDef` `wkChoose` |
+| `wonames.js` | 지은 대표작 이름을 뒤 장면 제목 아래 한 줄로 다시 보여 줌(직업 생활 3곳까지·마지막 출근 날·75살) | forks8.js 뒤. `wkEventDef` `PHASES.rtIntro` `PHASES.rtLast` |
 |  | 갈림길 글 표시(forks2.js `f2Txt`): `{p}` `{q}` `{role}` `{yrs}` `{e:A|B}` `{m:A|B}` `{v:A|B}`, 이름 뒤 조사 자동. 점검 `node tests/forktext.cjs` | |
 | `forks.js` | 중요한 갈림길(보기 2개 + 얻는 것/포기하는 것): 축구 유소년 자리 → 프로 첫 출전, 신인 남기/임대, 베테랑 양보/한 시즌 더, 야구 투수/유격수 → 2군/1군 → 플레잉 코치/한 시즌 더, 교사 발표 기회, 개발자 출시 직전 | retire.js 앞. `dpSeed`(deep3) `PRO`·`proNow`·`proCommon`(deep3pro) `effPreview` `PHASES.wkEvent/proYa` `wkPickEvent` `wkEventDef` `wkChoose` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |

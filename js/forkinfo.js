@@ -19,6 +19,8 @@ const FORK_LIST = (() => {
     ['fork.baseball.vet', 'athlete', 'vet', '은퇴 두 해 전: 플레잉 코치 / 다른 구단에서 한 시즌 더'],
     ['fork.teacher.early', 'teacher', 'early', '발표가 어려운 아이: 짝과 함께 / 그림·글 먼저'],
     ['fork.gamedev.early', 'gamedev', 'early', '출시 직전: 새 기능 / 안정성'],
+    ['fork.gamer.rookie', 'gamer', 'rookie', '프로 첫해: 강팀 후보로 배우기 / 작은 팀 주전'],
+    ['fork.gamer.vet', 'gamer', 'vet', '은퇴 두 해 전: 연습생 가르치기 / 해설 방송(두 번째 진로와 이어짐)'],
   ];
   if (typeof F2 === 'object') Object.keys(F2).forEach(j => ['e', 'm', 'v'].forEach(s => { const d = F2[j][s]; if (d) { const st = { e: 'early', m: 'mid', v: 'vet' }[s]; L.push([`fork.${j}.${st}`, j, st, String(typeof d.title === 'function' ? '' : d.title || '').replace(/<[^>]+>/g, '').replace(/\{p\}/g, '동료').replace(/\{role\}/g, '내 일').slice(0, 60)]); } }));
   return L.map(([id, job, stage, about]) => ({ id, job, stage, about }));
@@ -32,6 +34,7 @@ function fiFromFid(fid) {
   return { id: `fork.${p[1]}.${st}`, job: p[1], stage: st, kind: p[3] || 'fork' };
 }
 const FI_WK = { t: ['teacher', 'early', 'fork'], tb: ['teacher', 'early', 'back'], g: ['gamedev', 'early', 'fork'], gb: ['gamedev', 'early', 'back'],
+  r: ['gamer', 'rookie', 'fork'], rb: ['gamer', 'rookie', 'back'], x: ['gamer', 'vet', 'fork'], xb: ['gamer', 'vet', 'back'],
   b: ['baseball', 'rookie', 'fork'], bb: ['baseball', 'rookie', 'back'], v: ['baseball', 'vet', 'fork'], vb: ['baseball', 'vet', 'back'] };
 const fiMk = (job, stage, kind, real) => ({ id: `fork.${job}.${stage}`, job: real || job, stage, kind });
 
@@ -44,15 +47,19 @@ function forkNow() {
       if (r) { const ev = curEvent(); m = fiMk(r[1] ? 'baseball' : 'soccer', 'youth', r[2] ? 'back' : 'fork', 'athlete'); title = ev.title; opts = ev.choices; }
     } else if (S.phase === 'wkEvent' && S.wk && typeof S.wk.ev === 'string') {
       const ev = S.wk.ev; age = wkAge();
-      if (/^(fk|f2|pro):/.test(ev)) {
+      if (/^(fk|f2|fg|pro):/.test(ev)) {
         const d = wkEventDef();
         if (ev.startsWith('f2:') && d && d.fid) m = fiFromFid(d.fid);
+        else if (ev.startsWith('fg:') && FI_WK[ev.slice(3)]) { const [j, s, k] = FI_WK[ev.slice(3)]; m = fiMk(j, s, k); }
         else if (ev.startsWith('fk:') && FI_WK[ev.slice(3)]) { const [j, s, k] = FI_WK[ev.slice(3)]; m = fiMk(j, s, k, j === 'baseball' ? 'athlete' : j); }
         else if (ev === 'pro:proRookie') m = fiMk('soccer', 'rookie', 'fork', 'athlete');
         else if (ev === 'pro:proVet') m = fiMk('soccer', 'vet', 'fork', 'athlete');
         else if (ev === 'pro:back' && S.pro && S.pro.pend && /^pro(Rookie|Vet)$/.test(S.pro.pend.id)) m = fiMk('soccer', S.pro.pend.id === 'proVet' ? 'vet' : 'rookie', 'back', 'athlete');
         if (m && d) { title = d.title; opts = d.choices || d.opts; }
       }
+    } else if (S.phase === 'yaEvent' && S.ya && /^fg_(r|rb)$/.test(S.ya.ev || '')) {
+      const e = YA_EVENTS.find(x => x.id === S.ya.ev); age = yaAge();
+      m = fiMk('gamer', 'rookie', S.ya.ev === 'fg_rb' ? 'back' : 'fork'); title = e.title; opts = e.choices;
     } else if (S.phase === 'yaEvent' && S.ya && /^fk_(b|bb)$/.test(S.ya.ev || '')) {
       const e = YA_EVENTS.find(x => x.id === S.ya.ev); age = yaAge();
       m = fiMk('baseball', 'rookie', S.ya.ev === 'fk_bb' ? 'back' : 'fork', 'athlete'); title = e.title; opts = e.choices;

@@ -41,6 +41,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     UI.screen='game';S.phase='wkEvent';S.turn=23;
     for(const job of Object.keys(F2)){
      for(const key of ['e','eb','eg','m','mb','v','vb']){
+      if(!F2[job][key[0]])continue; // 교사·게임 개발자 F2는 중년·베테랑만(초년은 forks.js)
+      if(['teacher','gamedev'].includes(job))continue; // 2026-12-19 새로 더한 교사·게임 개발자 중년·베테랑 갈림길은 GPT 연출(g-turning.js) 뒤에 검사
       for(const k of key.length===1?[0]:[0,1]){
        const role={k,age:27,t:1};
        S.fork={j:{[job]:{jid:job,p:'하준',e:role,m:role,v:role}}};
@@ -78,7 +80,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       if(!card?.dataset.forkId||card.dataset.gtStep!=='fork'||!card.querySelector('.gt-banner'))throw Error('missing '+event);
       seen.add(card.dataset.forkId);
     }
-    const missing=FORK_LIST.filter(x=>!seen.has(x.id));
+    const GPT_WAIT=['fork.gamer.rookie','fork.gamer.vet','fork.teacher.mid','fork.teacher.vet','fork.gamedev.mid','fork.gamedev.vet']; // 2026-12-19 새 갈림길: GPT 연출 뒤 이 줄을 지운다
+    const missing=FORK_LIST.filter(x=>!seen.has(x.id)&&!GPT_WAIT.includes(x.id));
     if(missing.length)throw Error(missing.map(x=>x.id).join(','));
     for(const k of Object.keys(CR)){
       for(const pick of [null,'yes','no']){

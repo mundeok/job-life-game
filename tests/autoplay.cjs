@@ -72,6 +72,7 @@ function pageStep(cfg) {
     else if (S.phase === 'rtEvent' && S.rt) R.ev = 'r:' + (S.rt.ev || '?');
     else if (!['plan', 'yaPlan', 'wkPlan', 'rtPlan', 'dice', 'luck', 'moment', 'mini'].includes(S.phase)) R.ev = 'p:' + S.phase;
     if (R.ev) { const h = document.querySelector('#play .event-card h2, #play .event-card .bubble, #play .card h2'); R.evT = h ? h.innerText.replace(/\d+/g, '#').slice(0, 30) : ''; }
+    { const pl = document.querySelector('#play'); const m = pl ? pl.innerText.match(/🖼️[^\n]*/g) : null; if (m) R.woLine = m.join(' | '); } // 대표작 이름이 다시 나온 줄(wonames.js)
     R.key = [S.phase, S.turn, S.ya && S.ya.t, S.wk && S.wk.t, S.rt && S.rt.t, R.ev].join('|');
   }
   if (!S) R.key = 'setup|' + (UI.setup ? UI.setup.step : '') + '|' + UI.screen;
@@ -80,8 +81,8 @@ function pageStep(cfg) {
     const pend = S.pro && S.pro.pend && S.pro.pend.id;
     const isFkPro = id => /^(proRookie|proVet)$/.test(id) || (id === 'farewell' && S.pro && S.pro.vet) || (id === 'back' && /^(proRookie|proVet)$/.test(pend || ''));
     if (S.phase === 'event' && S.cur && /^dpFork/.test(S.cur.id || '')) R.fk = S.cur.id + (S.deep && S.deep.youth ? ':' + S.deep.youth : '');
-    else if (S.phase === 'wkEvent' && S.wk && typeof S.wk.ev === 'string' && (/^(fk|f2):/.test(S.wk.ev) || (/^pro:/.test(S.wk.ev) && isFkPro(S.wk.ev.slice(4))) || (S.wk.ev === 'second' && S.pro && S.pro.vet))) R.fk = S.wk.ev + (S.wk.ev === 'pro:back' ? ':' + pend : '');
-    else if (S.phase === 'yaEvent' && S.ya && /^fk_/.test(S.ya.ev || '')) R.fk = 'ya:' + S.ya.ev;
+    else if (S.phase === 'wkEvent' && S.wk && typeof S.wk.ev === 'string' && (/^(fk|f2|fg):/.test(S.wk.ev) || (/^pro:/.test(S.wk.ev) && isFkPro(S.wk.ev.slice(4))) || (S.wk.ev === 'second' && S.pro && S.pro.vet))) R.fk = S.wk.ev + (S.wk.ev === 'pro:back' ? ':' + pend : '');
+    else if (S.phase === 'yaEvent' && S.ya && /^f[kg]_/.test(S.ya.ev || '')) R.fk = 'ya:' + S.ya.ev;
     else if (S.phase === 'wkEvent' && S.wk && S.wk.ev === 'second' && S.fork && S.fork.v && S.fork.v.k != null) R.fk = 'second:bb';
     else if (S.phase === 'proYa' && S.ya && isFkPro(S.ya.proEv)) R.fk = 'ya:' + S.ya.proEv + (S.ya.proEv === 'back' ? ':' + pend : '');
     if (R.fk) { R.fkText = R.text.slice(0, 400); const fi = typeof forkNow === 'function' ? forkNow() : null; R.fid = fi ? fi.id + ':' + fi.kind + ':' + fi.options.length + ':' + (document.querySelector('[data-fork-id]') ? 'dom' : 'nodom') : 'NONE'; }
@@ -237,6 +238,7 @@ async function playOne(browser, idx, job) {
     if (r.tx) { const T = B.tx || (B.tx = { story: 0, choice: 0, rep: 0, stat: 0 }); for (const k in r.tx) T[k] += r.tx[k]; }
     if (r.did && !r.free) { const c = clickKind(r.did); B.kind = B.kind || {}; B.kind[c] = (B.kind[c] || 0) + (r.did === 'miniSkip' ? 2 : 1); }
     if (r.ev && r.key !== lastKey) { G.evs.push(r.ev); G.seq.push([st, r.ev, r.evT || '']); }
+    if (r.woLine && r.key !== lastKey && !(G.woLines || []).includes(r.woLine)) (G.woLines = G.woLines || []).push(r.woLine);
     if (r.hs) (G.hs = G.hs || []).push(r.hs);
     // 결과 팝업(pickpop.js)·은퇴 암시 문구·현수막(retireday.js) 확인과 사진(--shotrd 폴더)
     {
