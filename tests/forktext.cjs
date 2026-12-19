@@ -37,9 +37,32 @@ const { chromium } = require('playwright');
       for (const key of ['r', 'rb', 'x', 'xb']) { const d = fgDef(key), w = `gamer.${key}[${c}]`;
         chk(w + ' 제목', d.title); chk(w + ' 태그', d.tag); d.choices.forEach((o, i) => { chk(`${w}.${i} 글`, o.t); chk(`${w}.${i} 결과`, o.msg); chk(`${w}.${i} 얻음`, o.e.gl.g); chk(`${w}.${i} 포기`, o.e.gl.l); }); }
     }
-    return { n, bad: [...bad], jo: [...jo], jobs: Object.keys(F2).length + 1 };
+    // 일터와 이어지는 초년 갈림길(forklink.js): 직업 × 일터마다 화면 그대로(남기·옮기기 글), 드론은 일터마다 다른 갈림길과 뒤 장면
+    const chkD = (w, d) => { chk(w + ' 제목', d.title); chk(w + ' 태그', d.tag); d.choices.forEach((o, i) => { chk(`${w}.${i} 글`, o.t); chk(`${w}.${i} 결과`, o.msg); if (o.e && o.e.gl) { chk(`${w}.${i} 얻음`, o.e.gl.g); chk(`${w}.${i} 포기`, o.e.gl.l); } }); };
+    let links = 0;
+    for (const jid of Object.keys(F2)) (WP[jid] || []).forEach((pl, k) => {
+      for (const ek of [0, 1]) {
+        S = { wk: { job: jid, t: 3, since: 26, jobs: [jid], ev: 'f2:e', done: [] }, hireAge: 26, friends: [], log: [], rep: { msgs: [] }, flags: {}, stats: {}, wallet: { cash: 0, debt: 0 },
+          wp: { [jid]: { k, n: 2, ev: [0, 0], hist: [k] } }, fork: { j: { [jid]: { p: '서연', q: '지후' } } } };
+        if (F2[jid].e) { chkD(`${jid}@${k}.e`, wkEventDef()); links++; }
+        const J = S.fork.j[jid]; J.jid = jid; J.e = { k: ek, wv: F2[jid].eBy ? k : undefined, age: 28, t: 1, back: true }; J.m = { k: 1, age: 42, t: 9, back: true }; J.v = { k: ek, age: 52, t: 14, back: true };
+        if (F2[jid].eBy) for (const key of ['eb', 'eg', 'v', 'vb']) chkD(`${jid}@${k}.${key}[${ek}]`, f2Def(key));
+        if (F2[jid].eBy) chk(`${jid}@${k}.rt`, f2Txt(F2[jid].v.o[1].rt, J));
+      }
+    });
+    // 가게·회사를 연 뒤: 큰 기회 → 결과 세 갈래, 처음부터 내 가게면 중년 갈림길 글
+    for (const jid of Object.keys(FL_BIZ)) for (const from of ['m', 'wp']) {
+      const B = FL_BIZ[jid]; if (from === 'm' && B.m == null) continue; if (from === 'wp' && !B.own) continue;
+      for (const [b1, ok] of [[0, true], [0, false], [1, false]]) {
+        S = { wk: { job: jid, t: 12, since: 26, jobs: [jid], ev: 'fl:b1', done: [] }, hireAge: 26, friends: [], log: [], rep: { msgs: [] }, flags: {}, stats: {}, wallet: { cash: 0, debt: 0 },
+          wp: { [jid]: { k: from === 'wp' ? B.own[0] : 0, n: 6, ev: [1, 1], hist: [0] } }, fork: { j: { [jid]: { p: '서연', q: '지후' } }, biz: { [jid]: { from, t: 6, age: 36, b1, b1t: 9, b1age: 40, ok } } } };
+        S.fork.biz[jid].b1 = undefined; chkD(`${jid}.${from}.b1`, flBizDef('fl:b1')); S.fork.biz[jid].b1 = b1; chkD(`${jid}.${from}.b2[${b1}${ok ? 1 : 0}]`, flBizDef('fl:b2')); links++;
+        if (from === 'wp' && B.m != null && F2[jid] && F2[jid].m) { S.wk.ev = 'f2:m'; chkD(`${jid}.own.m`, wkEventDef()); }
+      }
+    }
+    return { n, bad: [...bad], jo: [...jo], jobs: Object.keys(F2).length + 1, links };
   });
-  console.log(`직업 ${r.jobs}개 · 글 ${r.n}개 확인`);
+  console.log(`직업 ${r.jobs}개 · 글 ${r.n}개 확인 (일터·가게 이어짐 ${r.links}가지)`);
   console.log(`남은 표시·빈 값 ${r.bad.length}개${r.bad.length ? ':\n' + r.bad.slice(0, 40).join('\n') : ''}`);
   console.log(`조사 고침 필요 ${r.jo.length}개${r.jo.length ? ':\n' + r.jo.slice(0, 60).join('\n') : ''}`);
   console.log(`페이지 오류 ${errs.length}${errs.length ? ': ' + errs.join(' / ') : ''}`);

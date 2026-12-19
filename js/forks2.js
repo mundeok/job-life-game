@@ -267,6 +267,7 @@ function f2S(jid) {
 }
 // 글 속 표시(2026-12-19 이야기 다듬기): {p} 이어서 나오는 사람, {q} 두 번째 사람, {role} 지금 역할, {yrs} 이 일을 한 햇수,
 // {wo:대신 글} 내가 지은 대표작 이름(「…」, 없으면 대신 글),
+// {ek:…8개} 일터마다 다른 초년 갈림길(forklink.js eBy)의 (일터 0~2·예전 판 3) × (보기 0·1) 글,
 // {e:A|B}·{m:A|B}·{v:A|B} 그때 고른 길(첫째/둘째 보기)에 따라 A 또는 B — 고르지 않은 길을 겪은 것처럼 쓰지 않게.
 // 이름·역할 바로 뒤 조사는 받침에 맞춘다(서연가 → 서연이, 교장로 → 교장으로).
 function f2Yrs() {
@@ -289,6 +290,7 @@ const f2Txt = (t, J) => String(t)
   .replace(new RegExp('\\{role\\}' + F2_JO, 'g'), (m, j) => f2Jo(f2Role(J, 'cur') || '내 일', j || ''))
   .replace(/\{yrs\}/g, () => f2Yrs())
   .replace(new RegExp('\\{wo:([^{}]*)\\}' + F2_JO, 'g'), (m, fb, j) => { const n = typeof woPick === 'function' && woPick(J.jid); return n ? '「' + f2Jo(n, j || '').replace(n, n + '」') : f2Jo(fb, j || ''); })
+  .replace(/\{ek:([^{}]*)\}/g, (m, l) => { const a = l.split('|'), e = J.e || {}, v = e.wv != null ? e.wv : 3; return a[v * 2 + (e.k === 1 ? 1 : 0)] || a[6 + (e.k === 1 ? 1 : 0)] || a[0]; })
   .replace(/\{([emv]):([^{}|]*)\|([^{}]*)\}/g, (m, st, a, b) => (J[st] && J[st].k === 1 ? b : a));
 function f2Role(J, which) {
   const r = st => { const s = J[st]; if (!s || s.k == null) return ''; const D = F2[J.jid] && F2[J.jid][st]; return D && D.o[s.k] && D.o[s.k].role || ''; };
