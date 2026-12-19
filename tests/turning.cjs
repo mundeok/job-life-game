@@ -36,6 +36,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    assert.deepEqual(sports,['gt-field','gt-ball','gt-ball','gt-ball','gt-field','gt-field','event-card']);
    const total=await p.evaluate(async()=>{
     let n=0;
+    const seen=new Set();
     newGame({name:'하늘',gender:'여자',childDream:'chef',cards:[]});
     UI.screen='game';S.phase='wkEvent';S.turn=23;
     for(const job of Object.keys(F2)){
@@ -49,6 +50,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
        await Promise.resolve();
        const card=$app.querySelector('#play .gt-'+job);
        const buttons=[...$app.querySelectorAll('#play .gt-option')];
+       const stage={e:'early',m:'mid',v:'vet'}[key[0]];
+       const id='fork.'+job+'.'+stage;
+       if(card?.dataset.forkId!==id||!card.querySelector('.gt-stages .now'))throw Error(id);
+       seen.add(id);
        if(!card||card.dataset.gtStep!==({b:'back',g:'gone'}[key[1]]||'fork')||
          card.querySelectorAll('.gt-banner svg,.gt-banner .gt-emblem').length!==1||
          !card.querySelector('.gt-banner strong')?.textContent.trim()||
@@ -60,6 +65,36 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       }
      }
     }
+    // 46개 직업과 별도 흐름인 교사, 게임 개발자, 축구, 야구도 실제 렌더러로 확인한다.
+    for(const [job,event] of [['teacher','fk:t'],['gamedev','fk:g'],['athlete','dpFork'],['athlete','dpForkB'],
+        ['athlete','pro:proRookie'],['athlete','pro:proVet'],['athlete','fk:b'],['athlete','fk:v']]){
+      const youth=event.startsWith('dp');
+      S.phase=youth?'event':'wkEvent';
+      S.cur={kind:'event',id:event};
+      S.wk=youth?null:{job,t:3,ev:event,jobs:[job],level:0,done:[],years:{},perf:0,evFriend:0};
+      renderGame();
+      await Promise.resolve();
+      const card=$app.querySelector('#play .gt-scene');
+      if(!card?.dataset.forkId||card.dataset.gtStep!=='fork'||!card.querySelector('.gt-banner'))throw Error('missing '+event);
+      seen.add(card.dataset.forkId);
+    }
+    const missing=FORK_LIST.filter(x=>!seen.has(x.id));
+    if(missing.length)throw Error(missing.map(x=>x.id).join(','));
+    for(const k of Object.keys(CR)){
+      for(const pick of [null,'yes','no']){
+        S.cross={k,pick,age:42,friend:'하준',ok:true,t:'그때의 선택'};
+        S.wk={job:'teacher',t:14,ev:'cr',jobs:['teacher'],level:1,done:[],years:{},perf:0,evFriend:0};
+        renderGame();
+        await Promise.resolve();
+        const card=$app.querySelector('#play .gt-scene');
+        if(card?.dataset.gtStep!==(pick?'back':'cross')||card.dataset.forkId||!card.querySelector('.gw-world'))throw Error('cr '+k);
+      }
+    }
+    S.wk={job:'gamer',t:4,ev:'second',rtAt:30,jobs:['gamer'],level:1,done:[],years:{gamer:7},perf:0,evFriend:0};
+    renderGame();
+    await Promise.resolve();
+    if($app.querySelectorAll('#play .gt-farewell .rd-banner .gw-world').length!==1||
+      !$app.querySelector('[data-a=wkChoose]'))throw Error('gamer');
     return n;
    });
    assert.equal(total,46*11);

@@ -337,6 +337,14 @@ avatar = (f => function (age) {
 - **고르지 않은 길**: forks2~7 직업은 초년 갈림길에서 고르지 않은 쪽이 몇 해 뒤 `kind: 'gone'` 장면으로 돌아온다(그 길을 간 동료가 나타남).
 - 하지 말 것: `forkNow()`가 주는 객체를 고쳐 쓰지 않기(읽기 전용), 보기 순서 바꾸지 않기(`i`가 게임 쪽 선택 번호).
 
+## 8-4. 갈림길·일터·대표작과 은퇴 앨범 (2026-12-19)
+
+- `js/g-turning.js`의 `careerScene(card)`는 `renderGame`이 이미 호출한 `forkNow()`의 결과인 `UI.forkCur`를 읽는다. 연속 장면에서 캐시가 지워진 경우에는 카드와 앱의 ID가 같을 때 화면 속성을 사용한다. 직업별 장면에 맞는 제목은 `chapters`와 `routes`에 있다. 새 직업에 전용 제목이 없어도 도구와 일터 그림이 있으면 기본 제목을 사용한다.
+- `FORK_LIST`의 ID 146개는 일반 46개 직업의 세 시기 138개, 교사·게임 개발자 초년 각 1개, 축구·야구 각 3개다. `transition(card)`는 별도로 공통 중년 제안과 후속 이야기(`cr`), 선수의 두 번째 진로(`second`, 프로게이머 포함)를 꾸민다. 원래 현수막이 있으면 그대로 쓴다. 이 두 장면에 가짜 ID를 붙이거나 `S.forkHist`에 추가하지 않는다.
+- `js/g-keepsakes.js`와 `css/g-keepsakes.css`는 두 HTML 파일 끝에 추가했다. `scan()`은 `#play`의 카드와 `.legacy-album`을 한 번씩 꾸민다. `workplace()`는 `wpPick`·`wpMove` 버튼과 단서를 유지한다. `naming()`은 기존 `#woName` 입력칸과 확정 버튼을 연결하고 `postcard()`에 입력 중인 이름을 텍스트로만 표시한다. 이름 결정과 저장은 계속 `works.js`가 담당한다.
+- `album()`은 직업별 기록, 숫자, 해당 직업의 `S.forkHist` 중 `kind === 'fork'`인 선택을 모은다. 이전 기록이 없으면 펼침 영역이 생기지 않는다. 일한 햇수만 있는 경우 실제 `S.wk.years` 값을 사용한다. 그림은 기존 `window.gPaintWorkplace`, `window.gToolIndex`와 이번에 공개한 `window.gGalleryArt(jobId)`를 사용한다. 마지막 함수는 기존 도감의 직업 그림 HTML이나 빈 문자열을 반환한다.
+- 새 저장 상태, 행동, 난수 호출은 없다. `node tests/turning.cjs`와 `node tests/keepsakes.cjs`로 두 진입 화면을 확인한다.
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.

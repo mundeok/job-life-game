@@ -11,6 +11,8 @@
   const k=groups[g].indexOf(id);
   return `<div class="gg-art gg-${g}" role="img" aria-label="${esc(wjob(id).name)} 대표 장면" style="background-position:${.7+k%4*32.87}% ${.48+Math.floor(k/4)*24.76}%"></div>`;
  }
+ // 은퇴 앨범에도 같은 직업 그림을 사용한다.
+ window.gGalleryArt=art;
  const collected=(id,i)=>!!B.tales?.[id+':'+i];
  function gallery(root){
   const count=id=>choices.filter(i=>collected(id,i)).length;

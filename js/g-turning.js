@@ -52,16 +52,46 @@
     climate:['기후 관측과 교육','기후 정책과 도시 숲','기후 기록과 청소년 모임'],
     store:['동네 가게와 쇼핑몰','지역 매니저와 내 가게','후배와 청소년 가게 체험']
   };
+  // forkNow()는 이미 renderGame에서 호출된다. 그때의 결과를 읽어 추첨이나 이름 배정을 반복하지 않는다.
   function careerScene(card){
     const id=card.dataset.forkId;
     if(!id || id!==$app.dataset.forkId)return;
-    const [,job,stage]=id.split('.');
-    const titles=chapters[job] || (routes[job] && [wjob(job).name,...routes[job]]);
+    // 연속 장면에서 선택 처리가 캐시를 지워도 이 화면에 붙은 ID는 남는다.
+    const {job,stage,kind,stageName}=UI.forkCur?.id===id ? UI.forkCur : {
+      job:/^fork\.(soccer|baseball)\./.test(id)?'athlete':id.split('.')[1],
+      stage:$app.dataset.forkStage,kind:$app.dataset.forkKind,
+      stageName:FORK_STAGE_NAME[$app.dataset.forkStage]
+    };
     const n=['early','mid','vet'].indexOf(stage);
-    if(!titles||n<0)return;
-    const kind=$app.dataset.forkKind;
-    const label=kind==='gone'?'동료가 걸어온 길':kind==='back'?'내 선택이 돌아왔다':titles[n+1];
-    return [job,label,kind!=='fork',titles[0]+' · '+['초년','중년','베테랑'][n],kind];
+    const label=kind==='gone'?'동료가 걸어온 길':kind==='back'?'내 선택이 돌아왔다':'';
+    const special=scene();
+    if(special){
+      const sport=id.startsWith('fork.baseball.')?'야구':'축구';
+      const name=job==='athlete'?sport:wjob(job).name;
+      return [special[0],special[1],kind!=='fork',name+' · '+stageName,kind];
+    }
+    if(!chapters[job] && window.gToolIndex?.(job)==null)return;
+    const title=chapters[job]?.[n+1] || routes[job]?.[n] || '어떤 길을 고를까?';
+    return [job,label||title,kind!=='fork',wjob(job).name+' · '+stageName,kind];
+  }
+  // 공통 제안과 선수의 다음 진로는 forkHist에 쓰이지 않는 독립 장면이다.
+  function transition(card){
+    const w=S?.wk;
+    if(S?.phase!=='wkEvent'||!w||window.gToolIndex?.(w.job)==null)return;
+    if(w.ev==='second'){
+      const banner=card.querySelector('.rd-banner');
+      if(banner){
+        card.classList.add('gt-farewell');
+        banner.classList.add('gt-place');
+        window.gPaintWorkplace(banner,w.job);
+        return;
+      }
+      return [w.job,'다음엔 어떤 일을 할까?',false,wjob(w.job).name+' · 선수 은퇴','second'];
+    }
+    if(w.ev!=='cr')return;
+    const back=S.cross?.pick!=null;
+    const title={startup:'친구의 창업 제안',abroad:'해외에서 온 제안',scout:'새 일터의 제안',side:'주말을 쓰는 방법',farm:'고향의 빈 밭',family:'우리 가족의 가게'}[S.cross?.k];
+    if(title)return [w.job,back?'그 제안의 뒷이야기':title,back,wjob(w.job).name+' · 인생의 갈림길',back?'back':'cross'];
   }
   function scene(){
     if(!S || UI.screen!=='game') return;
@@ -160,19 +190,20 @@
       <path d="M56 64H73M64 56V73" stroke-width="6"/><circle cx="96" cy="68" r="5" fill="#ff618a"/><circle cx="107" cy="58" r="5" fill="#ffc03d"/></g>`
   };
   function draw(){
-    const card=$app.querySelector('#play .event-card:not(.gt-scene)');
+    const card=$app.querySelector('#play .event-card:not(.gt-scene,.gt-farewell)');
     if(!card)return;
-    const info=careerScene(card)||scene();
+    const info=careerScene(card)||scene()||transition(card);
     if(!info)return;
     const [kind,title,back,caption,step]=info;
     if(step)card.dataset.gtStep=step;
+    const place=!art[kind] || step==='cross' || step==='second' || S.wk?.ev==='cr';
     card.classList.add('gt-scene','gt-'+kind);
     const header=document.createElement('div');
     header.className='gt-banner';
     header.innerHTML=`<div><small>${caption||(back?'그때의 선택이 돌아왔어요':'내 인생의 갈림길')}</small><strong>${title}</strong></div>
-      ${routes[kind]?'':`<svg aria-hidden="true" viewBox="0 0 195 100"><path fill="#ffffff18" d="M10 100L80 0H120L50 100M70 100L140 0H155L85 100"/>
+      ${place?'':`<svg aria-hidden="true" viewBox="0 0 195 100"><path fill="#ffffff18" d="M10 100L80 0H120L50 100M70 100L140 0H155L85 100"/>
       ${art[kind]}<path fill="#ffe997" d="M40 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM24 42l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>`}`;
-    if(routes[kind]){
+    if(place){
       header.classList.add('gt-place');
       window.gPaintWorkplace(header,kind);
       const k=window.gToolIndex(kind);
@@ -182,9 +213,15 @@
       badge.style.backgroundPosition=(k%8*100/7)+'% '+(Math.floor(k/8)*100/7)+'%';
       header.append(badge);
     }
+    const stage=card.dataset.forkId && $app.dataset.forkStage;
+    if(routes[kind]||chapters[kind]){
+      const n=['early','mid','vet'].indexOf(stage);
+      if(n>=0)header.querySelector('strong').insertAdjacentHTML('afterend',
+        '<span class="gt-stages" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i===n?'now':i<n?'past':'')+'"></i>').join('')+'</span>');
+    }
     card.prepend(header);
     const tag=card.querySelector(":scope > .back-tag");
-    if(step==='fork' && tag?.textContent.includes('🔀'))tag.hidden=true;
+    if(tag && (step==='cross'||(step==='fork' && tag.textContent.includes('🔀'))))tag.hidden=true;
     if(!back && ["fk:t","fk:g"].includes(S.wk?.ev) && S.phase==="wkEvent" && tag)tag.style.display="none";
     const buttons=[...card.querySelectorAll('button.choice')].filter(b=>b.querySelector('.fork-gl'));
     if(buttons.length===2 && buttons[0].parentElement===buttons[1].parentElement){

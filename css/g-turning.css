@@ -46,3 +46,12 @@
 [data-gt-step=gone] .gt-place{--veil:#442557;--accent:#ffe0a3}
 [data-gt-step=gone] .gt-emblem{transform:rotate(-5deg)}
 @media(prefers-reduced-motion:no-preference){.gt-emblem{animation:gt-arrive .32s ease-out}}
+.gt-stages{display:flex;gap:5px;margin-top:9px}
+.gt-stages i{width:18px;height:5px;border-radius:6px;background:#ffffff4a}
+.gt-stages .past{background:white}
+.gt-stages .now{background:var(--accent);width:32px}
+.gs-ready:has(#play .gt-farewell)>.gs-view,#play .gt-farewell>.ic{display:none}
+#play .rd-banner.gt-place{isolation:isolate;position:relative;overflow:hidden;text-shadow:0 1px 3px #12263c}
+#play .rd-banner.gt-place:after{background:linear-gradient(105deg,#122444ed,#153444b5)}
+#play .rd-banner.gt-place>div:not(.gw-world){max-width:none}
+#play .rd-banner.gt-place>.gw-world{min-width:680px}
