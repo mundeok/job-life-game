@@ -132,6 +132,7 @@ wkPickEvent = (f => function () {
 | `jobbal.js` | 튀는 직업의 최고 단계 달성률 고르게: 쌓이는 성과에 직업별 배율 `JOB_PERF_MUL` | forkinfo.js 뒤. `wkApply` |
 | `forks2.js` | 7개 직업(의사·아이돌·요리사·과학수사관·소방관·웹툰 작가·창업가) 초년·중년·베테랑 갈림길(`F2`), 고른 길이 돌아오는 장면, 고르지 않은 길이 동료 모습으로 돌아오는 장면, 계획 화면 "🔀 내가 고른 길", 베테랑 선택에 따라 은퇴 장면 한 줄. 어릴 적 경험 기회(xpback.js)를 모든 직업으로 | forks.js 뒤. `wkPickEvent` `wkEventDef` `wkChoose` `renderGame` `PHASES.rtIntro` |
 | `forks3.js` | 8개 직업(크리에이터·경찰·수의사·간호사·제빵사·배우·디자이너·생명과학자) 갈림길 자료를 `F2`에 더함(틀·진행은 forks2.js 그대로) | forks2.js 뒤, forkinfo.js 앞(`FORK_LIST`가 읽을 때 F2 키로 만들어짐) |
+| `forks4.js` | 8개 직업(조종사·승무원·작곡가·애니메이터·작가·약사·변호사·아나운서) 갈림길 자료를 `F2`에 더함 | forks3.js 뒤, forkinfo.js 앞 |
 | `forks.js` | 중요한 갈림길(보기 2개 + 얻는 것/포기하는 것): 축구 유소년 자리 → 프로 첫 출전, 신인 남기/임대, 베테랑 양보/한 시즌 더, 야구 투수/유격수 → 2군/1군 → 플레잉 코치/한 시즌 더, 교사 발표 기회, 개발자 출시 직전 | retire.js 앞. `dpSeed`(deep3) `PRO`·`proNow`·`proCommon`(deep3pro) `effPreview` `PHASES.wkEvent/proYa` `wkPickEvent` `wkEventDef` `wkChoose` |
 | `bond.js` + `css/bond.css` | 인연 수첩: 사람들의 어른 인생·📮 소식·다시 연락·75살 모임, 수첩 창 | `wkChoose` `wkEndTurn` `yaEndYear` `rtEndTurn` `rtChoose` `rtPlanGo` `startWork` `sidePanel` `lifeSummaryCard` |
 | `retire.js` | 선수(축구·야구·프로게이머) 은퇴 나이와 에이징 커브. 은퇴 확인을 다른 장면보다 먼저 | `wkPickEvent` 맨 바깥(pace.js보다 바깥), `wkEventDef` `wkEndTurn` |
