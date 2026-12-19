@@ -83,6 +83,12 @@
     input.addEventListener('input',update);
     update();
   }
+  const legacy=legacyAlbum;
+  legacyAlbum=function(){
+    const html=legacy.apply(this,arguments);
+    if(html||!Object.values(S?.gMini?.jobs||{}).some(j=>j.memory))return html;
+    return '<div class="card legacy-album"><h3>🖼️ 첫 만점 앨범</h3><div></div></div>';
+  };
   function album(el){
     el.classList.add('gk-album');
     const jobs=S?.wk?.jobs||[];
@@ -94,6 +100,13 @@
       const row=node('div','');
       row.append(node('div',''),node('small','muted',wjob(id).name+'의 기록'),node('div','','일한 기간 '+years+'년'));
       grid.append(row);
+    }
+    // 이름을 짓지 않았거나 두 번째 진로여도 첫 만점 기억은 남긴다.
+    for(const [id,record] of Object.entries(S?.gMini?.jobs||{})){
+      if(!record.memory||!wjob(id))continue;
+      const label=[...el.querySelectorAll('small.muted')].find(x=>x.textContent===wjob(id).name+'의 기록');
+      const text=(label?'':wjob(id).name+' · ')+'첫 만점 · '+record.memory;
+      (label?.parentElement||el).append(node('div','gc-memory','⭐ '+text));
     }
     for(const label of el.querySelectorAll('small.muted')){
       const job=jobs.find(id=>WO[id] && label.textContent===wjob(id).name+'의 기록');

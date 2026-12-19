@@ -144,9 +144,15 @@ wkEndTurn = (f => function () {
 
 ## 5. 미니게임 호출과 결과 전달
 
-지금 구조(mini.js): 직업 생활 3턴마다(`w.t % 3 === 2`) `wkStartTurn`을 가로채 `S.phase = 'mini'`, `UI.mini = miniNew(직업)`. 결과는 `M.score`(0~3) 하나뿐이고 `ACTIONS.miniEnd`가 `성과 +score×0.5`, `주 능력치 +score`로 반영한다.
+2026-12-20 GPT 18차. `js/mini.js`가 기존처럼 직업 생활 3턴마다(`w.t % 3 === 2`) 한 차례 도전을 연다. `js/g-challenge.js`는 두 진입 화면에서 `g-practice.js` 다음에 불러온다.
 
-**GPT가 새 미니게임을 만들 때의 약속**: 미니게임은 "점수 0~3을 돌려주는 독립 화면"으로 만들고, 게임 상태(`S`)는 직접 바꾸지 않는다. 반영은 기존 `miniEnd`가 한다.
+- 정식 도전은 기존 미니게임과 해당 직업의 추가 체험 중 하나를 선택한다. 추가 체험은 `window.gPractice.info(job)`로 이름과 안내를 얻고 `window.gPractice.play(job, complete)`로 시작한다. `ACTIONS.gChallenge`가 마지막 점수만 전달한다. 일터의 `gPractice` 버튼은 보상 없는 자유 연습이다.
+- 미니게임은 게임 상태를 직접 고치지 않고 0~3점을 `UI.mini.score`에 넣은 뒤 `miniFinish()`를 한 번 부른다. 이때 `wkApply`에 성과 0.5 × 별 수, 주 능력치 1 × 별 수를 전달하고 실제 차이를 표시한다. `ACTIONS.miniEnd`에서는 중복 지급 없이 새 턴의 보고서에 기록한다. 건너뛰기와 0점에는 보상이나 감점이 없다.
+- `S.gMini.jobs[직업ID]`는 이번 판의 누적 숙련도 `stars`, 첫 만점 여부 `perfect`, 고른 특별 사건 한 줄 `memory`를 보관한다. 결과 화면이 열려 있는 동안만 `S.gMini.pending`에 턴·직업·점수·실제 증감·첫 만점·칭호 획득 여부가 남는다. 재접속하면 같은 결과를 보여 준다. 예전 저장에 이 필드가 없어도 된다.
+- 각 직업의 첫 만점에는 결과창에 두 가지 선택이 나온다. 첫 보기는 행복, 둘째 보기는 인간관계에 2점의 기본 보너스를 준다. 실제 증가는 기존 `addLife` 규칙을 따른다. 선택은 일지와 은퇴 앨범에 남는다. 일반 직업 50개와 회사원·두 번째 진로 8개에 각각 이야기와 칭호가 있다. 한 판에서 같은 직업으로 누적 별 6개(프로게이머 3개)를 모으면 `gMini_직업ID` 칭호가 생긴다. `titleChecks`와 기존 엔딩의 도감 저장을 쓴다.
+- `node tests/challenge.cjs`로 점수별 보상, 새로고침과 중복 지급, 첫 만점 선택, 이직, 칭호와 앨범을 확인한다. `node tests/practice.cjs`는 10개 자유 연습의 3라운드와 다시 하기가 저장에 영향을 주지 않는지 확인한다.
+
+새 미니게임 연결 예시
 
 ```js
 // js/g-mini-cook.js — 예: 요리사 전용 새 미니게임 'g_cook'
@@ -164,7 +170,7 @@ PHASES.mini = (f => function () {
 })(PHASES.mini);
 ACTIONS.gCut = function () {
   const M = UI.mini; M.cuts++; if (Math.random() < 0.7) M.score++;
-  if (M.cuts >= 3) return miniFinish();   // 점수 0~3 확정 → 결과 화면 → miniEnd가 반영
+  if (M.cuts >= 3) return miniFinish();   // 점수 0~3 확정 → 실제 보상 저장 → 결과 화면 → miniEnd로 다음 장면
   refreshPlay();
 };
 ```

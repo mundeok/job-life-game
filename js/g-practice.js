@@ -23,8 +23,8 @@
       const job=id==='athlete' && S.flags?.sportBaseball?'baseball':id;
       if(phase==='wkEvent' && !/^(wk_job$|pro:|fk:[bv])/.test(S.wk?.ev))return html;
       if(!games[job] || !html || S.wk?.paused || (job==='athlete' && (!S.flags?.sportSoccer || S.flags?.sportBaseball || S.pro?.retired)))return html;
-      const [name,hint]=games[job];
-      const invite=`<div class="gp-invite"><div><b>${name}</b><small>${hint}</small></div><button type="button" class="btn small" data-a="gPractice" data-v="${job}">체험하기</button></div>`;
+      const [name]=games[job];
+      const invite=`<div class="gp-invite"><div><b>${name}</b><small>보상은 ‘오늘의 순간’에서 받아요.</small></div><button type="button" class="btn small" data-a="gPractice" data-v="${job}">자유 연습</button></div>`;
       return phase==='wkPlan' && html.includes('</h2>')?html.replace('</h2>','</h2>'+invite):html+invite;
     };
   }
@@ -49,7 +49,12 @@
     const code=[0,1,2,3].map(i=>n&(1<<i)?'꺾임':'일자').join(', ');
     return `<svg viewBox="0 0 60 108" role="img" aria-label="위에서부터 ${code}"><path fill="currentColor" d="M7 48Q-2 4 29 3Q62 0 53 45L47 75H13Z M13 80H47V88Q47 105 30 105T13 88Z"/>${pattern}<path stroke="#fff6d9" stroke-width="4" d="M19 88h22M24 95h12"/></svg>`;
   }
-  function open(job){
+  // 자유 연습은 독립적으로 끝난다. 정식 도전일 때만 점수 하나를 전달한다.
+  window.gPractice={
+    info(job){return games[job]?.slice(0,2)},
+    play(job,complete){if(games[job]&&!document.querySelector('.gp-modal'))open(job,complete)}
+  };
+  function open(job,complete){
     const [name,,unit,help]=games[job];
     const dialog=document.createElement('dialog');
     dialog.className='gp-modal gp-'+job;
@@ -185,7 +190,8 @@
     function draw(){
       stop();busy=false;
       const done=round===3;
-      dialog.innerHTML=`<header><b>${name}</b>${button('gpExit','닫기')}</header>
+      if(done&&complete){dialog.close();cleanup();return}
+      dialog.innerHTML=`<header><b>${complete?'도전':'연습'} · ${name}</b>${button('gpExit',complete?'나가기':'닫기')}</header>
         ${done?`<section class="gp-end"><strong>${score} ${unit}</strong><p>${score===3?'세 번 모두 성공했어요!':['골키퍼가 움직인 직후 빈 곳을 노려 봐요.','밑창의 꺾인 줄이 몇 번째인지 살펴봐요.','주문표에서 체크된 재료 다음을 살펴봐요.'][['athlete','profiler','chef'].indexOf(job)]||help}</p>
         ${button('gpExit','인생으로 돌아가기')}${button('gpReplay','다시 도전')}</section>`:
         `<div class="gp-progress">도전 ${round+1} / 3 <b>${score} ${unit}</b></div><p>${help}</p>
@@ -207,6 +213,7 @@
       const note=dialog.querySelector('.gp-note');
       note.textContent=msg;
       dialog.querySelector('.gp-progress b').textContent=score+' '+unit;
+      if(round===2&&complete)complete(score);
       timer=setTimeout(()=>{round++;draw()},ok?1050:1800);
     }
     function handle(e){
