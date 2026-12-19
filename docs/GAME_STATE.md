@@ -104,6 +104,7 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `wk.jrMore` `wk.jrStop` `wk.jrSaid` | jobretire.js | 60살 뒤 더 일한 턴 수, 스스로 은퇴함, 정년 안내 한 번 |
 | `rt.base` `rt.step` | life.js `startRetire` | 은퇴한 나이와 은퇴 뒤 한 턴의 햇수(은퇴 나이~81살을 8턴으로, 60살이면 3) · `rtAgeAt(t)` |
 | `wp[직업].bigDone` | workplace.js | 해외 빅리그 제안을 이미 받음(옮겼든 남았든) |
+| `works[직업].rec.n` | works.js | 대표 5개 밖 직업의 쌓인 기록(`WO[직업].rec` 단위, 2026-12-19) |
 
 ## 2-1. 빠른 진행 (fastplay.js, 2026-12-18)
 

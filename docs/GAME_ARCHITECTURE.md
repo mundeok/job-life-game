@@ -121,6 +121,7 @@ wkPickEvent = (f => function () {
 | `gradday.js` `sportsday.js` `election.js` `festa.js` `deskmate.js` | 졸업식·운동회·선거·학예회·첫 짝꿍 | `pickEvent` |
 | `backlog.js` | 📌 돌아온 장면 모으기 `S.backs` | `renderGame` 뒤 |
 | `workplace.js` `xpback.js` `latedream.js` `slump.js` `works.js` `era.js` `crossroads.js` | 일터·경험 재활용·뒤늦은 꿈·슬럼프·대표작 앨범·시대 변화·갈림길 | `wkPickEvent` 등 |
+| `jobplace1.js` ~ `jobplace5.js` | 나머지 45개 직업의 일터(`wpRegister`, `WP_ASK`)·대표작(`WO`)·경험 장면(`xpRegister`) 자료만 | works.js 뒤 |
 | `pace-base.js` | 평소 장면 고르기 함수를 `WK_PICK_ORDINARY`로 붙잡아 둠 | polish.js 바로 뒤 |
 | `balance.js` | 밸런스 손보기(📌 보너스 상한 등) | `rtEndTurn` 등 |
 | `pace.js` | 이야기 감독: 큰 장면 다음 턴은 평범한 해(가족·집·옛 친구 먼저, `PACE_LIFE`) | `wkPickEvent` 맨 바깥 |

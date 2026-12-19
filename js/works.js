@@ -63,7 +63,7 @@ wkChoose = (f => function (i) {
     const O = WO[w.job], first = !woCur();
     const c0 = woCur() || (woS()[w.job] = { name: n, list: [], rec: {}, lastT: w.t });
     c0.list.push({ n, age: wkAge() }); c0.lastT = w.t;
-    c.msg = first ? (w.job === 'athlete' ? `경기장 전광판에 「${n}」이라는 별명이 떴다. 관중석에서 아이들이 따라 외쳤다.` : `「${n}」. 이름을 붙이니 내 일이 더 소중해졌다.`) : `새 작품 「${n}」이(가) 세상에 나왔다.`;
+    c.msg = first ? (w.job === 'athlete' ? `경기장 전광판에 「${n}」이라는 별명이 떴다. 관중석에서 아이들이 따라 외쳤다.` : O.what === '나의 별명' ? `동료와 팬들이 나를 「${n}」(이)라고 부르기 시작했다.` : `「${n}」. 이름을 붙이니 내 일이 더 소중해졌다.`) : O.out ? O.out.replace('%', n) : `새 작품 「${n}」이(가) 세상에 나왔다.`;
     S.log.push({ age: wkAge(), t: `${O.icon} ${O.what}${first ? '' : ' 하나 더'}: 「${n}」` });
     if (typeof portAdd === 'function') portAdd(`${O.icon} 「${n}」`);
     if (first) (S.shine = S.shine || []).push({ age: wkAge(), icon: O.icon, t: `${O.what} 「${n}」` });
@@ -84,6 +84,9 @@ function woRecAdd(jid, yrs) {
   else if (jid === 'teacher') { R.students = (R.students || 0) + 24 * yrs; R.classes = (R.classes || 0) + yrs; }
   else if (jid === 'gamedev') R.down = (R.down || 0) + Math.round(yrs * (5000 + st.inquiry * 300) * (0.5 + r()));
   else if (jid === 'webtoon') { R.eps = (R.eps || 0) + 45 * yrs; R.readers = (R.readers || 0) + Math.round(yrs * (2000 + st.creative * 150) * (0.5 + r())); }
+  else if (WO[jid] && WO[jid].rec) { // 나머지 직업(jobplace*.js): rec = [보여 줄 말, 단위, 한 해 기본값, 능력치]
+    const [, , base, sk] = WO[jid].rec; R.n = (R.n || 0) + Math.round(yrs * base * (0.7 + (st[sk || wjob(jid).main] || 40) / 150) * (0.85 + r() * 0.3));
+  }
 }
 wkEndTurn = (f => function () {
   const w = S.wk; if (w && !w.paused) woRecAdd(w.job, wkYrs());
@@ -98,6 +101,8 @@ function woRecLine(jid) {
   if (jid === 'teacher') return `${names} · 맡은 반 ${n2(R.classes)}개, 가르친 학생 약 ${n2(R.students)}명`;
   if (jid === 'gamedev') return `만든 게임 ${names} · 내려받은 수 약 ${n2(R.down)}번`;
   if (jid === 'webtoon') return `연재작 ${names} · ${n2(R.eps)}화 · 독자 약 ${n2(R.readers)}명`;
+  const O = WO[jid];
+  if (O && O.rec) { const [lab, unit] = O.rec; return `${O.what} ${names} · ${lab} 약 ${n2(R.n)}${unit}`; }
   return names;
 }
 

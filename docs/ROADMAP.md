@@ -19,7 +19,7 @@ GPT 쪽 "앞으로의 개발 순서"(특별 엔딩 → 초희귀 사건 → 라�
 | 실패 뒤 역전 엔딩 150 · 뒤늦게 이룬 꿈 200 · 숨은 엔딩 14 · 칭호 + 획득 알림 | ✅ | comeback.js, latedream.js, growth.js, titlepop.js |
 | 직업 미니게임 5종 (3턴마다, 50개 직업이 나눠 씀) | ✅ | mini.js |
 | 인생 2막 · 마지막 출근 날 · "내가 세상에 남긴 것들" 앨범 | ✅ | retire2.js, lastday.js, works.js |
-| 같은 직업 다른 일터 · 대표작 이름 짓기 · 경험 재활용 | 🟡 일터·대표작은 대표 직업 5개, 경험 재활용은 모든 직업(공통 장면) | workplace.js, works.js, xpback.js |
+| 같은 직업 다른 일터 · 대표작 이름 짓기 · 경험 재활용 | ✅ 모든 직업(2026-12-19, 직업마다 일터 3곳·대표작·경험 장면) | workplace.js, works.js, xpback.js, jobplace1~5.js |
 | 꿈 이야기 장면 (성장기) | ✅ 50개 직업 (축구·웹툰·요리는 더 깊게) | deep3.js, dream2.js |
 | 슬럼프·두 번째 전성기 · 시대 변화 · 인생 중반 갈림길 | ✅ (대표 5개는 따로 쓴 글) | slump.js, era.js, crossroads.js |
 | 지역 실제 시설·구단 104곳 · 실제 학교 이름 | ✅ | localjob.js, schools.js |

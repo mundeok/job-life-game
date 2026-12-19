@@ -50,14 +50,16 @@ webtoon|pet|반려동물 이야기를 그려 달래요|어릴 때 돌본 강아�
 `;
 const XP_STAT = { ball: 'body', make: 'body', plant: 'inquiry', sci: 'inquiry', book: 'inquiry', code: 'detail', draw: 'creative', music: 'creative', cook: 'creative', video: 'creative', help: 'care', talk: 'lead', lead: 'lead', write: 'creative', money: 'detail', tidy: 'detail', game: 'inquiry', pet: 'care', trip: 'lead' };
 const XP = {};
-XP_SRC.trim().split('\n').forEach(line => {
+// 2026-12-19: 나머지 직업도 js/jobplace*.js에서 같은 한 줄 글로 더한다(xpRegister).
+function xpRegister(src) { src.trim().split('\n').forEach(line => {
   const [jid, hb, title, a, b] = line.split('|');
   const [at, am] = a.split('~'), [bt, bm] = b.split('~');
   (XP[jid] = XP[jid] || {})[hb] = { title, choices: [
     { t: at, msg: am, e: { perf: 2, st: { [XP_STAT[hb] || 'creative']: 3 } } },
     { t: bt, msg: bm, e: { st: { care: 1, [XP_STAT[hb] || 'creative']: 1 }, life: { social: 3, happy: 2 } } },
   ] };
-});
+}); }
+xpRegister(XP_SRC);
 function xpS() { return S.xp || (S.xp = { got: [], lastT: -9 }); }
 function xpHobby(hid) { return (typeof HOBBIES !== 'undefined' ? HOBBIES : []).find(h => h.id === hid); }
 function xpCands(jid) {

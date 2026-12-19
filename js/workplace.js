@@ -104,13 +104,19 @@ function wpParseE(s) {
 }
 function wpParseKV(s) { const o = {}; String(s || '').split(',').filter(Boolean).forEach(p => { const [k, v] = p.split(':'); o[k] = +v; }); return o; }
 const WP = {};
-for (const key in WP_SRC) {
-  const jid = key.replace(/\d+$/, ''), [head, ev1, ev2] = WP_SRC[key];
-  const [icon, name, desc, clues, pay, st, life, perf, hard] = head.split('|');
-  const [lo, hi] = pay.split('-').map(Number);
-  const ev = [ev1, ev2].map(s => { const [title, ...cs] = s.split('~'); return { title, choices: cs.map(c => { const [t, msg, e] = c.split('^'); return { t, msg, e: wpParseE(e) }; }) }; });
-  (WP[jid] = WP[jid] || []).push({ icon, name, desc, clues: clues.split('~'), lo, hi: hi || lo, st: wpParseKV(st), life: wpParseKV(life), perf: +perf || 0, hard, ev, cost: name.includes('창업') ? 30000000 : 0, later: name.includes('빅리그') });
+// 2026-12-19: 나머지 직업도 js/jobplace*.js에서 같은 글 형식으로 넣는다(wpRegister). 머리 줄 10번째 칸이 있으면 처음 드는 돈(만 원).
+// opt.perf: 해마다 더하는 성과 배율. 2026-12-19 나머지 직업은 0(넣었더니 최고 단계가 봇 27% → 63%로 뛰어서, 일터 장면의 성과만 남김).
+function wpRegister(src, opt) {
+  for (const key in src) {
+    const jid = key.replace(/\d+$/, ''), [head, ev1, ev2] = src[key];
+    const [icon, name, desc, clues, pay, st, life, perf, hard, cost] = head.split('|');
+    const [lo, hi] = pay.split('-').map(Number);
+    const ev = [ev1, ev2].map(s => { const [title, ...cs] = s.split('~'); return { title, choices: cs.map(c => { const [t, msg, e] = c.split('^'); return { t, msg, e: wpParseE(e) }; }) }; });
+    (WP[jid] = WP[jid] || []).push({ icon, name, desc, clues: clues.split('~'), lo, hi: hi || lo, st: wpParseKV(st), life: wpParseKV(life), perf: (+perf || 0) * (opt && opt.perf != null ? opt.perf : 1), hard, ev, cost: cost ? +cost * 10000 : name.includes('창업') ? 30000000 : 0, later: name.includes('빅리그') });
+  }
 }
+wpRegister(WP_SRC);
+const WP_ASK = {}; // 직업마다 일터를 묻는 말(jobplace*.js)
 function wpAll() { return S.wp || (S.wp = {}); }
 function wpCur() { const jid = wpJobNow(); return jid && wpAll()[jid] ? wpAll()[jid] : null; }
 function wpJobNow() { return S.wk ? S.wk.job : S.ya && S.ya.job ? S.ya.job : null; }
@@ -122,7 +128,7 @@ function wpNeed() {
   return true;
 }
 function wpBat(t) { const c = String(t).charCodeAt(String(t).length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; }
-function wpWord(jid) { return jid === 'athlete' ? '어느 구단에서 뛸까요?' : jid === 'teacher' ? '어느 학교에서 가르칠까요?' : jid === 'chef' ? '어느 주방에서 일할까요?' : jid === 'webtoon' ? '어디에서 연재할까요?' : '어디에서 게임을 만들까요?'; }
+function wpWord(jid) { if (WP_ASK[jid]) return WP_ASK[jid]; return jid === 'athlete' ? '어느 구단에서 뛸까요?' : jid === 'teacher' ? '어느 학교에서 가르칠까요?' : jid === 'chef' ? '어느 주방에서 일할까요?' : jid === 'webtoon' ? '어디에서 연재할까요?' : jid === 'gamedev' ? '어디에서 게임을 만들까요?' : '어디에서 일할까요?'; }
 function wpPickHtml(move) {
   const jid = wpJobNow(), j = wjob(jid), cur = wpCur();
   const big = move === 'big';
@@ -141,7 +147,7 @@ function wpSet(jid, k, how) {
   if (p.cost) { const short = payFrom(p.cost); S.wallet.spent += p.cost - short; if (short) S.wallet.debt += short; }
   S.log.push({ age, t: `${p.icon} ${how}: ${wjob(jid).name} · ${p.name}` });
   if (typeof portAdd === 'function') portAdd(`${p.icon} ${p.name}에서 ${wjob(jid).name}로 일함`);
-  UI.choiceReply = `${p.icon} ${p.name}에서 ${wjob(jid).name}의 하루가 시작됐어요. ${p.hard}${p.cost ? ` (가게를 여는 데 ${won(p.cost)}이 들었어요.)` : ''}`;
+  UI.choiceReply = `${p.icon} ${p.name}에서 ${wjob(jid).name}의 하루가 시작됐어요. ${p.hard}${p.cost ? ` (처음 시작하는 데 ${won(p.cost)}이 들었어요.)` : ''}`;
   if (S.wk && !S.wk.done.includes('wk_offer')) S.wk.done.push('wk_offer'); // 이 직업들은 일터 옮기기로 이직 고민을 대신한다
 }
 ACTIONS.wpPick = v => { const jid = wpJobNow(); if (!jid || wpAll()[jid]) return; wpSet(jid, +v, '일터를 고름'); save(); render(); };
@@ -186,7 +192,8 @@ function wpYear(st, yrs, payBase) {
   for (const s in p.st) if (Math.random() < 0.6) addStat(s, p.st[s]);
   for (const k in p.life) addLife(k, p.life[k]);
   if (p.perf && S.wk) S.wk.perf += p.perf * (yrs === 1 ? 0.6 : 1);
-  const money = extra ? ` ${p.lo === p.hi ? (extra > 0 ? `${p.name}이라 월급이 ${won(extra)} 더 많았다.` : `${p.name}이라 월급이 ${won(-extra)} 적었다.`) : (extra > 0 ? `장사가 잘돼 ${won(extra)}을 더 벌었다.` : `벌이가 적어 ${won(-extra)}이 모자랐다.`)}` : '';
+  const pn = p.name.replace(/\s*\(.*\)$/, ''), ira = wpBat(pn) ? '이라' : '라';
+  const money = extra ? ` ${p.lo === p.hi ? (extra > 0 ? `${pn}${ira} 월급이 ${won(extra)} 더 많았다.` : `${pn}${ira} 월급이 ${won(-extra)} 적었다.`) : (extra > 0 ? `장사가 잘돼 ${won(extra)}을 더 벌었다.` : `벌이가 적어 ${won(-extra)}이 모자랐다.`)}` : '';
   if (Math.random() < 0.5 || money) st.push(`${p.icon} ${p.hard}${money}`);
 }
 wkEndTurn = (f => function () {
