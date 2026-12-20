@@ -77,6 +77,8 @@ function pageStep(cfg) {
     R.key = [S.phase, S.turn, S.ya && S.ya.t, S.wk && S.wk.t, S.rt && S.rt.t, R.ev].join('|');
   }
   if (!S) R.key = 'setup|' + (UI.setup ? UI.setup.step : '') + '|' + UI.screen;
+  // --path work|uni|college|training: 스무 살 길을 고정(2026-12-20 workroute.js 시험)
+  if (cfg.path && S && S.phase === 'yaPath') { const b = document.querySelector(`[data-a="yaPath"][data-v="${cfg.path}"]`); if (b) { b.click(); return Object.assign(R, { did: 'yaPath' }); } }
   // 갈림길 시험(forks.js): --forkpick 0|1 이면 갈림길·그 돌아온 장면에서 그 번호를 고른다. --sport soccer|baseball 로 종목 고정
   if (S) {
     const pend = S.pro && S.pro.pend && S.pro.pend.id;
@@ -219,7 +221,7 @@ async function playOne(browser, idx, job) {
   let lastKey = '', lastText = '', same = 0, lastPop = '';
   for (let i = 0; i < MAX_STEPS; i++) {
     let r;
-    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, noHold: NOHOLD, holdStop: args.includes('--holdstop'), shotFork: !!opt('shotfork', ''), forkPick: opt('forkpick', ''), sport: opt('sport', ''), keepOnly: opt('keeponly', ''), male: args.includes('--male'), boost: args.includes('--boost') }); }
+    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, noHold: NOHOLD, holdStop: args.includes('--holdstop'), shotFork: !!opt('shotfork', ''), forkPick: opt('forkpick', ''), sport: opt('sport', ''), keepOnly: opt('keeponly', ''), male: args.includes('--male'), boost: args.includes('--boost'), path: opt('path', '') }); }
     catch (e) { errors.push('step: ' + String(e.message).slice(0, 160)); await page.clock.runFor(1500); continue; }
     if (SWITCH && G.steps === SWITCH) { G.switched = await page.evaluate(() => S && S.phase + '|' + (typeof lifeStage === 'function' ? lifeStage(S) : '')); await page.goto(URL_NOW); await page.clock.runFor(500); }
     G.steps++; G.cnt = G.cnt || {}; G.cnt[r.phase + ':' + r.did] = (G.cnt[r.phase + ':' + r.did] || 0) + 1; (G.dids = G.dids || []).push(r.phase + ':' + r.did); if (G.dids.length > 60) G.dids.shift();
