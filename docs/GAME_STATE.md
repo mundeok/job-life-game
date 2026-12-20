@@ -250,3 +250,6 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `…Cache` (`pkCache`, `slCache` …) | 고른 순간 장면을 잠깐 붙잡아 두는 값 |
 
 새로고침하면 `UI`는 사라진다. 그래도 게임이 이어지도록, **꼭 기억해야 하는 진행은 `S`에** 둔다.
+
+## 2026-12-20 추가
+- `S.kfGrade` (kidfix.js): 예전 저장의 학년 글(운동회 4·5학년 → 3·4학년, 회장 선거 5학년 → 4학년)을 한 번 고쳤다는 표시. 고교 진학 선택 보완은 새 상태 없이 `S.seen.highSchoolPick`·`S.schoolIn.h`만 본다.

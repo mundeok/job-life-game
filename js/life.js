@@ -206,7 +206,7 @@ function wkSetJob(id, first) {
   w.since = wkAge();
   if (id !== 'office' && job(id)) discover(id);
 }
-function wkTitle() { const w = S.wk, jn = wjob(w.job).name, lv = w.paused ? '육아 중' : wkLevelName(); return lv === jn ? jn : `${jn} · ${lv}`; }
+function wkTitle() { const w = S.wk, jn = (wjob(w.job) || {}).name || '일하는 중', lv = w.paused ? '육아 중' : wkLevelName(); return lv === jn ? jn : `${jn} · ${lv}`; }
 function wkNextName() { const w = S.wk, lv = WK_LEVELS[w.job] || WK_LEVELS.office; return lv[Math.min(3, w.level + 1)]; }
 function wkLevelName() { const w = S.wk; return (WK_LEVELS[w.job] || WK_LEVELS.office)[w.level]; }
 function wkStartTurn() {

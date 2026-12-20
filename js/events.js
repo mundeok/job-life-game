@@ -81,8 +81,8 @@ const EVENTS = [
     cond: s => s.age >= 9,
     choices: [
       { t: '먼저 사과한다', e: { friend: 8, st: { care: 2 }, life: { social: 2 }, flag: 'fightOk' }, msg: '먼저 말을 거니 {friend}도 미안하다고 했어요.' },
-      { t: '시간이 지나길 기다린다', e: { friend: -6, flag: 'fightWait' }, msg: '조금 어색한 날이 이어졌어요.' },
-      { t: '다른 친구에게 고민을 털어놓는다', e: { friend: -2, life: { happy: 2 } }, msg: '이야기하니 마음이 조금 풀렸어요.' },
+      { t: '시간이 지나길 기다린다', e: { friend: -4, flag: 'fightWait', life: { happy: 1 } }, msg: '며칠 어색했지만, 화가 가라앉으니 내가 한 말도 돌아보게 됐어요.' },
+      { t: '다른 친구에게 고민을 털어놓는다', e: { friend: -2, life: { happy: 2, social: 2 } }, msg: '그 친구가 "너희 둘 다 속상했겠다." 하며 끝까지 들어 줬어요.' },
     ] },
   { id: 'reconcile', icon: '🤝', title: '{friend}가 먼저 말을 걸어 왔어요', w: 20,
     cond: s => s.flags.fightWait,
@@ -93,7 +93,7 @@ const EVENTS = [
     cond: s => s.age >= 10 && s.age <= 13,
     choices: [
       { t: '편지를 써서 준다', e: { st: { care: 2 }, friend: 5, flag: 'letter' }, msg: '편지에 주소를 적어 줬어요. 나중에 다시 만날 수도 있어요.' },
-      { t: '아쉽지만 인사만 한다', e: { life: { happy: -2 } }, msg: '마음이 조금 허전했어요.' },
+      { t: '마지막 날 둘이서 학교를 한 바퀴 걷는다', e: { friend: 4, life: { happy: 2 } }, msg: '자주 놀던 운동장 구석, 매점 앞… 추억을 하나씩 짚으며 걸었어요.' },
     ] },
   { id: 'friendDream', icon: '💬', title: '{friend}가 {friendDream}이(가) 되고 싶대요', w: 3,
     cond: s => s.age >= 12,
@@ -156,7 +156,7 @@ const EVENTS = [
     choices: [
       { t: '쉬어 간다', e: { life: { health: 5, happy: 5 } }, msg: '쉬고 나니 다시 힘이 났어요.' },
       { t: '가족이나 선생님과 이야기한다', e: { life: { social: 3, happy: 4 } }, msg: '이야기하니 마음이 가벼워졌어요.' },
-      { t: '억지로라도 계속한다', e: { st: { detail: 2 }, life: { happy: -4 } }, msg: '해내긴 했지만 많이 지쳤어요.' },
+      { t: '할 일을 10분짜리로 잘게 쪼개서 하나만 한다', e: { st: { detail: 2 }, life: { happy: 1 } }, msg: '10분만 하려던 게 30분이 됐어요. 작은 걸 해내니 조금 힘이 났어요.' },
     ] },
   { id: 'injury', icon: '🩹', title: '운동하다가 발목을 다쳤어요', w: 4, once: true,
     cond: s => (s.counts.sport || 0) + (s.counts.run || 0) >= 5,
@@ -176,7 +176,7 @@ const EVENTS = [
     cond: s => s.age >= 11,
     choices: [
       { t: '사용 시간을 정한다', e: { st: { detail: 3 }, life: { health: 2 } }, msg: '시간을 정하니 다른 일을 할 여유가 생겼어요.' },
-      { t: '그냥 계속 본다', e: { life: { happy: 2, health: -4 } }, msg: '눈이 뻑뻑해졌어요.' },
+      { t: '보던 영상 속 만들기를 직접 따라 해 본다', e: { st: { creative: 2 }, life: { happy: 2, health: -2 } }, msg: '종이접기를 따라 하다 보니 폰은 저절로 내려놨어요. 그래도 눈은 좀 뻑뻑했어요.' },
     ] },
   { id: 'sibling', icon: '👶', title: '동생이 태어났어요!', w: 2, once: true,
     cond: s => s.age <= 12,
@@ -227,7 +227,7 @@ const EVENTS = [
     cond: s => s.age >= 15,
     choices: [
       { t: '흥미 검사를 받아 본다', e: { action: 'interestTest' } },
-      { t: '나중에 받는다', e: { life: { happy: 2 } }, msg: '조금 더 스스로 생각해 보기로 했어요.' },
+      { t: '나중에 받는다', e: { st: { creative: 2 }, life: { social: 2 } }, msg: '친구들과 "10년 뒤 서로의 모습"을 그려 줬어요. 친구가 그린 내 모습은 생각도 못 한 직업이었어요.' },
     ] },
   { id: 'aiNews', icon: '📰', title: '뉴스: AI가 일하는 방식을 바꾸고 있대요', w: 3, once: true,
     cond: s => s.age >= 13,
@@ -300,21 +300,21 @@ const EVENTS = [
     choices: [
       { t: '먼저 다가가 학교를 안내해 준다', e: { flag: 'welcomer', st: { care: 3 }, life: { social: 3 } }, msg: '전학생이 고맙다며 웃었어요.' },
       { t: '쉬는 시간에 같이 놀자고 한다', e: { life: { social: 2, happy: 2 } }, msg: '금방 친해졌어요.' },
-      { t: '조금 지켜본다', e: { st: { detail: 1 } }, msg: '며칠 뒤 자연스럽게 인사를 나눴어요.' },
+      { t: '조금 지켜본다', e: { st: { detail: 1, care: 1 } }, msg: '며칠 지켜보니 전학생이 그림을 좋아하는 걸 알았어요. 미술 시간에 내 색연필을 빌려줬어요.' },
     ] },
   { id: 'lostItem', icon: '🔍', title: '아끼던 필통을 잃어버렸어요', w: 2,
     cond: s => s.age <= 13,
     choices: [
       { t: '갔던 곳을 차례대로 다시 가 본다', e: { st: { detail: 3 } }, msg: '음악실 구석에서 찾았어요!' },
       { t: '분실물 보관함에 물어본다', e: { st: { lead: 1 }, life: { social: 1 } }, msg: '누군가 맡겨 둔 필통을 찾았어요.' },
-      { t: '용돈으로 새로 산다', e: { life: { money: -3, happy: 1 } }, msg: '다음부터 이름을 써 두기로 했어요.' },
+      { t: '용돈으로 새로 산다', e: { st: { creative: 1 }, life: { money: -3, happy: 2 } }, msg: '새 필통에 이름 스티커를 꾸며 붙였어요. 이번엔 안 잃어버릴 거예요.' },
     ] },
   // ---------- 초등 고학년 (11~13살) ----------
   { id: 'groupProject', icon: '🧩', title: '모둠 과제에서 한 친구가 아무것도 안 해요', w: 3,
     cond: s => s.age >= 10,
     choices: [
       { t: '잘하는 일을 찾아서 맡긴다', e: { st: { lead: 3, care: 1 } }, msg: '그 친구가 그림을 맡아 멋지게 해냈어요.' },
-      { t: '내가 대신 다 한다', e: { st: { detail: 2 }, life: { happy: -3, health: -1 } }, msg: '과제는 끝났지만 너무 힘들었어요.' },
+      { t: '내가 대신 다 한다', e: { st: { detail: 3, inquiry: 1 }, life: { happy: -2, health: -1 } }, msg: '과제는 내 생각대로 잘 나왔어요. 그래도 다음엔 처음부터 나눠 하자고 말하기로 했어요.' },
       { t: '선생님께 상의한다', e: { life: { social: 1 }, st: { inquiry: 1 } }, msg: '선생님이 역할을 다시 나눠 주셨어요.' },
     ] },
   { id: 'scienceFair', icon: '🧪', title: '과학 탐구 발표회 주제를 정해야 해요', w: 3, max: 2,
@@ -376,7 +376,7 @@ const EVENTS = [
     choices: [
       { t: '진행자에 지원한다', req: s => s.stats.lead >= 30 || s.cards.includes('brave'), reqText: '리더십 30 이상 또는 용기 있는 카드', e: { st: { lead: 4 }, discover: 'creator', flag: 'broadcaster' }, msg: '떨렸지만 목소리가 학교 전체에 울렸어요!' },
       { t: '영상 편집을 맡는다', e: { st: { creative: 3, detail: 1 }, flag: 'broadcaster' }, msg: '내가 편집한 영상이 아침마다 나와요.' },
-      { t: '듣는 쪽이 좋다', e: { life: { happy: 1 } }, msg: '아침 방송을 들으며 하루를 시작해요.' },
+      { t: '아침 방송에 사연을 보낸다', e: { st: { creative: 1 }, life: { happy: 2, social: 1 } }, msg: '내 사연이 읽히자 반 친구들이 "너지?" 하고 돌아봤어요.' },
     ] },
   { id: 'gradVideo', icon: '🎞️', title: '방송부에서 졸업 영상을 맡게 됐어요', w: 20, once: true,
     cond: s => s.flags.broadcaster && (s.age === 13 || s.age === 16 || s.age === 19),
@@ -471,7 +471,7 @@ const EVENTS = [
     cond: s => s.age >= 14 && s.life.health <= 70,
     choices: [
       { t: '잠은 꼭 자고 낮에 집중한다', e: { life: { health: 4 }, st: { detail: 1 } }, msg: '푹 자니 오히려 머리가 잘 돌아갔어요.' },
-      { t: '조금만 더 버틴다', e: { st: { inquiry: 2 }, life: { health: -5, happy: -2 } }, msg: '점수는 올랐지만 몸이 무거웠어요.' },
+      { t: '조금만 더 버틴다', e: { st: { inquiry: 3 }, life: { health: -4, happy: -1 } }, msg: '점수는 조금 올랐지만 다음 날 수업 시간에 꾸벅꾸벅 졸았어요.' },
     ] },
   { id: 'mockInterview', icon: '🎙️', title: '진로 수업에서 모의 면접을 봐요', w: 3, once: true,
     cond: s => s.age >= 14,
@@ -484,7 +484,7 @@ const EVENTS = [
     choices: [
       { t: '공부를 가르쳐 준다', e: { st: { care: 2, inquiry: 2 }, discover: 'teacher' }, msg: '가르치면서 나도 더 잘 알게 됐어요.' },
       { t: '운동을 같이 해 준다', e: { st: { care: 2, body: 2 } }, msg: '후배가 줄넘기 2단 뛰기에 성공했어요.' },
-      { t: '내 공부도 바빠서 다음에 한다', e: { st: { detail: 1 } }, msg: '내 계획부터 지키기로 했어요.' },
+      { t: '도우미 대신 후배들이 볼 공부 방법 안내지를 만든다', e: { st: { detail: 2, care: 1 } }, msg: '"이렇게 공부해 봐" 안내지가 복도 게시판에 붙었어요. 시간은 덜 들고 후배들도 챙겼어요.' },
     ] },
   { id: 'debate', icon: '⚖️', title: '토론 대회 주제: "학교에서 휴대폰을 써도 될까?"', w: 3, once: true,
     cond: s => s.age >= 13,
@@ -504,7 +504,7 @@ const EVENTS = [
     choices: [
       { t: '악기를 맡는다', e: { st: { creative: 3, detail: 1 }, life: { social: 2 } }, msg: '합주가 처음 맞았을 때 소름이 돋았어요.' },
       { t: '공연 기획을 맡는다', e: { st: { lead: 3, detail: 1 } }, msg: '축제 무대 일정을 따냈어요.' },
-      { t: '응원하러만 간다', e: { life: { happy: 2 }, friend: 2 } , msg: '맨 앞에서 크게 박수를 쳤어요.' },
+      { t: '공연 포스터와 영상 찍기를 맡는다', e: { st: { creative: 2 }, life: { happy: 2 }, friend: 2 }, msg: '내가 만든 포스터를 보고 다른 반 친구들까지 공연을 보러 왔어요.' },
     ] },
   { id: 'move', icon: '📦', title: '이사를 가게 됐어요', w: 1, once: true,
     cond: s => s.age >= 9 && s.age <= 15,
@@ -517,7 +517,7 @@ const EVENTS = [
     cond: s => s.age >= 15,
     choices: [
       { t: '부모님 허락을 받고 해 본다', e: { flag: 'firstJob', st: { body: 2, detail: 1 }, life: { money: 15, health: -1 } }, msg: '내 힘으로 번 첫 돈이에요! 일하는 게 쉽지 않다는 것도 알았어요.' },
-      { t: '공부와 운동에 집중한다', e: { st: { inquiry: 1, body: 1 } }, msg: '지금 할 일에 집중하기로 했어요.' },
+      { t: '공부와 운동에 집중한다', e: { st: { inquiry: 2, body: 2 }, life: { health: 1 } }, msg: '주말 아침에 친구와 배드민턴을 치고, 오후엔 밀린 단원을 끝냈어요.' },
     ] },
   { id: 'secondHand', icon: '📲', title: '작아진 옷과 신발을 중고로 팔아 볼까요?', w: 2, once: true,
     cond: s => s.age >= 14,
@@ -650,7 +650,7 @@ const EVENTS = [
   { id: 'dScreen', icon: '📺', title: '보고 싶은 드라마 마지막 회와 수행평가 마감이 같은 날이에요', w: 3, once: true, show: true,
     cond: s => s.age >= 13,
     choices: [
-      { t: '드라마를 보고 밤에 급하게 한다', e: { life: { happy: 3, health: -3 }, st: { detail: -1 } }, msg: '재미있었지만 과제가 엉성해졌어요.' },
+      { t: '드라마를 보고 밤에 급하게 한다', e: { life: { happy: 3, health: -2 }, st: { creative: 1 } }, msg: '마지막 회는 최고였어요! 과제는 서둘렀지만, 드라마 장면을 발표 예시로 넣었더니 친구들이 웃었어요.' },
       { t: '과제를 먼저 끝내고 다음 날 다시 보기로 본다', e: { st: { detail: 3 }, life: { happy: -1 } }, msg: '조금 참았더니 마음 편히 볼 수 있었어요.' },
     ] },
   { id: 'dLeader', icon: '📣', title: '반장과 축구부 주전을 동시에 하기엔 시간이 부족해요', w: 3, once: true, show: true,
@@ -658,7 +658,7 @@ const EVENTS = [
     choices: [
       { t: '반장 일에 집중한다', e: { st: { lead: 4, body: -1 } }, msg: '반 친구들의 이야기를 더 많이 들었어요.' },
       { t: '축구부 주전을 택한다', e: { st: { body: 4, lead: -1 } }, msg: '경기에서 내 자리를 지켰어요.' },
-      { t: '둘 다 해 본다', e: { st: { lead: 2, body: 2 }, life: { health: -5, happy: -2 } }, msg: '둘 다 했지만 너무 지쳤어요.' },
+      { t: '둘 다 해 본다', e: { st: { lead: 2, body: 2, detail: 1 }, life: { health: -3, happy: -1 } }, msg: '수첩에 시간표를 빼곡히 적고 둘 다 해냈어요. 대신 저녁마다 녹초가 됐어요.' },
     ] },
   { id: 'dMoneyGift', icon: '🎁', title: '모아 둔 돈으로 내 게임기를 살까, 동생 생일 선물을 살까?', w: 2, once: true, show: true,
     cond: s => s.age >= 11 && s.wallet.cash >= 40000,
@@ -688,14 +688,14 @@ const EVENTS = [
   { id: 'dAcademy', icon: '🏫', title: '부모님이 학원을 하나 더 다녀 보래요. 대신 좋아하는 활동 시간이 줄어요', w: 3, once: true, show: true,
     cond: s => s.age >= 12,
     choices: [
-      { t: '학원을 다닌다', e: { st: { inquiry: 3, detail: 2 }, life: { happy: -4 } }, msg: '성적은 올랐지만 쉴 틈이 줄었어요.' },
+      { t: '학원을 다닌다', e: { st: { inquiry: 3, detail: 2 }, life: { happy: -3 } }, msg: '모르던 단원이 풀리기 시작했어요. 대신 좋아하던 활동은 주말에만 하게 됐어요.' },
       { t: '지금 활동을 이어 가고 싶다고 말씀드린다', e: { st: { lead: 2 }, dream: 2, life: { happy: 2 } }, msg: '부모님이 내 생각을 들어 주셨어요.' },
     ] },
   { id: 'dSecret', icon: '🤫', title: '{friend}가 비밀을 말해 줬는데, 다른 친구가 꼬치꼬치 물어봐요', w: 2, once: true, show: true,
     cond: s => s.age >= 11,
     choices: [
       { t: '끝까지 비밀을 지킨다', e: { friend: 8, life: { social: -1 } }, msg: '다른 친구는 조금 삐졌지만 {friend}와는 더 가까워졌어요.' },
-      { t: '살짝 힌트만 준다', e: { friend: -8, life: { social: 1 } }, msg: '{friend}가 알게 되어 많이 속상해했어요. 진심으로 사과했어요.' },
+      { t: '{friend}에게 "누가 자꾸 물어봐." 하고 먼저 알려 준다', e: { friend: 4, st: { care: 1 }, life: { social: -1 } }, msg: '{friend}가 "알려 줘서 고마워. 그 친구한테는 내가 직접 말할게." 했어요.' },
     ] },
   { id: 'dPartTime', icon: '🧾', title: '주말 아르바이트를 더 하면 돈이 모이지만, 시험이 다가와요', w: 2, once: true, show: true,
     cond: s => s.age >= 16 && (s.seen.teenJob || 0) > 0,

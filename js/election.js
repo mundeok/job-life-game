@@ -1,4 +1,5 @@
-// 5학년 2학기 학급 회장 선거 → 6학년 1학기 전교 어린이회 선거 (2026-12-16, 선생님 "말씀 없어도 계속")
+// 4학년 2학기 학급 회장 선거 → 6학년 1학기 전교 어린이회 선거 (2026-12-20: 11살 = 4학년에 맞게 고침)
+// 원래: (2026-12-16, 선생님 "말씀 없어도 계속")
 // 11살 2학기(turn 7)는 꼭 나오는 장면이 없던 학기라, 학급 회장 선거와 공약 고르기를 넣는다.
 // 붙든 떨어지든 공약은 남는다: 13살 1학기(turn 10)에 그 공약이 📌로 돌아온다. 평소 이벤트도 그대로 나온다(extra).
 const EL_AT = { 7: 0, 10: 1 };
@@ -31,7 +32,7 @@ function elEvent(stage) {
     id: 'elect_' + stage, icon: stage ? '🗳️' : '📢', w: 1, once: true, must: true, extra: true, el: stage, back: stage === 1,
     cond: () => false,
     get title() {
-      if (stage === 0) return '5학년 2학기 학급 회장 선거예요! 후보 연설에서 어떤 공약을 말할까요?';
+      if (stage === 0) return '4학년 2학기 학급 회장 선거예요! 후보 연설에서 어떤 공약을 말할까요?';
       const E = elS(), p = EL_PLEDGE[E.k || 0];
       return E.win ? `"${p.name}" 덕분에 우리 반이 달라졌다며, 친구들이 전교 어린이회 선거에 나가 보래요` : `떨어졌지만 친구와 함께 해낸 "${p.name}"이(가) 학교에 소문이 났어요. 전교 어린이회 선거가 다가와요`;
     },
@@ -57,7 +58,7 @@ choose = (f => function (i) {
       E.k = c.k; E.win = !!c.win; E.fi = S.cur.friend;
       S.log.push({ age, t: `📢 학급 회장 선거 ${E.win ? '당선' : '도전'}: 공약 "${EL_PLEDGE[c.k].name}"` });
       if (E.win) S.flags.captain = true;
-    } else S.log.push({ age, t: '🗳️ 5학년 때 공약이 전교로 이어졌어요' });
+    } else S.log.push({ age, t: '🗳️ 4학년 때 공약이 전교로 이어졌어요' });
   }
   return f.apply(this, arguments);
 })(choose);
@@ -66,7 +67,7 @@ PHASES.event = (f => function () {
   const ev = S.cur && S.cur.kind === 'event' ? EVENTS.find(e => e.id === S.cur.id) : null;
   if (!ev || ev.el !== 1 || elS().k == null) return h;
   const E = elS(), p = EL_PLEDGE[E.k];
-  return h.replace('🔁 예전에 한 선택이 돌아왔어요', `📌 5학년 때 나는 ${p.icon} "${p.name}"을(를) 공약으로 ${E.win ? '회장이 됐어요' : '선거에 나갔어요'}`);
+  return h.replace('🔁 예전에 한 선택이 돌아왔어요', `📌 4학년 때 나는 ${p.icon} "${p.name}"을(를) 공약으로 ${E.win ? '회장이 됐어요' : '선거에 나갔어요'}`);
 })(PHASES.event);
 // 같은 무렵 반장 선거가 겹치지 않게: 11~13살엔 원래 'election' 이벤트를 빼요.
 (() => { const E = EVENTS.find(x => x.id === 'election'); if (E) { const c = E.cond || (() => true); E.cond = s => (s.age < 11 || s.age > 13) && c(s); } })();
