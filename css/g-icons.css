@@ -6,3 +6,91 @@
 .gi-card.on,.gi-card:focus-visible{border-color:#147661;box-shadow:inset 0 0 0 2px #147661;background:#e7fbef;color:#10392e}
 .gi-card.on:after{content:"✓";position:absolute;right:5px;top:5px;font:bold 15px/21px sans-serif;width:21px;border-radius:50%;color:white;background:#147661;text-align:center}
 @media(hover:hover){.gi-card:hover{border-color:#147661}}
+
+/* 성장 앨범의 직업 표지. 파일을 못 불러와도 아래 도구와 이름은 남는다. */
+.gi-grid:is(.job-list,.choice-grid){
+  display:grid;gap:10px;
+  grid-template-columns:repeat(auto-fill,minmax(min(156px,calc((100% - 10px)/2)),1fr));
+}
+.gi-grid .gi-picture{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:0 4px 9px;min-width:0;overflow:hidden;line-height:1.36;
+  color:#263c36;background:#fffdf8;border:1px solid #d8d2c3;border-radius:15px;
+  box-shadow:0 2px 0 #44371d12;font-size:16px;font-weight:700;letter-spacing:-.02em;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;scroll-margin-bottom:88px;
+}
+.gi-grid .gi-picture .nm{font-size:inherit;line-height:inherit}
+.gi-grid .gi-cover.ic{
+  display:grid;place-items:center;position:relative;isolation:isolate;
+  width:calc(100% + 8px);aspect-ratio:3/2;margin:0 -4px 8px;background:#f5eed9;
+  pointer-events:none;overflow:hidden;
+}
+.gi-cover[data-page="0"]{--gi-src:url('../assets/g-jobs-0.webp')}
+.gi-cover[data-page="1"]{--gi-src:url('../assets/g-jobs-1.webp')}
+.gi-cover[data-page="2"]{--gi-src:url('../assets/g-jobs-2.webp')}
+.gi-cover[data-page="3"]{--gi-src:url('../assets/g-jobs-3.webp')}
+.gi-cover[data-page="4"]{--gi-src:url('../assets/g-jobs-4.webp')}
+.gi-cover::after{
+  content:"";position:absolute;inset:-1.5px;
+  background:var(--gi-src) var(--gi-pos) / 500% 200% no-repeat;
+}
+.gi-grid .gi-picture:is(.on,:focus-visible),.gi-find .choice.on{
+  border-color:#146553;box-shadow:0 0 0 2px #146553;background:#def4e6;color:#124638;
+}
+.gi-grid .gi-picture.on::after{box-shadow:0 0 0 2px white;right:8px;top:8px}
+.gi-grid .gi-picture .tag{
+  top:auto;bottom:4px;left:4px;right:auto;z-index:1;letter-spacing:0;background:#164f46ed;color:white;
+  font-size:12px;line-height:1.6;border-radius:6px;padding:0 5px;
+}
+.gi-grid .gi-picture .tag+.tag{left:auto;right:4px}
+.gi-grid .gi-picture .tag:has(+.tag){background:#fff5d9ed;color:#653c17}
+@media(hover:hover){
+  .gi-grid .gi-picture:hover{border-color:#147661}
+  .gi-grid .gi-picture:hover .gi-cover:after{filter:brightness(1.06)}
+}
+.gi-find{display:flex;align-items:stretch;gap:8px;margin:0 0 14px}
+.gi-find label{
+  position:relative;display:flex;flex:1;align-items:center;min-width:0;gap:6px;
+  padding:0 12px 0 34px;background:white;border-radius:14px;border:1px solid #b8c9bc;
+}
+.gi-find label::before,.gi-find label::after{content:"";position:absolute;left:12px;top:calc(50% - 8px)}
+.gi-find label::before{width:10px;height:10px;border:2px solid #326653;border-radius:50%}
+.gi-find label::after{width:7px;height:2px;background:#326653;transform:translate(10px,13px) rotate(45deg)}
+.gi-find label:focus-within{outline:2px solid #267453}
+.gi-find input{
+  min-width:0;width:100%;height:44px;flex:1;border:none;background:none;padding:0;
+  user-select:text;outline:0;font:inherit;font-size:16px;color:#243f34;
+}
+.gi-find input::placeholder{color:#576b61}
+.gi-find span{color:#36735b;font-size:14px;font-weight:700;white-space:nowrap}
+.gi-find .choice{min-height:44px;padding:6px 12px;font-size:15px;font-weight:600;color:#614823;background:#fff5df;border:1px solid #d8c699}
+.gi-find .choice .ic{display:none}
+.gi-find .choice.on::before{content:"✓ "}
+.gi-empty{font-size:16px;color:#525e56}
+.gi-grid .gi-picture[hidden],.job-types[data-gi-search] .job-type[hidden],.gi-empty[hidden]{display:none}
+.row.gi-next{
+  position:sticky;bottom:8px;z-index:2;flex-wrap:nowrap;gap:8px;
+  padding:8px 8px 8px 14px;border:1px solid #accab8;border-radius:18px;
+  background:#f6fff9;box-shadow:0 2px 16px #13332624;
+}
+.gi-next strong{flex:1;color:#174d39;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+.gi-next .btn{flex:none;padding:10px 24px}
+label[for=capText][data-job]::before{content:attr(data-job);display:block;color:#126250;font-weight:bold}
+.job-types[data-gi-search]+.sheet-actions{z-index:2;gap:6px}
+.job-types[data-gi-search]+.sheet-actions:has(.btn:only-child:disabled){position:static}
+@media(max-width:600px){
+  .job-types[data-gi-search]+.sheet-actions .btn{
+    flex:1 1 auto;padding:9px 6px;min-height:46px;font-size:clamp(14px,4.2vw,17px);
+    line-height:1.35;word-break:keep-all;letter-spacing:-.03em;
+  }
+}
+@media(max-width:480px){
+  .gi-grid:is(.job-list,.choice-grid){gap:8px}
+  .gi-grid .gi-picture{font-size:15px}
+  .gi-find .choice{padding:6px 8px;font-size:14px}
+  .gi-find label{padding-right:8px}
+}
+@media(max-width:350px){
+  .gi-grid .gi-picture{font-size:14px}
+  .gi-find span{position:absolute;clip-path:inset(50%)}
+}
