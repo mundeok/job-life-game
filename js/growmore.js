@@ -91,20 +91,26 @@ const DREAM_ACT = {
   magician: ['카드 마술 하나를 백 번 연습한다', '친구들 앞에서 작은 마술 공연을 한다', '마술 속 과학 원리를 찾아본다'],
   novelist: ['오늘 일을 짧은 이야기로 바꿔 쓴다', '친구와 이어 쓰기 이야기를 만든다', '좋아하는 책의 첫 문장을 모아 공책에 적는다'],
 };
-const DREAM_SCHOOL_RE = /시험|수업|대회|모둠|학교|발표|과제|선생님|반장|숙제|교실|동아리|축제|체육|학기|공부|고사|평가/;
-const NO_DREAM_EV = ['newYear', 'wantItem', 'bankAccount', 'saveLeftover', 'charity', 'goalReached', 'reconcile', 'transfer'];
+// 꿈 보기는 그 장면의 물음에 꿈으로 답할 수 있는 곳에만 붙인다(2026-12-20 선생님: "학원에 다녀야 할까요?"에
+// "동생에게 오늘 배운 것을 설명해 준다"가 붙어 질문과 안 맞음). 장면마다 [보기 글, 결과 글], {d} = 꿈 직업 이름.
+// 전에는 아무 장면에나 60% 확률로 붙었다(DREAM_ACT의 일반 행동). 이제 아래 장면에서만, 늘 같은 글로.
+const DREAM_FIT = {
+  bestFriend: ['{friend}에게 내 꿈 {d} 이야기를 하고, 둘이서 {d} 놀이를 해 본다', '{friend}도 내 꿈 놀이가 재밌대요. 단짝끼리 비밀 계획이 하나 생겼어요.'],
+  contest: ['내 꿈 {d}과(와) 이어진 대회를 찾아 나간다', '꿈과 이어진 대회라 준비하는 시간도 즐거웠어요.'],
+  scienceFair: ['세 주제 대신 내 꿈 {d}과(와) 이어진 실험 주제를 새로 정한다', '꿈과 이어진 주제라 자료를 찾는 손이 빨라졌어요.'],
+  fieldTrip: ['{d}이(가) 일하는 곳을 체험 학습 장소로 제안한다', '친구들도 "거기 재밌겠다!" 하며 손을 들어 줬어요.'],
+  onlineClass: ['{d}과(와) 이어진 강의를 골라 끝까지 듣는다', '꿈과 이어진 강의라 다음 화가 기다려졌어요.'],
+  aiNews: ['AI가 {d}의 일을 어떻게 바꿀지 찾아본다', 'AI가 돕는 일과 사람이 꼭 해야 하는 일이 보였어요.'],
+  inventNews: ['발명품을 {d}의 일에도 쓸 수 있게 바꿔 본다', '꿈과 발명이 하나로 이어졌어요.'],
+  hsSciRE: ['내 꿈 {d}과(와) 이어진 연구 주제를 정한다', '1년 동안 할 연구가 꿈 공책의 첫 장이 됐어요.'],
+  mentoring: ['후배들에게 내 꿈 {d} 이야기와 준비한 것을 들려준다', '후배들이 눈을 반짝이며 질문을 쏟아냈어요.'],
+};
 function dreamChoiceFor(ev) {
   if (!S || !S.dream || !DREAM_ACT[S.dream] || ageOf(S.turn) < 11 || !ev || !ev.choices || ev.choices.length >= 4) return null;
-  if (ev.must || NO_DREAM_EV.includes(ev.id) || (ev.id && /^(d|cb|t)[A-Z]/.test(ev.id))) return null;
-  // 친구가 고민을 말하는 이야기·돌아오는 이야기에는 내 꿈 행동이 끼어들지 않게(2026-11-25)
-  if (ev.talk || ev.back || /고민|속상|울|힘들어|걱정/.test(ev.title || '')) return null;
-  // 같은 학기·같은 이벤트면 늘 같은 결과가 되도록(고른 뒤에도 같은 선택지)
-  const key = `${S.turn}:${ev.id || ev.title}`; let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  if (h % 100 >= 60) return null;
-  const j = job(S.dream), A = DREAM_ACT[S.dream], t = ev.title || '';
-  const k = /\{friend\}/.test(t) ? 1 : DREAM_SCHOOL_RE.test(t) ? 2 : 0;
-  const st = {}; st[j.main] = 2;
-  return { t: `${A[k]}`, e: { st, dream: 2, life: { happy: 1 } }, msg: `🎯 ${j.name}의 꿈을 떠올리며 ${A[k].replace(/한다$/, '했다').replace(/든다$/, '들었다').replace(/린다$/, '렸다').replace(/는다$/, '었다').replace(/준다$/, '줬다').replace(/쓴다$/, '썼다').replace(/본다$/, '봤다')}`, unlock: `🎯 꿈 ${j.name}`, dreamAct: true };
+  const f = DREAM_FIT[ev.id]; if (!f) return null;
+  const j = job(S.dream), st = {}; st[j.main] = 2;
+  const d = x => x.split('{d}').join(j.name);
+  return { t: d(f[0]), e: { st, dream: 2, life: { happy: 1 } }, msg: `🎯 ${d(f[1])}`, unlock: `🎯 꿈 ${j.name}`, dreamAct: true };
 }
 const _curEvent = curEvent;
 curEvent = function () {
