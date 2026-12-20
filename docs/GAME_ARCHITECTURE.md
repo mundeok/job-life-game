@@ -142,6 +142,7 @@ wkPickEvent = (f => function () {
 | `wonames.js` | 지은 대표작 이름을 뒤 장면 제목 아래 한 줄로 다시 보여 줌(직업 생활 3곳까지·마지막 출근 날·75살) | forks8.js 뒤. `wkEventDef` `PHASES.rtIntro` `PHASES.rtLast` |
 | `forklink.js` | 초년 갈림길이 고른 일터를 이어받음(`FL_MAP`, 드론 `F2.drone.eBy`), 가게·회사를 연 뒤 사장 장면과 흥망 이야기(`FL_BIZ`, `fl:b1`·`fl:b2`) | wonames.js 뒤, retire.js 앞. `f2Def` `f2Role` `wkPickEvent` `wkEventDef` `wkChoose` `PHASES.wkPlan` `lifeSummaryCard` `ssBackDef` `ssSeedDef` `crDef` `slDef` |
 | `prolink.js` | 축구선수의 팀을 일터 하나로(프로 장면·고향 팀 연락에서 옮기면 `S.wp.athlete.fk`), 베테랑 갈림길·은퇴 경기가 남기/해외/옮기기를 따라감, 큰 프로젝트 한 판 3번(`wkProjDue`), 국가대표 단계 성장 말 | forklink.js 뒤, retire.js 앞. `proCommon` `wpAbroad` `ACTIONS.wpMove` `wkChoose` `wkPickEvent` `wkGrowMsg`, `PRO_VET`·`PRO_FAREWELL`·`proContract`·`proNat` 고침 |
+| `lifefix.js` | 직업 생활 개연성 고침(2026-12-20): 때가 있는 장면(다시 일터로·사수가 되는 날·일터 장면) 먼저, 글 속 햇수를 실제와 맞춤, 공무원 갈림길, 직원 최고 단계 이름(`LF_EMP`), 가게 주인 중년 갈림길, 처음엔 못 가는 일터(`need`), 숫자·영어 이름 조사 | prolink.js 뒤, retire.js 앞. `wkPickEvent` `ssBackDue` `f2Yrs` `wkEventDef` `crDef` `crBackDef` `pkDef` `flMDef` `flMPicked` `josaFix`, `WK_LEVELS`·`WK_GROW` getter |
 | `gamermil.js` | 프로게이머 군 복무를 은퇴 뒤로(진로 준비 때 프로면 미룸 → 두 번째 진로를 고른 해에 군 복무 장면 `gmil`) | jobbal.js 뒤. `yaStartYear` `wkPickEvent` `wkEventDef` `wkChoose` |
 | `kidfix.js` | 예전 저장의 운동회·회장 선거 학년 글 고치기, 고교 진학 선택을 못 고른 예전 저장은 중3 2학기 끝나기 직전에 고르게 | gamermil.js 뒤, g- 파일 앞. `loadSave` `endTurn`(맨 바깥) |
 |  | 갈림길 글 표시(forks2.js `f2Txt`): `{p}` `{q}` `{role}` `{yrs}` `{e:A|B}` `{m:A|B}` `{v:A|B}`, 이름 뒤 조사 자동. 점검 `node tests/forktext.cjs` | |

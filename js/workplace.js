@@ -132,11 +132,12 @@ function wpWord(jid) { if (WP_ASK[jid]) return WP_ASK[jid]; return jid === 'athl
 function wpPickHtml(move) {
   const jid = wpJobNow(), j = wjob(jid), cur = wpCur();
   const big = move === 'big';
-  const list = (WP[jid] || []).map((p, k) => ({ p, k })).filter(x => big ? x.p.later : (!move || x.k !== cur.k) && (!x.p.later || (move && wpBigOk())));
+  const list = (WP[jid] || []).map((p, k) => ({ p, k })).filter(x => big ? x.p.later : (!move || x.k !== cur.k) && (!x.p.later || (move && wpBigOk())) && (!x.p.need || (move && S.wk && S.wk.level >= x.p.need)));
   const later = !big && (WP[jid] || []).find(p => p.later && !list.some(x => x.p === p));
+  const needs = !big && !move ? (WP[jid] || []).filter(p => p.need) : []; // 2026-12-20 lifefix.js: 첫 직장으로는 못 고르는 일터
   return `<div class="card event-card"><div class="ic">${j.icon}</div>
     <h2>${big ? `몇 해 동안의 활약을 지켜본 ${WP[jid].find(p => p.later).name}에서 연락이 왔어요! 「${wpPlace(jid, cur.k).name}」에서 ${cur.n || 0}년째, 이제 세계 무대예요.` : move ? `다른 일터로 옮길 기회가 왔어요. 지금 「${wpPlace(jid, cur.k).name}」에서 ${cur.n || 0}년 넘게 일했어요.` : `같은 ${j.name}${wpBat(j.name) ? '이어도' : '여도'} 일하는 곳에 따라 하루가 달라요. ${wpWord(jid)}`}</h2>
-    <p class="muted">일터마다 월급·시간·사람·배울 것이 달라요. 고른 뒤에 무엇이 자랐는지 알려 줄게요.${later ? `<br>${later.icon} ${later.name}은 처음부터 갈 수 없어요. 몇 해 동안 활약하면 제안이 와요.` : ''}</p>
+    <p class="muted">일터마다 월급·시간·사람·배울 것이 달라요. 고른 뒤에 무엇이 자랐는지 알려 줄게요.${later ? `<br>${later.icon} ${later.name}은 처음부터 갈 수 없어요. 몇 해 동안 활약하면 제안이 와요.` : ''}${needs.length ? `<br>${needs.map(p => `${p.icon} ${p.name}`).join(', ')}은(는) 처음부터 갈 수 없어요. ${needs[0].needWhy || '경험을 쌓은 뒤에'} 옮길 기회가 와요.` : ''}</p>
     <div class="answer-list">${list.map(({ p, k }) => `<button class="choice" data-a="${move ? 'wpMove' : 'wpPick'}" data-v="${k}"><b>${p.icon} ${p.name}</b><small style="display:block">${p.desc}</small><small style="display:block;color:var(--brand)">${p.clues.join(' · ')}</small></button>`).join('')}
     ${move ? `<button class="choice" data-a="wpMove" data-v="${big ? 'stayBig' : 'stay'}"><b>🏠 지금 일터에 남는다</b><small style="display:block">익숙한 사람들과 하던 일을 더 깊게 해요.</small></button>` : ''}</div></div>`;
 }
