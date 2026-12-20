@@ -8,6 +8,7 @@
 - be6dec9에서 시작했다. 주인공 선택부터 노년까지 그림 16장을 새로 그리고, 표정 8종과 직업별 옷깃을 맞췄다. 진로 준비 중 취업·군 복무와 육아 휴직, 은퇴 전후의 옷차림을 구분했다. 진행·저장·밸런스는 그대로다. 통합 파일은 GPT_INTEGRATION.md 8-14에 있다.
 - 320px에서 감정 버튼이 오른쪽 여백을 침범해 그림과 글을 위아래로 배치했다. 직업 사진이 나와도 감정 버튼 위치가 밀리지 않는다. 태블릿에서 주인공 옆 직업명이 한 글자씩 줄바꿈되는 현상도 고쳤다.
 - 두 HTML에서 growth, journey, friends, live, career-art, school-art, room, turning, gallery 검사를 통과했다. 새 판 8회와 36차 저장 이어 하기 3회 모두 오류 없이 끝났다. 56·62·70살에 은퇴하는 경우도 별도 화면 시험으로 확인했다.
+
 ## 2026-12-20 · Claude · GPT 35·36차 게시, 직업 생활 개연성 검수(js/lifefix.js)
 
 - GPT 35차(ef9ac14, 경력 그림 177조합)·36차(be6dec9, 인연 수첩 얼굴·생일 사진)를 g- 파일 그대로 게시했다. career-art·friends·turning·gallery 검사 통과. career-art는 artifact-page 320px에서 `.ga-dialog` 안 `.gw-world`가 7px 넘침 한 건(리눅스 글꼴, 그림은 정상) → GPT에 전달.
