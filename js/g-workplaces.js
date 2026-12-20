@@ -129,7 +129,7 @@ function album(hero,choice){
    if(!choice&&i===band)card.setAttribute('aria-current','step');
    row.append(card);
  }
- hero.after(row);
+ hero.closest('.ga-dialog').append(row);
 }
 function update(){
  const scene=$app.querySelector('.stage-work .gs-view:not(.gw-show)');
@@ -142,8 +142,9 @@ function update(){
    hero.classList.remove('gw-show');
    const dialog=hero.closest('.ga-dialog'),choice=dialog.querySelector('.ga-tools select+select');
    dialog.querySelector('.gw-photos')?.remove();
-   if(hero.querySelector('.ga-shirt')){
-     paint(hero,choice?.value||(S?.phase==='wkEvent'&&S.wk?.ev==='gmil'?'soldier':S?.wk?.job));
+   const role=hero.querySelector('.ga-shirt')?.dataset.uniform;
+   if(role){
+     paint(hero,role);
      album(hero,choice);
    }
  }

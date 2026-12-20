@@ -6,7 +6,7 @@
 .gw-3{background-image:url('../assets/g-work3.webp')}
 .gw-4{background-image:url('../assets/g-work4.webp')}
 .ga-dialog .ga-hero.gw-show{overflow:hidden;position:relative;isolation:isolate;justify-items:start}
-.ga-hero.gw-show .gw-world{height:auto;width:max(100%,660px);aspect-ratio:3.05;background-size:204% auto;}
+.ga-hero.gw-show .gw-world{min-height:100%;height:auto;width:max(100%,660px);aspect-ratio:3.05;background-size:204% auto;}
 .ga-hero.gw-show b{background:#153a32;color:white;border-radius:10px;padding:4px 10px;font-size:16px}
 .ga-hero.gw-show .ga-face{border:3px solid #fffaf0;max-width:135px}
 @media(max-width:580px){.ga-dialog .ga-hero.gw-show .ga-face{width:88px}.ga-dialog .ga-hero.gw-show{padding:9px;gap:4px}.ga-hero.gw-show b{font-size:14px}.ga-hero.gw-show .gw-world{width:max(100%,455px)}}

@@ -22,42 +22,40 @@
    el.style.backgroundPosition=(i%4*100/3)+'% '+(i<4?0:100)+'%';
    return el;
  }
- // Original atlas positions: left eye, right eye, eye baseline, mouth x/y.
+ // g-leads 원본(1254×1254)의 양 눈과 입 중심. 표정은 원래 눈매와 안경을 살린다.
  const anchors=[
- [132,201,192,167,226],[436,510,186,473,224],[742,817,183,780,221],[1053,1126,163,1090,204],
- [128,201,483,166,526],[437,512,486,474,530],[744,817,490,783,534],[1063,1132,502,1098,539],
- [131,201,815,166,849],[437,513,804,474,842],[745,818,791,783,828],[1059,1133,778,1096,818],
- [128,199,1094,164,1137],[438,512,1089,475,1136],[745,817,1092,782,1137],[1063,1132,1093,1098,1138]];
+ [131,170,195,167,164,203],[440,161,506,158,475,200],[742,162,807,161,776,201],[1061,148,1126,145,1097,188],
+ [135,460,199,456,170,501],[447,466,513,464,483,509],[753,466,818,463,788,509],[1065,478,1138,473,1105,518],
+ [133,788,198,785,167,825],[441,783,507,782,476,827],[750,778,819,776,787,820],[1071,771,1138,770,1106,814],
+ [138,1081,200,1082,169,1127],[444,1076,508,1076,478,1125],[753,1075,817,1074,787,1123],[1069,1077,1141,1073,1107,1124]];
  function expression(face,i){
-   if(!face)return;
-   const col=Math.round(parseFloat(face.style.backgroundPositionX)*.03),row=Math.round(parseFloat(face.style.backgroundPositionY)*.03);
-   const n=row*4+col;
+   const n=Number(face?.dataset.portrait);
    if(!anchors[n])return;
-   const [l,r,y,m,v]=anchors[n],old=n%8===7,baby=n%8<2;
-   const skin='#ffe0c5',ink='#43251f';
-   const path=(d,color=ink,w=6)=>`<path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
-   const oval=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
-   const eyes=[
-     path('M-13 5 Q0 -14 13 5',ink,7),
-     oval(0,0,15,17,ink)+'<path fill="#ffe564" d="M0 -15L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z"/>',
-     path('M-13 4 Q0 -9 13 4')+path('M-9 9v18','#48a8e6',10)+path('M-10 10v12','#bef5ff',4),
-     oval(0,0,16,17,ink)+oval(0,0,12,13,'white')+oval(1,1,7,9,ink),
-     oval(0,2,11,12,ink)+oval(3,0,3,4,'white'),
-     oval(0,2,8,12,ink)+oval(2,-2,3,3,'white'),
-     path('M-14 -2H12')+oval(0,3,7,6,ink)+path('M-7 14H7','#ca8268',3),
-     path('M-13 -2 Q0 12 13 -2')
-   ];
-   const brows=['M-9 -13Q0 -21 9 -15','M-10 -19Q0 -23 9 -19','M-13 -10L9 -18','M-8 -21H8','M-15 -17L12 -7','M-12 -10L8 -18','M-13 -12L9 -10','M-10 -14H9'];
-   const eye=(x,flip)=>`<g transform="translate(${x} ${y}) scale(${flip} 1)">`+
-     (old?oval(0,0,19,17,skin):'<rect x="-20" y="-21" width="41" height="39" rx="9" fill="'+skin+'"/>')+
-     '<g transform="scale('+(old?.73:1)+')">'+eyes[i]+path(brows[i],ink,4)+'</g></g>';
-   const grin='<path d="M-19 -10H19Q17 15 0 15Q-17 15 -19 -10Z" fill="#832e31" stroke="#55241f" stroke-width="4"/><path d="M-11 7Q0 -3 11 7Q0 19 -11 7" fill="#ff9586"/>';
-   const mouths=[path('M-15 -4 Q0 15 15 -4','#8b382b'),grin,path('M-13 4Q0 -11 13 4'),oval(0,0,10,12,'#722f2b'),path('M-14 2L6 2L14 -3'),path('M-14 3L-7 -2L0 3L7 -2L14 3',ink,5),oval(0,1,9,10,'#773b34'),path('M-11 -1Q0 8 11 -1','#934431',5)];
-   const extra=i===5?'<path d="M-5 -20Q-24 11 -5 11Q13 11 -5 -20" fill="#71d4ff" stroke="#3479ad" stroke-width="3" transform="translate('+(r+27)+' '+(y+9)+')"/>':'';
+   const [l,y,r,z,m,v]=anchors[n],old=n%8===7,baby=n%8<2;
+   const ink='#522b27';
+   const line=(d,c=ink,w=4)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+   const place=(x,y,art)=>`<g transform="translate(${x} ${y})">${art}</g>`;
+   const star='<path d="M0 -17Q2 -2 13 0Q2 2 0 17Q-2 2 -13 0Q-2 -2 0 -17Z" fill="#ffe47a" stroke="#995011" stroke-width="1.6"/>';
+   const tear='<path d="M0 -11Q-15 11 0 12Q14 11 0 -11Z" fill="#95e4ff" stroke="#377ca3" stroke-width="2.4"/>'+line('M-2 2Q-3 5 0 6','white',2.5);
+   const laugh='<path d="M-23 -9Q0 -3 23 -9Q19 16 0 16Q-19 16 -23 -9Z" fill="#902f32" stroke="#582221" stroke-width="3"/><path d="M-14 7Q0 -1 14 7Q0 22 -14 7Z" fill="#ff9384"/>';
+   const mouth=[laugh,laugh,line('M-14 5Q0 -9 14 5'),'<ellipse rx="9" ry="12" fill="#87352d" stroke="#612722" stroke-width="3"/>',
+     line('M-14 2L5 2L15 -2'),line('M-14 3L-7 -2L0 3L7 -2L14 3'),'<ellipse rx="8" ry="9" fill="#893930"/>',''][i];
+   const cheeks=line('M-11 -4L-15 4M-2 -4L-6 4M7 -4L3 4','#f28b74',3);
+   const side=[
+     place(l-13,y+22,cheeks)+place(r+15,z+22,cheeks),
+     place(l,y-1,star)+place(r,z-1,star)+place(r+47,z-36,star)+place(l-46,y+20,star),
+     place(l-10,y+(old?28:20),tear)+place(r+11,z+(old?28:20),tear),
+     place(r+35,z-33,line('M0 0L12 -19M10 8L33 -1','#ffbd3a',7)),
+     place(l,y-17,line('M-17 -9L15 1',ink,5))+place(r,z-17,line('M17 -9L-15 1',ink,5)),
+     place(r+37,z,tear)+place(l-49,y-29,line('M0 0L-2 20M10 -6L8 13M20 -4L18 8','#7197b0',3)),
+     place(l,y+16,line('M-13 -3Q-1 3 8 0','#c37861',3))+place(r,z+16,line('M-8 0Q1 3 13 -3','#c37861',3))+place(r+33,z+35,line('M0 1Q32 -13 32 3T19 4','#69a4bb',4)),
+     place(r+43,z-40,'<path d="M0 14C-30 -5 -9 -22 0 -10C10 -22 30 -5 0 14" fill="#ff7d85" stroke="#9f3a3b" stroke-width="2.5"/>')
+   ][i];
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   svg.setAttribute('viewBox',[col*313.5,row*313.5,313.5,313.5].join(' '));
+   svg.setAttribute('viewBox',[n%4*313.5,Math.floor(n/4)*313.5,313.5,313.5].join(' '));
    svg.setAttribute('class','gx-face');svg.setAttribute('role','img');svg.setAttribute('aria-label',names[i]);
-   svg.innerHTML=eye(l,1)+eye(r,-1)+oval(m,v,24,baby?19:12,skin)+`<g transform="translate(${m} ${v}) scale(${baby?.86:1})">${mouths[i]}</g>`+extra;
+   const cover=`<ellipse rx="${old?30:25}" ry="${baby?17:10}" fill="#ffe0bd"/>`;
+   svg.innerHTML=(mouth?place(m,v,cover+mouth):'')+side;
    face.querySelector('.gx-face')?.remove();face.append(svg);
  }
  function react(host,i){
@@ -113,7 +111,7 @@
        react(dlg.querySelector('.ga-hero'),i);
      };list.append(b);
    });
-   dlg.append(list);
+   dlg.querySelector('.ga-track').after(list);
    const hero=dlg.querySelector('.ga-hero');
    new MutationObserver(()=>{
      const i=motion.indexOf(hero.dataset.feeling);

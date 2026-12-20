@@ -369,7 +369,7 @@ avatar = (f => function (age) {
 두 HTML 끝에 `g-live.css`와 `g-live.js`를 추가했다. 기존 스크립트 순서, 저장 형식, 행동 이름, 선택 결과, 점수, 난수는 유지한다. 새 저장 변수와 추가 필수 조작은 없다.
 
 - 19차 · `g-live.js`의 내부 함수 `decorate()`가 `.stage-work .gs-view .gw-world`에 배경과 같은 비율의 SVG를 한 번 붙인다. 드론의 배송·농업·쇼는 `S.wp.drone.k`, 야구는 `S.flags.sportBaseball`, 회사의 동료 수는 `S.wk.level`을 읽는다. `wkEvent`의 `gmil`에서만 군 복무 배경과 복장을 보여 준다. 배경이 없는 갈림길에는 겹쳐 그리지 않는다.
-- 20차 · `g-ages.js`의 `regalia()`가 현재 직업의 단계와 대표팀 기록을 옷에 반영한다. `window.gLifePortrait(age,id)`는 현재 주인공의 해당 나이 기본 복장 HTML을, `window.gLifeUniform()`은 현재 또는 마지막 직업의 옷과 도구 HTML을 돌려준다. 지나간 시점의 승진 단계는 추정하지 않는다.
+- 20차 · `g-ages.js`의 `regalia()`(37차부터 `outfit` 안에 통합)가 현재 직업의 단계와 대표팀 기록을 옷에 반영한다. `window.gLifePortrait(age,id)`는 현재 주인공의 해당 나이 기본 복장 HTML을, `window.gLifeUniform()`은 현재 또는 마지막 직업의 옷과 도구 HTML을 돌려준다. 지나간 시점의 승진 단계는 추정하지 않는다.
 - 21차 · `g-practice.js`에서 골키퍼·드론·나무·소방차를 SVG로 그린다. 재료를 쌓을 때는 새 재료에만 움직임이 붙는다. 판단은 원래 버튼과 라운드 로직이 맡는다.
 - 22차 · `g-feelings.js`의 `feedback(pop)`은 결과가 나온 뒤에만 기존 자란 힘 문구를 나눠 강조한다. 알림 시간을 계산하는 본문 텍스트를 유지한다.
 - 23차 · `g-room.js`는 이번 판의 `S.gMini.jobs`, `S.titleGot`, `S.titles`, 마지막 일터·옷을 기존 `data-a="gRoomLook"`으로 보여 준다.
@@ -437,6 +437,13 @@ avatar = (f => function (age) {
 - `guest`와 `encounters`는 첫 짝꿍, 친구와의 다툼·전학·비밀, 라이벌, 선배·후배, 옛 친구 연락·협업, 은퇴 후 동행 장면에서 이미 정해진 인물만 표시한다. `rt_bondMeet`에서는 `bondPeopleAtMeet`과 같은 참석 조건으로 얼굴을 모은다. 조건을 바꾸면 두 곳을 함께 확인한다.
 - `ACTIONS.bondOpen`과 `bondClose`를 감싸 내 수첩 위에서 열고 닫는다. 생일에 사진을 고른 경우(`S.bond.meet.k === 'photo'`)에만 당시 나이와 참석자(`age`, `who`)로 수첩 맨 앞에 사진을 남긴다. 새 저장값·행동 ID·버튼은 없다.
 - `node tests/friends.cjs`로 두 HTML에서 수첩 열기·닫기, 인물 구분과 나이, 라이벌 재회, 사진 선택, 인생 2막 동행을 확인한다. 통합 게시 후 휴대폰에서 내 수첩을 통해 인연 수첩을 열어 보고, 닫았을 때 원래 버튼으로 돌아오는지 확인한다.
+
+## 8-14. 주인공의 성장과 옷차림 (2026-12-20, GPT 37차)
+
+- 36차 통합본에서 `assets/g-leads.webp`, `js/g-ages.js`, `js/g-feelings.js`, `js/g-workplaces.js`, `css/g-ages.css`, `css/g-feelings.css`, `css/g-workplaces.css`, `css/g-journey.css`를 함께 반영한다. HTML의 순서는 그대로다. 주인공 그림은 `g-ages.png`에서 `g-leads.webp`로 바뀌었다. CSS의 이미지 주소를 직접 묶어 게시할 때 새 파일을 포함한다.
+- `face`가 주인공 두 명의 8단계 그림을 고른다. 960×960 이미지의 윗줄 두 줄과 아랫줄 두 줄이 각각 한 사람이다. 왼쪽부터 0·2·8·14살, 다음 줄은 20·26·45·60살이다. `data-portrait`는 왼쪽 위부터 0~15다. `fit`은 옷깃, `anchors`는 표정의 기준점이므로 새 그림을 넣을 때 함께 확인한다.
+- `jobNow`는 20대 진로 준비 중의 취업도 반영한다. `outfit`은 기존 직업 58종의 옷·장식·도구를 표시한다. 군 복무는 군복, 육아 휴직은 일상복, 은퇴 후는 일상복과 기념 배지다. `now`는 이른 은퇴와 마지막 장면에서도 현재 나이를 읽는다. `lastGame`과 `lastStep`은 성장 순간의 짧은 효과에만 쓴다. 새 저장값이나 조작은 없다.
+- `node tests/growth.cjs`로 두 HTML에서 주인공 선택, 연령별 그림과 표정, 복장, 은퇴 나이, 320~1180px 앨범을 확인한다. 게시한 게임에서 320px로 성장 앨범을 열고 긴 직업명을 고른 후 오른쪽 감정 버튼과 경력 사진이 잘리지 않는지 확인한다.
 
 ## 9. 효과음
 
