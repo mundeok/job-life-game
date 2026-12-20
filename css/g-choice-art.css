@@ -15,8 +15,9 @@
 }
 
 /* The player keeps the growth album portrait. The two choices show their view. */
-.gt-album[data-fork-id^="fork.teacher."]{--sheet:url('../assets/g-choice-teacher.webp');--shade:#143f34;--highlight:#ffe596}
-.gt-album[data-fork-id^="fork.gamedev."]{--sheet:url('../assets/g-choice-gamedev.webp');--shade:#29234e;--highlight:#c1f6ff}
+.gt-album[data-fork-id^="fork.teacher."]{--shade:#143f34;--highlight:#ffe596}
+.gt-album[data-fork-id^="fork.gamedev."]{--shade:#29234e;--highlight:#c1f6ff}
+.gt-album{--shade:#173e36;--highlight:#ffecac}
 #play .gt-album .gt-banner{
  --veil:var(--shade);--accent:var(--highlight);
  min-height:0;padding:8px clamp(20px,6cqw,36px) 8px 0;gap:8px
@@ -42,13 +43,79 @@
  position:absolute;float:none;top:8px;left:8px;background:var(--shade);
  box-shadow:0 0 0 2px #fff3cf,0 2px 6px #34293777
 }
-/* A/B columns and early/mid/vet rows. The previous SVG remains behind the
-   art if an offline copy is missing a sheet. Inset so adjacent cells never bleed. */
-.gt-album[data-fork-id$=".mid"]{--album-y:50%}
-.gt-album[data-fork-id$=".vet"]{--album-y:99.6%}
-.gt-album .gt-option[data-v="1"]{--album-x:99.4%}
-.gt-album .gt-option:is([data-v="0"],[data-v="1"]) .gca-scene:after{
+/* Explicit relative URLs keep the offline HTML packager and the browser in sync.
+   Only the sheets used by visible choices are requested. */
+.gt-album [data-sheet=teacher]{--sheet:url('../assets/g-choice-teacher.webp')}
+.gt-album [data-sheet=gamedev]{--sheet:url('../assets/g-choice-gamedev.webp')}
+.gt-album [data-sheet=gamer]{--sheet:url('../assets/g-choice-gamer.webp')}
+.gt-album [data-sheet=soccer]{--sheet:url('../assets/g-choice-soccer.webp')}
+.gt-album [data-sheet=baseball]{--sheet:url('../assets/g-choice-baseball.webp')}
+.gt-album [data-sheet=doctor]{--sheet:url('../assets/g-choice-doctor.webp')}
+.gt-album [data-sheet=idol]{--sheet:url('../assets/g-choice-idol.webp')}
+.gt-album [data-sheet=chef]{--sheet:url('../assets/g-choice-chef.webp')}
+.gt-album [data-sheet=profiler]{--sheet:url('../assets/g-choice-profiler.webp')}
+.gt-album [data-sheet=firefighter]{--sheet:url('../assets/g-choice-firefighter.webp')}
+.gt-album [data-sheet=webtoon]{--sheet:url('../assets/g-choice-webtoon.webp')}
+.gt-album [data-sheet=ceo]{--sheet:url('../assets/g-choice-ceo.webp')}
+.gt-album [data-sheet=creator]{--sheet:url('../assets/g-choice-creator.webp')}
+.gt-album [data-sheet=police]{--sheet:url('../assets/g-choice-police.webp')}
+.gt-album [data-sheet=vet]{--sheet:url('../assets/g-choice-vet.webp')}
+.gt-album [data-sheet=nurse]{--sheet:url('../assets/g-choice-nurse.webp')}
+.gt-album [data-sheet=baker]{--sheet:url('../assets/g-choice-baker.webp')}
+.gt-album [data-sheet=actor]{--sheet:url('../assets/g-choice-actor.webp')}
+.gt-album [data-sheet=designer]{--sheet:url('../assets/g-choice-designer.webp')}
+.gt-album [data-sheet=biologist]{--sheet:url('../assets/g-choice-biologist.webp')}
+.gt-album [data-sheet=pilot]{--sheet:url('../assets/g-choice-pilot.webp')}
+.gt-album [data-sheet=attendant]{--sheet:url('../assets/g-choice-attendant.webp')}
+.gt-album [data-sheet=musician]{--sheet:url('../assets/g-choice-musician.webp')}
+.gt-album [data-sheet=animator]{--sheet:url('../assets/g-choice-animator.webp')}
+.gt-album [data-sheet=novelist]{--sheet:url('../assets/g-choice-novelist.webp')}
+.gt-album [data-sheet=pharmacist]{--sheet:url('../assets/g-choice-pharmacist.webp')}
+.gt-album [data-sheet=lawyer]{--sheet:url('../assets/g-choice-lawyer.webp')}
+.gt-album [data-sheet=announcer]{--sheet:url('../assets/g-choice-announcer.webp')}
+.gt-album [data-sheet=makeup]{--sheet:url('../assets/g-choice-makeup.webp')}
+.gt-album [data-sheet=hairdresser]{--sheet:url('../assets/g-choice-hairdresser.webp')}
+.gt-album [data-sheet=pettrainer]{--sheet:url('../assets/g-choice-pettrainer.webp')}
+.gt-album [data-sheet=zookeeper]{--sheet:url('../assets/g-choice-zookeeper.webp')}
+.gt-album [data-sheet=voice]{--sheet:url('../assets/g-choice-voice.webp')}
+.gt-album [data-sheet=architect]{--sheet:url('../assets/g-choice-architect.webp')}
+.gt-album [data-sheet=robot]{--sheet:url('../assets/g-choice-robot.webp')}
+.gt-album [data-sheet=ai]{--sheet:url('../assets/g-choice-ai.webp')}
+.gt-album [data-sheet=astronaut]{--sheet:url('../assets/g-choice-astronaut.webp')}
+.gt-album [data-sheet=reporter]{--sheet:url('../assets/g-choice-reporter.webp')}
+.gt-album [data-sheet=counselor]{--sheet:url('../assets/g-choice-counselor.webp')}
+.gt-album [data-sheet=weather]{--sheet:url('../assets/g-choice-weather.webp')}
+.gt-album [data-sheet=magician]{--sheet:url('../assets/g-choice-magician.webp')}
+.gt-album [data-sheet=drone]{--sheet:url('../assets/g-choice-drone.webp')}
+.gt-album [data-sheet=librarian]{--sheet:url('../assets/g-choice-librarian.webp')}
+.gt-album [data-sheet=civil]{--sheet:url('../assets/g-choice-civil.webp')}
+.gt-album [data-sheet=smartfarm]{--sheet:url('../assets/g-choice-smartfarm.webp')}
+.gt-album [data-sheet=socialworker]{--sheet:url('../assets/g-choice-socialworker.webp')}
+.gt-album [data-sheet=travel]{--sheet:url('../assets/g-choice-travel.webp')}
+.gt-album [data-sheet=politician]{--sheet:url('../assets/g-choice-politician.webp')}
+.gt-album [data-sheet=soldier]{--sheet:url('../assets/g-choice-soldier.webp')}
+.gt-album [data-sheet=climate]{--sheet:url('../assets/g-choice-climate.webp')}
+.gt-album [data-sheet=store]{--sheet:url('../assets/g-choice-store.webp')}
+.gt-album [data-sheet=drone-work]{--sheet:url('../assets/g-choice-drone-work.webp')}
+.gt-album [data-sheet=work0]{--sheet:url('../assets/g-choice-work0.webp')}
+.gt-album [data-sheet=work1]{--sheet:url('../assets/g-choice-work1.webp')}
+.gt-album [data-sheet=work2]{--sheet:url('../assets/g-choice-work2.webp')}
+.gt-album [data-sheet=work3]{--sheet:url('../assets/g-choice-work3.webp')}
+.gt-album [data-sheet=work4]{--sheet:url('../assets/g-choice-work4.webp')}
+.gt-album [data-cell="1"],.gt-album [data-cell="3"],.gt-album [data-cell="5"]{--album-x:99.4%}
+.gt-album [data-cell="2"],.gt-album [data-cell="3"]{--album-y:50%}
+.gt-album [data-cell="4"],.gt-album [data-cell="5"]{--album-y:99.6%}
+.gt-album [data-sheet=gamer]{--sheet-h:202%;--album-y:.6%}
+.gt-album [data-sheet=gamer]:is([data-cell="2"],[data-cell="3"]){--album-y:99.4%}
+.gt-album [data-sheet=work4]{--sheet-h:101%;--album-y:50%}
+.gt-album .gca-scene[data-sheet]:after{
  content:"";position:absolute;inset:0;
- background:var(--sheet) var(--album-x,.6%) var(--album-y,.4%)/202% 303% no-repeat
+ background:var(--sheet) var(--album-x,.6%) var(--album-y,.4%)/202% var(--sheet-h,303%) no-repeat
 }
-#play .gt-album .gt-option .fork-gl{margin-top:auto!important;padding-top:4px}
+/* The third option occupies its own row at tablet widths. */
+@container (min-width:550px){
+ #play .gt-album .gt-pair>.gt-option[data-v="2"]:not(:disabled):not(.on){display:block;padding:12px}
+ #play .gt-album [data-v="2"] .gca-scene{float:left;width:43%;margin:0 16px 0 0;border-radius:10px}
+ #play .gt-album [data-v="2"] .fork-gl{clear:none;overflow:hidden}
+ #play .gt-album .gt-pair>.gt-option[data-v="2"]:before{top:19px;left:19px}
+}

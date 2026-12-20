@@ -36,21 +36,31 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    assert.deepEqual(sports,['gt-field','gt-ball','gt-ball','gt-ball','gt-field','gt-field','event-card']);
    const total=await p.evaluate(async()=>{
     let n=0;
-    const seen=new Set(),illustrated=new Set();
+    const seen=new Set(),illustrated=new Set(),sheets=new Map(),cells=new Set();
     function checkScene(card){
       const id=card.dataset.forkId,buttons=[...card.querySelectorAll('.choice')].filter(b=>/^(choose|wkChoose|yaChoose|proYaChoose)$/.test(b.dataset.a));
       const art=[...card.querySelectorAll('.gca-scene')];
       const [,job,stage]=id.split('.');
-      const album=(job==='teacher'||job==='gamedev')&&card.dataset.gtStep==='fork';
+      const album=card.dataset.gtStep==='fork';
       if(card.classList.contains('gt-album')!==album)throw Error('portrait scope '+id);
       if(album){
-        if(!card.querySelector('.gt-banner .ga-face [data-uniform="'+job+'"]'))throw Error('portrait '+id);
-        const y={early:.4,mid:50,vet:99.6}[stage];
+        const face=card.querySelector('.gt-banner .ga-face');
+        const sport=job==='baseball'||job==='soccer';
+        if(!face||!card.querySelector('.gt-banner .gw-world')||
+          (stage!=='youth'&&!face.querySelector('[data-uniform="'+(sport?'athlete':job)+'"]')))throw Error('portrait '+id);
+        const row=(sport?['youth','rookie','vet']:job==='gamer'?['rookie','vet']:['early','mid','vet']).indexOf(stage);
+        const dronePlace=job==='drone'&&stage==='early'?S.wp?.drone?.k:null;
         for(const [i,el] of art.entries()){
           const style=getComputedStyle(el,'::after');
-          if(!style.backgroundImage.includes('g-choice-'+job+'.webp')||
-             parseFloat(style.backgroundPositionX)!==(i?99.4:.6)||parseFloat(style.backgroundPositionY)!==y||
-             el.clientWidth<buttons[i].clientWidth-2||el.clientHeight<95)throw Error('album art '+id+' '+i);
+          const {sheet,cell}=el.dataset;
+          sheets.set(sheet,style.backgroundImage.slice(5,-2));
+          cells.add(sheet+'/'+cell);
+          const y=sheet==='gamer'?[.6,99.4]:sheet==='work4'?[50]:[.4,50,99.6];
+          const extra=i===2||stage==='mid'&&S.fork?.biz?.[job]?.from==='wp'&&FL_BIZ[job]?.mo&&FL_BIZ[job].m===i;
+          if(!sheet||!cell||!style.backgroundImage.includes('g-choice-'+sheet+'.webp')||
+             (extra?!sheet.startsWith('work'):sheet!==(dronePlace!=null?'drone-work':job)||+cell!==(dronePlace??row)*2+i)||
+             parseFloat(style.backgroundPositionX)!==(+cell%2?99.4:.6)||parseFloat(style.backgroundPositionY)!==y[Math.floor(+cell/2)]||
+             (i<2&&el.clientWidth<buttons[i].clientWidth-2)||el.clientHeight<90)throw Error('album art '+id+' '+i+' '+sheet+' '+cell);
         }
       }
       if(card.dataset.gtStep!=='fork'){
@@ -94,7 +104,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
        if(card?.dataset.forkId!==id||!card.querySelector('.gt-stages .now'))throw Error(id);
        checkScene(card);seen.add(id);
        if(!card||card.dataset.gtStep!==({b:'back',g:'gone'}[key[1]]||'fork')||
-         card.querySelectorAll('.gt-banner svg,.gt-banner .gt-emblem').length!==1||
+         card.querySelectorAll('.gt-banner>svg,.gt-banner>.gt-emblem,.gt-banner>.ga-face').length!==1||
          !card.querySelector('.gt-banner strong')?.textContent.trim()||
          (card.querySelector('.gt-emblem') && (!card.querySelector('.gw-world') || !card.querySelector('.gt-emblem').style.backgroundPosition))||
          buttons.map(b=>b.dataset.v).join()!=='0,1'||buttons.some(b=>b.dataset.a!=='wkChoose')||
@@ -159,6 +169,46 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
           (job==='vet'&&(!opts[2].textContent.includes('남는다')||!getComputedStyle(opts[2],'::before').content.includes('C')))||
           card.scrollWidth>card.clientWidth+1)throw Error('workplace '+job+k);
     }
+    // 예전 초년 기록에 wv가 없으면 현재 일터가 있어도 원래 구조·배송 보기를 쓴다.
+    S.wp={drone:{k:2,n:2,hist:[2],ev:[0,0]}};
+    S.fork={j:{drone:{jid:'drone',p:'서연',q:'지후',e:{k:1,t:1,age:27}}}};
+    S.wk={job:'drone',t:3,ev:'f2:e',jobs:['drone'],level:0,done:[],years:{},perf:0,evFriend:0};
+    renderGame();await Promise.resolve();
+    const old=$app.querySelector('#play .gt-drone');
+    if(!old.querySelector('.gt-banner strong').textContent.includes('배송 비행')||
+       old.querySelector('.gca-scene').dataset.sheet!=='drone'||
+       !old.querySelector('.gt-option[data-v="1"]').textContent.includes('배송'))throw Error('legacy drone');
+    // 일터에 남는 세 번째 보기와 내 가게가 있는 경우를 확인한다.
+    const variants=new Set();
+    for(const [job,codes] of Object.entries(FL_MAP)){
+     for(const [k,code] of [...codes].entries()){
+      if(!/n/i.test(code))continue;
+      S.wp={[job]:{k,n:2,hist:[k],ev:[0,0]}};
+      S.fork={j:{[job]:{jid:job,p:'서연',q:'지후'}}};
+      S.wk={job,t:3,ev:'f2:e',jobs:[job],level:0,done:[],years:{},perf:0,evFriend:0};
+      renderGame();await Promise.resolve();
+      const card=$app.querySelector('#play .gt-scene');
+      checkScene(card);
+      const extra=card.querySelector('.gt-option[data-v="2"] .gca-scene');
+      if(!extra)throw Error('no stay '+job+k);
+      variants.add(extra.dataset.sheet+'/'+extra.dataset.cell);
+     }
+    }
+    for(const [job,biz] of Object.entries(FL_BIZ)){
+     if(!biz.mo)continue;
+     const k=biz.own[0];
+     S.wp={[job]:{k,n:8,hist:[k],ev:[0,0]}};
+     S.fork={biz:{[job]:{from:'wp'}},j:{[job]:{jid:job,p:'서연',q:'지후',e:{k:0,t:1,age:27}}}};
+     S.wk={job,t:13,ev:'f2:m',jobs:[job],level:1,done:[],years:{},perf:0,evFriend:0};
+     renderGame();await Promise.resolve();
+     const card=$app.querySelector('#play .gt-scene');
+     checkScene(card);
+     const button=card.querySelector('.gt-option[data-v="'+biz.m+'"]');
+     if(!button.textContent.includes(biz.mo[0]))throw Error('text '+job);
+     const extra=button.querySelector('.gca-scene');
+     variants.add(extra.dataset.sheet+'/'+extra.dataset.cell);
+    }
+    if(variants.size!==26)throw Error('workplace variants '+variants.size);
     S.wp={}; S.fork={biz:{drone:{from:'m',t:6,age:36,b1t:9,b1age:40}}};
     for(const [ev,b1,ok] of [['fl:b1'],['fl:b2',0,true],['fl:b2',0,false],['fl:b2',1,false]]){
       Object.assign(S.fork.biz.drone,{b1,ok});
@@ -188,6 +238,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     if($app.querySelectorAll('#play .gt-farewell .rd-banner .gw-world').length!==1||
       !$app.querySelector('[data-a=wkChoose]'))throw Error('gamer');
     if(illustrated.size!==FORK_LIST.length)throw Error('missing art '+FORK_LIST.filter(v=>!illustrated.has(v.id)).map(v=>v.id));
+    if(sheets.size!==57||cells.size!==336)throw Error('coverage '+sheets.size+'/'+cells.size);
+    await Promise.all([...sheets].map(async ([name,src])=>{
+      const image=new Image();
+      image.src=src;
+      await image.decode();
+      const rows=name==='gamer'?2:name==='work4'?1:3;
+      if(Math.abs(image.naturalWidth/2/(image.naturalHeight/rows)-2.25)>.03)throw Error('sheet ratio '+name);
+    }));
     return n;
    });
    assert.equal(total,46*11+2*6);

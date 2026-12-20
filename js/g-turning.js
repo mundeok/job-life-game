@@ -4,52 +4,52 @@
   const chapters={
     doctor:['의사','전공을 정하는 날','연구실과 섬마을','섬마을 진료와 희귀병 연구'],
     idol:['아이돌','첫 컴백 무대','계약이 끝나는 날','무대와 다음 세대'],
-    chef:['요리사','나의 첫 주방','내 가게와 호텔 주방','레시피를 남기는 법'],
-    profiler:['과학수사관','현장과 분석실','옛 사건과 새 후배','수사 노트를 펼치며'],
+    chef:['요리사','나의 첫 주방','가게 운영과 호텔 주방','간편식과 내 주방의 손맛'],
+    profiler:['과학수사관','현장과 분석실','옛 사건과 새 후배','사람의 확인과 AI 분석'],
     firefighter:['소방관','진압대와 구조대','우리 동네의 안전','산불과 고층 건물 구조'],
     webtoon:['웹툰 작가','다음 연재의 첫 컷','새로운 작업실','내 그림이 남을 곳'],
-    ceo:['창업가','회사를 키우는 속도','회사를 맡길까?','다음 세대의 창업']
+    ceo:['창업가','회사를 키우는 속도','회사를 맡길까?','직원 월급과 다음 제품 연구']
   };
   // 새 직업은 직업 생활의 배경과 성장 앨범의 도구를 함께 쓴다.
   const routes={
     teacher:['첫 발표를 앞두고','우리 반과 학년 전체','섬마을 학교와 새내기 교사'],
     gamedev:['출시까지 일주일','큰 게임과 나만의 게임','강의실과 마지막 작품'],
     creator:['짧은 영상과 긴 영상','혼자 찍을까, 함께 찍을까?','장난감 광고를 찍을까?'],
-    police:['지구대와 교통 경찰','수사팀과 학교','경찰서장과 현장'],
-    vet:['동물병원과 농장','구조 센터와 동물병원','강의실과 진료실'],
+    police:['지구대와 교통 경찰','수사팀과 학교','CCTV와 걷는 순찰'],
+    vet:['동물병원과 농장','구조 센터와 동물병원','길고양이 돌봄과 야간 진료'],
     nurse:['응급실과 소아 병동','간호 팀장과 섬마을','방문 간호와 병동 근무'],
-    baker:['제빵 공장과 동네 빵집','내 빵집과 제빵 교실','빵집의 다음 주인공'],
+    baker:['제빵 공장과 동네 빵집','내 빵집과 제빵 교실','아침 빵과 백화점 납품'],
     actor:['무대와 드라마','주인공과 어린이 연극단','영화와 첫 무대'],
     designer:['유명 브랜드와 작은 공방','새 옷과 다시 입는 옷','패션쇼와 디자인 공책'],
     biologist:['실험실과 자연','연구소와 박물관','연구를 남기는 법'],
     pilot:['짧은 노선과 장거리 비행','신입 교육과 시험 비행','마지막 착륙지'],
-    attendant:['국내선과 국제선','객실 책임자와 교육 담당','마지막 비행 노선'],
+    attendant:['국제선과 국내선','객실 책임자와 교육 담당','마지막 비행 노선'],
     musician:['누구의 목소리로 부를까?','영화 음악과 신인 가수','마지막 앨범의 주인공'],
     animator:['극장과 TV 시리즈','연출과 그림 사이','마지막 작품의 감독'],
     novelist:['내 첫 독자는 누구일까?','대본과 새 책','내 이야기와 후배의 첫 책'],
-    pharmacist:['병원과 동네 약국','신약 연구와 내 약국','후배와 섬마을'],
-    lawyer:['법률 회사와 작은 사무실','판사와 공익 변호사','어린이 법률책과 법정'],
+    pharmacist:['병원과 동네 약국','신약 연구와 내 약국','방문 상담과 섬마을 약 배송'],
+    lawyer:['법률 회사와 작은 사무실','판사와 공익 변호사','쉬운 법률 글과 마을 소음 사건'],
     announcer:['뉴스와 예능','국제 대회와 어린이 방송','마지막 방송을 여는 법'],
     makeup:['분장실과 웨딩숍','분장 학원과 해외 패션쇼','영화 분장과 아이의 부탁'],
-    hairdresser:['큰 미용실과 동네 미용실','내 가게와 미용 학교','후배와 단골손님'],
+    hairdresser:['큰 미용실과 동네 미용실','내 가게와 미용 학교','요양원과 패션쇼'],
     pettrainer:['안내견과 가정 방문','놀이 학교와 보호소','다음 강아지를 만날까?'],
     zookeeper:['큰 동물과 아기 동물','동물 교육과 멸종 위기종','사육 일지의 마지막 장'],
-    voice:['만화 영화와 다큐멘터리','더빙 감독과 오디오북','첫 캐릭터의 목소리'],
+    voice:['만화 영화와 다큐멘터리','더빙 감독과 오디오북','내 목소리를 AI에 빌려줄까?'],
     architect:['새 건물과 오래된 집','설계 사무소와 학교','내 집과 마을 회관'],
     robot:['공장 로봇과 돌봄 로봇','로봇 회사와 바다 탐사','설계도와 마지막 로봇'],
-    ai:['병원과 교실을 위한 AI','창업과 공정성 검사','다음 세대에 남길 AI'],
+    ai:['병원과 교실을 위한 AI','창업과 공정성 검사','숙제를 도와주는 AI의 규칙'],
     astronaut:['우주 정거장과 달 탐사','후배 훈련과 화성 탐사','우주와 지구 사이'],
     reporter:['현장 취재와 기획 기사','편집장과 어린이 신문','첫 기사와 후배 기자'],
-    counselor:['학교와 동네 상담실','상담사 교육과 마음 지원','책 한 권과 한 사람'],
+    counselor:['학교와 동네 상담실','상담사 교육과 마음 지원','라디오 상담과 일대일 상담'],
     weather:['상황실과 섬 관측소','날씨 방송과 기후 연구','마지막 관측 장소'],
-    magician:['극장과 찾아가는 공연','마술 학교와 세계 대회','마술 비밀을 남기는 법'],
-    drone:['구조 비행과 배송 비행','드론 회사와 비행 학교','비행 규칙과 현장'],
+    magician:['극장과 찾아가는 공연','마술 학교와 세계 대회','마술의 비밀을 알려 줄까?'],
+    drone:['구조 비행과 배송 비행','드론 회사와 비행 학교','아파트 위로 갈까, 산을 돌까?'],
     librarian:['시립 도서관과 책 버스','도서관 운영과 기록 보존','책 백 권과 작은 책방'],
     civil:['주민센터와 시청','재난 대비와 놀이 공간','주민 곁과 후배 곁'],
-    smartfarm:['딸기와 여러 작물','농업 회사와 농부 학교','농장과 새 품종'],
-    socialworker:['어르신 댁과 공부방','복지관 운영과 현장','경험을 나누는 방법'],
+    smartfarm:['딸기와 여러 작물','농업 회사와 농부 학교','산골 사과와 새로운 과일'],
+    socialworker:['어르신 댁과 공부방','복지관 운영과 현장','AI 안부 전화와 가정 방문'],
     travel:['마을 안내와 바닷가 청소','여행사와 협동조합','해외 마을과 동네 산책'],
-    politician:['주민의 이야기와 법안','새 도전과 지역의 약속','다음 세대의 목소리'],
+    politician:['주민의 이야기와 법안','새 도전과 지역의 약속','공장 일자리와 숲 학교'],
     soldier:['재난 구조와 통신 장비','부대 지휘와 평화 활동','후배 교육과 마을 안전'],
     climate:['기후 관측과 교육','기후 정책과 도시 숲','기후 기록과 청소년 모임'],
     store:['동네 가게와 쇼핑몰','지역 매니저와 내 가게','후배와 청소년 가게 체험']
@@ -89,8 +89,12 @@
       return [special[0],special[1],kind!=='fork',name+' · '+stageName,kind];
     }
     if(!chapters[job] && window.gToolIndex?.(job)==null)return;
-    // 같은 ID라도 드론 초년의 두 선택지는 현재 일터에 따라 달라진다.
-    const drone=job==='drone' && stage==='early' && ['응급 배송과 마을 배송','재난 감시와 작물 지도','야간 구조와 드론 쇼'][S.wp?.drone?.k];
+    // flVariant가 실제로 고른 보기와 맞춘다. 예전 기록에는 일터 번호가 없을 수 있다.
+    if(id==='fork.drone.early' && kind==='fork'){
+      const variant=F2.drone.eBy?.indexOf(F2.drone.e);
+      if(variant>=0)card.dataset.gtDrone=variant;
+    }
+    const drone=['응급 배송과 마을 배송','재난 감시와 작물 지도','야간 구조와 드론 쇼'][card.dataset.gtDrone];
     const title=drone||chapters[job]?.[n+1] || routes[job]?.[n] || '어떤 길을 고를까?';
     return [job,label||title,kind!=='fork',wjob(job).name+' · '+stageName,kind];
   }
@@ -223,8 +227,9 @@
     const [kind,title,back,caption,step]=info;
     if(step)card.dataset.gtStep=step;
     // The player is the narrator. The two illustrations show who they meet.
-    const albumJob=step==='fork' && window.gLifePortrait &&
-      /^fork\.(teacher|gamedev)\.(early|mid|vet)$/.exec(card.dataset.forkId)?.[1];
+    const route=step==='fork' && card.dataset.forkId?.split('.')[1];
+    const sport=route==='soccer'||route==='baseball';
+    const albumJob=route && window.gLifePortrait && (sport?'athlete':route);
     const place=albumJob || !art[kind] || step==='cross' || step==='second' || S.wk?.ev==='cr';
     card.classList.add('gt-scene','gt-'+kind);
     const header=document.createElement('div');
@@ -236,7 +241,7 @@
       card.classList.add('gt-album');
       header.classList.add('gt-place');
       window.gPaintWorkplace(header,albumJob);
-      header.insertAdjacentHTML('beforeend',window.gLifePortrait(wkAge(),albumJob));
+      header.insertAdjacentHTML('beforeend',window.gLifePortrait(UI.forkCur?.age ?? bondNowAge(),albumJob));
       header.querySelector('.ga-face').setAttribute('aria-hidden','true');
     }else if(place){
       header.classList.add('gt-place');
@@ -249,8 +254,8 @@
       header.append(badge);
     }
     const stage=card.dataset.forkId && $app.dataset.forkStage;
-    if(routes[kind]||chapters[kind]||kind==='gamer'||kind==='class'||kind==='game'){
-      const steps=kind==='gamer'?['rookie','vet']:['early','mid','vet'];
+    if(sport||routes[kind]||chapters[kind]||kind==='gamer'||kind==='class'||kind==='game'){
+      const steps=sport?['youth','rookie','vet']:kind==='gamer'?['rookie','vet']:['early','mid','vet'];
       const n=steps.indexOf(stage);
       if(n>=0)header.querySelector('strong').insertAdjacentHTML('afterend',
         '<span class="gt-stages" aria-hidden="true">'+steps.map((_,i)=>'<i class="'+(i===n?'now':i<n?'past':'')+'"></i>').join('')+'</span>');

@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const {box:r,path,at,repeat:many,svg,star,person,ink,paper,gold,red,teal}=window.gPixels;
- // Columns are consecutive pairs of options in fork order. A scene is a
+ // Offline fallback art. Columns are consecutive pairs of options in fork order. A scene is a
  // workplace (or landscape) plus the action taking place in front of it.
  const pairs={
  teacher:'teacher.duo teacher.draw teacher.class teacher.group coast.school teacher.mentor',
@@ -11,16 +11,16 @@
  baseball:'diamond.throw diamond.catch diamond.train diamond.match diamond.coach diamond.throw',
  doctor:'doctor.emergency nurse.child biologist.science coast.clinic coast.visit biologist.flask',
  idol:'idol.band musician.notes idol.group actor.solo musician.mentor idol.sing',
- chef:'chef.sauce chef.cook village.food chef.crew chef.book chef.mentor',
- profiler:'police.search profiler.lab profiler.file teacher.mentor teacher.book police.search',
+ chef:'chef.sauce chef.cook village.food chef.crew chef.box chef.sauce',
+ profiler:'police.search profiler.lab profiler.file teacher.mentor profiler.search ai.file',
  firefighter:'firefighter.fire firefighter.rescue firefighter.crew teacher.child forest.fire city.ladder',
  webtoon:'night.castle village.draw webtoon.draw webtoon.crew civil.gallery webtoon.mentor',
- ceo:'ceo.chart store.talk office.case ceo.crew ceo.pass office.mentor',
+ ceo:'ceo.chart store.talk office.case ceo.crew office.crew robot.bot',
  creator:'creator.phone creator.film ceo.camera creator.solo creator.slate creator.group',
- police:'police.solo city.signal profiler.search teacher.child police.crew city.solo',
- vet:'vet.cat forest.cow forest.bird vet.crew teacher.lecture vet.cat',
+ police:'police.solo city.signal profiler.search teacher.child police.tv city.walk',
+ vet:'vet.cat forest.cow forest.bird vet.crew village.cat night.cat',
  nurse:'doctor.emergency nurse.child nurse.crew coast.clinic village.visit nurse.schedule',
- baker:'robot.bread village.bread store.bread baker.mentor baker.class baker.pass',
+ baker:'robot.bread village.bread store.bread baker.mentor baker.child store.bread',
  actor:'idol.solo actor.film actor.solo idol.class actor.camera idol.sing',
  designer:'designer.crew designer.draw village.dress designer.recycle idol.dress teacher.book',
  biologist:'biologist.science forest.search biologist.crew civil.gallery biologist.book forest.class',
@@ -29,29 +29,29 @@
  musician:'musician.notes musician.album actor.notes musician.mentor musician.solo musician.band',
  animator:'actor.film animator.tv animator.camera animator.mentor animator.draw animator.crew',
  novelist:'night.story novelist.book actor.book novelist.draw novelist.book novelist.mentor',
- pharmacist:'doctor.pills village.pills biologist.flask pharmacist.pills pharmacist.pass coast.pills',
- lawyer:'ceo.crew office.talk lawyer.solo civil.talk librarian.book lawyer.case',
+ pharmacist:'doctor.pills village.pills biologist.flask pharmacist.pills village.pills coast.med',
+ lawyer:'ceo.crew office.talk lawyer.solo civil.talk lawyer.book civil.talk',
  announcer:'announcer.cast idol.host gamer.cast announcer.child announcer.live creator.camera',
  makeup:'makeup.solo makeup.wedding makeup.mentor idol.crew actor.slate counselor.child',
- hairdresser:'hairdresser.crew hairdresser.talk hairdresser.solo teacher.mentor hairdresser.pass hairdresser.talk',
+ hairdresser:'hairdresser.crew hairdresser.talk hairdresser.solo teacher.mentor village.visit idol.crew',
  pettrainer:'pettrainer.dog village.dog pettrainer.class pettrainer.heart village.dog pettrainer.dog',
  zookeeper:'zookeeper.big zookeeper.baby zookeeper.class forest.bird zookeeper.heart zookeeper.book',
- voice:'animator.host forest.host voice.crew voice.book voice.host voice.pass',
+ voice:'animator.host forest.host voice.crew voice.book voice.host ai.talk',
  architect:'architect.crew village.house architect.draw village.school village.house city.hall',
  robot:'robot.arm robot.care ceo.bot coast.bot architect.draw robot.bot',
- ai:'doctor.chip teacher.chip ceo.chip ai.check ai.book ai.chip',
+ ai:'doctor.chip teacher.chip ceo.chip ai.check ai.book teacher.talk',
  astronaut:'astronaut.flask space.moon astronaut.mentor space.mars space.rocket ai.crew',
  reporter:'city.camera reporter.file reporter.crew reporter.child reporter.draw reporter.book',
- counselor:'teacher.talk counselor.talk teacher.lecture counselor.crew counselor.book counselor.talk',
+ counselor:'teacher.talk counselor.talk teacher.lecture counselor.crew announcer.host counselor.talk',
  weather:'weather.forecast coast.forecast announcer.forecast climate.lab weather.cast coast.forecast',
- magician:'magician.solo village.magic teacher.magic idol.magic magician.magic magician.pass',
- drone:'forest.searchDrone village.parcel ceo.drone teacher.drone drone.book forest.drone',
+ magician:'magician.solo village.magic teacher.magic idol.magic magician.magic announcer.magic',
+ drone:'forest.searchDrone village.parcel ceo.drone teacher.drone city.drone forest.drone',
  librarian:'librarian.crew village.bus librarian.solo librarian.file librarian.book village.book',
  civil:'civil.talk ceo.file city.rescue village.play civil.talk civil.book',
- smartfarm:'smartfarm.berry smartfarm.box forest.crew smartfarm.mentor smartfarm.pass smartfarm.sprout',
- socialworker:'village.visit teacher.class socialworker.crew socialworker.talk socialworker.book village.talk',
+ smartfarm:'smartfarm.berry smartfarm.box forest.crew smartfarm.mentor forest.berry smartfarm.sprout',
+ socialworker:'village.visit teacher.class socialworker.crew socialworker.talk ai.phone village.visit',
  travel:'village.group coast.clean travel.crew travel.group travel.plane village.walk',
- politician:'civil.talk politician.file politician.host village.talk politician.pass teacher.class',
+ politician:'civil.talk politician.file politician.host village.talk robot.crew forest.class',
  soldier:'forest.rescue soldier.signal soldier.crew travel.heart soldier.mentor village.class',
  climate:'climate.forecast teacher.class civil.file city.forest climate.book forest.group',
  store:'village.shop store.crew office.chart store.solo store.pass store.class'
@@ -61,7 +61,7 @@
    const keys=row.split(' ');
    const stages=job==='gamer'?['rookie','vet']:
      ['soccer','baseball'].includes(job)?['youth','rookie','vet']:['early','mid','vet'];
-   stages.forEach((stage,i)=>byId.set('fork.'+job+'.'+stage,keys.slice(2*i,2*i+2)));
+   stages.forEach((stage,i)=>byId.set('fork.'+job+'.'+stage,{row:i,keys:keys.slice(2*i,2*i+2)}));
  }
  const drone=[['city.med','village.parcel'],['forest.searchDrone','smartfarm.map'],['night.searchDrone','night.show']];
  const blues='#519ed3',grass='#4b9870',pink='#fa86a6',brown='#7c4233',cream='#ffdb9f';
@@ -210,18 +210,41 @@
    span.insertAdjacentHTML('beforeend',svg(art));
    return span;
  }
+ // Each normal sheet is read in pairs from top to bottom. Extra scenes reflect
+ // the choices actually offered by forklink.js, including keeping a workplace.
+ const stay=['vet:2','nurse:0','nurse:2','baker:1','actor:2','designer:2',
+   'animator:1','pharmacist:2','lawyer:2','makeup:2','hairdresser:2','pettrainer:0',
+   'zookeeper:1','zookeeper:2','architect:2','weather:1','librarian:1','librarian:2','civil:2'];
+ const grow=['chef','baker','designer','pharmacist','hairdresser','architect','gamedev'];
+ function albumCell(job,stage,row,pick,variant){
+   if(variant!=null)return ['drone-work',variant*2+pick];
+   const place=S.wp?.[job]?.k;
+   let extra=-1;
+   if(pick===2)extra=stay.indexOf(job+':'+place);
+   else if(stage==='mid' && S.fork?.biz?.[job]?.from==='wp' && grow.includes(job)
+       && typeof FL_BIZ!=='undefined' && FL_BIZ[job]?.m===pick)extra=stay.length+grow.indexOf(job);
+   if(extra>=0)return ['work'+Math.floor(extra/6),extra%6];
+   if(pick<2)return [job,row*2+pick];
+ }
  function paint(card){
    const id=card.dataset.forkId;
    if(!id||card.dataset.gtStep!=='fork')return;
-   const job=id.split('.')[1];
-   const choices=byId.get(id);
-   if(choices?.length!==2)return;
-   const keys=id==='fork.drone.early'&&drone[S.wp?.drone?.k]||choices;
+   const [,job,stage]=id.split('.');
+   const pair=byId.get(id);
+   if(!pair)return;
+   const variant=card.dataset.gtDrone;
+   const keys=drone[variant]||pair.keys;
    for(const btn of card.querySelectorAll('.gt-option')){
      if(btn.querySelector('.gca-scene'))continue;
-     const key=btn.dataset.v==='2'?job+'.solo':keys[btn.dataset.v];
+     const key=btn.dataset.v==='2'?(job==='makeup'?'makeup.duo':job+'.solo'):keys[btn.dataset.v];
      const panel=key&&scene(key,id);
-     if(panel)btn.prepend(panel);
+     if(!panel)continue;
+     const cell=albumCell(job,stage,pair.row,Number(btn.dataset.v),variant);
+     if(cell){
+       panel.dataset.sheet=cell[0];
+       panel.dataset.cell=cell[1];
+     }
+     btn.prepend(panel);
    }
  }
  window.gChoiceArt=paint;
