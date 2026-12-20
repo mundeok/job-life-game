@@ -40,6 +40,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     function checkScene(card){
       const id=card.dataset.forkId,buttons=[...card.querySelectorAll('.choice')].filter(b=>/^(choose|wkChoose|yaChoose|proYaChoose)$/.test(b.dataset.a));
       const art=[...card.querySelectorAll('.gca-scene')];
+      const [,job,stage]=id.split('.');
+      const album=(job==='teacher'||job==='gamedev')&&card.dataset.gtStep==='fork';
+      if(card.classList.contains('gt-album')!==album)throw Error('portrait scope '+id);
+      if(album){
+        if(!card.querySelector('.gt-banner .ga-face [data-uniform="'+job+'"]'))throw Error('portrait '+id);
+        const y={early:.4,mid:50,vet:99.6}[stage];
+        for(const [i,el] of art.entries()){
+          const style=getComputedStyle(el,'::after');
+          if(!style.backgroundImage.includes('g-choice-'+job+'.webp')||
+             parseFloat(style.backgroundPositionX)!==(i?99.4:.6)||parseFloat(style.backgroundPositionY)!==y||
+             el.clientWidth<buttons[i].clientWidth-2||el.clientHeight<95)throw Error('album art '+id+' '+i);
+        }
+      }
       if(card.dataset.gtStep!=='fork'){
         if(art.length)throw Error('unexpected illustration '+id);
         return;

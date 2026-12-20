@@ -222,14 +222,23 @@
     if(!info)return;
     const [kind,title,back,caption,step]=info;
     if(step)card.dataset.gtStep=step;
-    const place=!art[kind] || step==='cross' || step==='second' || S.wk?.ev==='cr';
+    // The player is the narrator. The two illustrations show who they meet.
+    const albumJob=step==='fork' && window.gLifePortrait &&
+      /^fork\.(teacher|gamedev)\.(early|mid|vet)$/.exec(card.dataset.forkId)?.[1];
+    const place=albumJob || !art[kind] || step==='cross' || step==='second' || S.wk?.ev==='cr';
     card.classList.add('gt-scene','gt-'+kind);
     const header=document.createElement('div');
     header.className='gt-banner';
     header.innerHTML=`<div><small>${caption||(back?'그때의 선택이 돌아왔어요':'내 인생의 갈림길')}</small><strong>${title}</strong></div>
       ${place?'':`<svg aria-hidden="true" viewBox="0 0 195 100"><path fill="#ffffff18" d="M10 100L80 0H120L50 100M70 100L140 0H155L85 100"/>
       ${art[kind]}<path fill="#ffe997" d="M40 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM24 42l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>`}`;
-    if(place){
+    if(albumJob){
+      card.classList.add('gt-album');
+      header.classList.add('gt-place');
+      window.gPaintWorkplace(header,albumJob);
+      header.insertAdjacentHTML('beforeend',window.gLifePortrait(wkAge(),albumJob));
+      header.querySelector('.ga-face').setAttribute('aria-hidden','true');
+    }else if(place){
       header.classList.add('gt-place');
       window.gPaintWorkplace(header,kind);
       const k=window.gToolIndex(kind);

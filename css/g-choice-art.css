@@ -13,3 +13,42 @@
  .gca-scene>svg{transition:scale .2s ease-out;transform-origin:0 94%}
  .gt-option:hover .gca-scene>svg{scale:1.05}
 }
+
+/* The player keeps the growth album portrait. The two choices show their view. */
+.gt-album[data-fork-id^="fork.teacher."]{--sheet:url('../assets/g-choice-teacher.webp');--shade:#143f34;--highlight:#ffe596}
+.gt-album[data-fork-id^="fork.gamedev."]{--sheet:url('../assets/g-choice-gamedev.webp');--shade:#29234e;--highlight:#c1f6ff}
+#play .gt-album .gt-banner{
+ --veil:var(--shade);--accent:var(--highlight);
+ min-height:0;padding:8px clamp(20px,6cqw,36px) 8px 0;gap:8px
+}
+.gt-album .gt-banner>.gw-world{filter:blur(2px)}
+#play .gt-album .gt-banner>div:not(.gw-world){max-width:none;padding-block:0}
+#play .gt-album .gt-stages{margin-top:7px}
+.gt-album .ga-face{
+ width:clamp(74px,21cqw,118px);border-radius:22%;border:2px solid #fff9eb;
+ overflow:visible;flex:none;box-shadow:0 3px 0 #21193d67
+}
+.gt-album .ga-face svg{width:100%;animation:none}
+.gt-album .gtool{display:block;right:-13%;top:5%}
+#play .gt-album .gt-pair>.gt-option:not(:disabled):not(.on){
+ display:flex;flex-direction:column;align-items:stretch;font-weight:750;line-height:1.35;padding:10px 12px;
+ border:1px solid #a4bcae;background:#fffdf7;box-shadow:0 2px #cfdbcf
+}
+#play .gt-album .gt-pair>.gt-option:not(:disabled):not(.on):is(:active,:focus-visible,:hover){border-color:var(--shade);box-shadow:0 0 0 2px var(--shade)}
+#play .gt-album .gt-option .gca-scene{
+ float:none;width:auto;aspect-ratio:2.25;height:auto;margin:-10px -12px 9px;border-radius:0
+}
+#play .gt-album .gt-pair>.gt-option:before{
+ position:absolute;float:none;top:8px;left:8px;background:var(--shade);
+ box-shadow:0 0 0 2px #fff3cf,0 2px 6px #34293777
+}
+/* A/B columns and early/mid/vet rows. The previous SVG remains behind the
+   art if an offline copy is missing a sheet. Inset so adjacent cells never bleed. */
+.gt-album[data-fork-id$=".mid"]{--album-y:50%}
+.gt-album[data-fork-id$=".vet"]{--album-y:99.6%}
+.gt-album .gt-option[data-v="1"]{--album-x:99.4%}
+.gt-album .gt-option:is([data-v="0"],[data-v="1"]) .gca-scene:after{
+ content:"";position:absolute;inset:0;
+ background:var(--sheet) var(--album-x,.6%) var(--album-y,.4%)/202% 303% no-repeat
+}
+#play .gt-album .gt-option .fork-gl{margin-top:auto!important;padding-top:4px}
