@@ -210,7 +210,7 @@ function ltRtDef() {
   const L = S.late, j = job(L.jid), T = ltText(L.jid);
   return { icon: j.icon, tag: `📌 ${L.endAge}살에 이룬 꿈: 「${L.end}」`, title: `은퇴 뒤, 제2의 직업 ${j.name}(으)로 일하는 하루예요. ${T.retire}`, choices: [
     { t: '이 일을 처음 시작하는 사람에게 내 방법을 알려 준다', e: { st: { care: 2 }, life: { happy: 4, social: 3 } }, msg: '"늦게 시작한 사람이 제일 잘 가르쳐요." 새로 온 사람이 내 공책을 베껴 갔다.' },
-    { t: '하루하루를 사진과 글로 남겨 「늦게 핀 꿈 일기」를 만든다', e: { st: { creative: 2 }, life: { happy: 5 } }, msg: '일기는 손주에게 물려줄 책이 되었다.' }] };
+    { t: '하루하루를 사진과 글로 남겨 「늦게 핀 꿈 일기」를 만든다', e: { st: { creative: 2 }, life: { happy: 5 } }, msg: '일기는 동네 도서관에 꽂혔다.' }] };
 }
 PHASES.rtLate = function () {
   const d = ltRtDef();

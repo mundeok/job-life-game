@@ -9,7 +9,7 @@ const CLOSE = { req: s => s.friends.some(f => !f.moved && f.score >= 60), why: '
 
 const CHOICE_MORE = {
   // ---- 지역·가족 ----
-  grandmaGarden: { t: { 0: '할머니와 상추 모종을 같이 심는다', 1: '다음 주에 돕겠다고 말씀드린다' },
+  grandmaGarden: { t: { 0: '할머니와 상추 모종을 같이 심는다', 1: '오늘은 놀고 다음 주에 돕는다' },
     add: { t: '텃밭 식물 이름표를 만들어 꽂아 드린다', e: { st: { creative: 2, detail: 2 }, life: { social: 1 } }, msg: '할머니가 이름표를 보고 활짝 웃으셨어요.' },
     lock: [HAS('curious'), { t: '흙 속 지렁이가 왜 좋은지 여쭤본다', e: { st: { inquiry: 4 }, discover: 'smartfarm' }, msg: '지렁이가 흙을 숨 쉬게 해 준대요. 요즘은 센서로 흙을 살피는 스마트팜도 있대요.' }] },
   seaFarm: { t: { 0: '양식장에서 물고기 먹이 주는 걸 본다', 1: '바닷가에서 친구들과 수영한다' },

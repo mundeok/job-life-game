@@ -96,7 +96,7 @@ wkPickEvent = (f => function () {
 | 5~9 | `hand.js` `opp.js` `scenes.js` `growth.js` `career.js` | 손패 다양화·카드 순간, 기회 카드, 학기 미션·1분 체험, 카드 성장·친구 단계·숨은 엔딩 `HIDDEN_ENDINGS`·해금 `UNLOCKS`, 꿈 경험 카드·부모님 바람·용돈 사정 |
 | 10~12 | `places.js` `schools.js` `hometown.js` | 전국 229개 시·군·구, 실제 학교 이름, 태어날 곳·입학·고등학교 고르기 |
 | 13 | `young.js` | 진로 준비 전체 |
-| 14~17 | `life.js` `lifemore.js` `lifejobs.js` `lifereal.js` | 직업 생활·은퇴 엔진, 직업별 장면, 축하 카드 `moment()`, 두 번째 진로, 직급 이름·월급 명세서·뉴스 |
+| 14~17 | `life.js` `lifemore.js` `lifejobs.js` `lifereal.js` | 직업 생활·은퇴 엔진, 직업별 장면, 축하 카드 `moment()`, 두 번째 진로, 직급 이름·월급 명세서·뉴스, 조직 직업 확인 `cfOrg(strict)`(발령·어린 팀장) |
 | 18 | `jobs2.js` | 직업 28개 추가(짧은 글 형식 → 모든 표에 등록) → 49개, 매장 매니저 더해 50개 |
 | 19~29 | `trywork.js` `growmore.js` `early.js` `jobstat.js` `hobby.js` `story.js` `story2.js` `story3.js` `polish.js` `tutorial.js` `again.js` | 입직 단계·1분 직업 체험, 조사 고침 `josaFix`·덱, 일찍 시작하는 직업, 직업별 능력치 이름, 취미↔꿈, 직업 이야기 갈래, 다듬기, 첫 판 안내 |
 

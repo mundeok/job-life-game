@@ -28,7 +28,7 @@ const EVENTS = [
     cond: s => s.region === 'farm' && s.age <= 13,
     choices: [
       { t: '같이 한다', e: { st: { body: 4, care: 3 }, discover: 'smartfarm' }, msg: '할머니께 요즘은 스마트팜도 있다는 이야기를 들었어요.' },
-      { t: '정중히 거절한다', e: {}, msg: '다음에 돕겠다고 말씀드렸어요.' },
+      { t: '정중히 거절한다', e: { life: { happy: 3 } }, msg: '오늘은 실컷 놀고, 다음 주에 가기로 했어요.' },
     ] },
   { id: 'seaFarm', icon: '🐟', title: '바닷가 양식장을 견학할 기회가 생겼어요', w: 4, once: true,
     cond: s => s.region === 'sea' && s.age <= 14,
@@ -227,7 +227,7 @@ const EVENTS = [
     cond: s => s.age >= 15,
     choices: [
       { t: '흥미 검사를 받아 본다', e: { action: 'interestTest' } },
-      { t: '나중에 받는다', e: {}, msg: '다음 기회에 받기로 했어요.' },
+      { t: '나중에 받는다', e: { life: { happy: 2 } }, msg: '조금 더 스스로 생각해 보기로 했어요.' },
     ] },
   { id: 'aiNews', icon: '📰', title: '뉴스: AI가 일하는 방식을 바꾸고 있대요', w: 3, once: true,
     cond: s => s.age >= 13,
@@ -330,7 +330,7 @@ const EVENTS = [
     choices: [
       { t: '공책에 설계도를 그린다', e: { st: { creative: 3, detail: 1 }, flag: 'inventor' }, msg: '공책이 아이디어로 가득 찼어요.' },
       { t: '집에 있는 재료로 바로 만들어 본다', e: { st: { body: 2, creative: 2 }, flag: 'inventor' }, msg: '조금 삐뚤지만 진짜로 작동했어요!' },
-      { t: '나중에 해 보기로 한다', e: {}, msg: '아이디어를 메모해 두었어요.' },
+      { t: '나중에 해 보기로 한다', e: { st: { detail: 1 }, life: { health: 1 } }, msg: '메모해 두고 오늘은 푹 쉬었어요.' },
     ] },
   { id: 'inventContest', icon: '🏆', title: '청소년 발명 대회에 내 발명품을 내 볼까요?', w: 20, once: true,
     cond: s => s.flags.inventor && s.age >= 11,
@@ -350,7 +350,7 @@ const EVENTS = [
     choices: [
       { t: '동네 돌봄 모임에 알린다', e: { st: { care: 3 }, flag: 'catCare' }, msg: '이웃 어른들이 함께 돌봐 주기로 했어요.' },
       { t: '고양이에 대해 먼저 공부한다', e: { st: { inquiry: 3 }, flag: 'catCare' }, msg: '고양이에게 주면 안 되는 음식이 있다는 걸 알았어요.' },
-      { t: '멀리서 지켜보기만 한다', e: {}, msg: '고양이가 담장 위로 사뿐히 올라갔어요.' },
+      { t: '멀리서 조용히 지켜본다', e: { st: { detail: 1 }, life: { happy: 1 } }, msg: '놀라지 않은 고양이가 담장 위로 올라갔어요.' },
     ] },
   { id: 'catVet', icon: '🏥', title: '돌보던 고양이가 다리를 절어요', w: 20, once: true,
     cond: s => s.flags.catCare,

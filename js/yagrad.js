@@ -18,7 +18,7 @@ function ygSeedDef() {
   const [tn, ti, ts] = WK_TASKS[jid][0];
   return {
     icon: '🎓',
-    title: `${w} 주제를 정하는 날이에요. 교수님이 "1년 동안 붙잡고 있을 주제니까, 진짜 하고 싶은 걸로 정해요" 하세요`,
+    title: `${w} 주제를 정하는 날이에요. ${S.ya && S.ya.path === 'training' ? '훈련 선생님' : '교수님'}이 "1년 동안 붙잡고 있을 주제니까, 진짜 하고 싶은 걸로 정해요" 하세요`,
     choices: [
       { t: `${ti} ${j.name}의 진짜 일 「${tn}」을(를) 주제로 해 본다`, e: { st: ygSoft(ts), dream: 2 }, msg: `${j.icon} 현장 사람들에게 메일을 보내 물어보며 ${w}을(를) 시작했어요. 모르는 게 많아서 오히려 신났어요.` },
       { t: '{friend}와(과) 팀을 꾸려 서로 잘하는 걸 합친다', e: { st: { lead: 1, care: 1 }, life: { social: 4 }, friend: 6 }, msg: '{friend}와(과) 역할을 나누었어요. 내가 못 하는 걸 친구가 해 주니 생각보다 큰 걸 만들 수 있겠어요.' },

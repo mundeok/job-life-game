@@ -1,6 +1,13 @@
 // 직업 생활·은퇴 후 이야기 더하기 + 큰 순간 효과 + 단계별로 끊어 하기
 // WK_JOB_EV: 직업마다 그 일에서만 생기는 장면 3장 (WK_HARD 고충 1장과 합쳐 직업마다 4장)
 // 형식: [아이콘, 장면, [[선택지, 효과, 결과 문장], ...]]
+// 2026-12-20 공통 장면 손보기: 발령·어린 팀장은 조직에서 일하는 직업만(선수·무대·가게·내 회사·혼자 하는 창작은 빼기)
+function cfOrg(strict) {
+  const j = S.wk && S.wk.job, g = typeof wfGroup === 'function' ? wfGroup(j) : '';
+  if (!j || (S.fork && S.fork.biz) || ['sport', 'stage', 'shop'].includes(g)) return false;
+  if (['ceo', 'creator', 'webtoon', 'novelist', 'politician', 'smartfarm'].includes(j)) return false;
+  return !(strict && g === 'create');
+}
 const WK_JOB_EV = {
   athlete: [
     ['🎤', '경기가 끝나고 어린이 팬이 사인을 받으러 달려왔어요', [['이름을 물어보고 응원 문장까지 써 준다', { st: { care: 2 }, life: { happy: 4 } }, '아이가 사인지를 꼭 껴안고 돌아갔다.'], ['함께 공을 몇 번 주고받는다', { st: { body: 1 }, life: { social: 3 } }, '아이 부모님이 영상을 찍어 고맙다고 했다.'], ['다음 훈련 때문에 사인만 빠르게 해 준다', { perf: 1 }, '훈련에 늦지 않았다.']]],
@@ -120,7 +127,7 @@ WK_EVENTS.push(
     { t: '나도 퇴근 후 자격증 공부를 시작한다', e: { st: { inquiry: 2 }, skill: 1, life: { health: -2 } }, msg: '1년 만에 자격증을 땄다.' },
     { t: '남과 비교하지 않고 내 속도를 지킨다', e: { life: { happy: 4 } }, msg: '마음이 편해지니 일도 잘 됐다.' },
     { t: '동기들과 함께 공부 모임을 만든다', e: { st: { lead: 1 }, life: { social: 4 } }, msg: '공부 모임이 수다 모임이 되기도 했다.' }] },
-  { id: 'wk_move', icon: '🚚', title: '다른 지역으로 발령이 났어요. 낯선 도시에서 2년을 지내야 해요', cond: () => wkAge() >= 28 && wkAge() <= 46 && !['creator', 'webtoon', 'smartfarm', 'politician'].includes(S.wk.job), choices: [
+  { id: 'wk_move', icon: '🚚', title: '다른 지역으로 발령이 났어요. 낯선 도시에서 2년을 지내야 해요', cond: () => wkAge() >= 28 && wkAge() <= 46 && cfOrg(1), choices: [
     { t: '새 동네를 탐험하며 즐긴다', e: { st: { inquiry: 2 }, life: { happy: 3 } }, msg: '맛집 지도를 새로 그렸다.' },
     { t: '주말마다 집에 오가며 지낸다', e: { life: { health: -2, social: 2 } }, msg: '기차 안에서 책을 많이 읽었다.' },
     { t: '가족과 함께 이사한다', e: { life: { social: -1, happy: 2 }, st: { lead: 1 } }, msg: '새 동네에서 새 이웃이 생겼다.' }] },
@@ -132,7 +139,7 @@ WK_EVENTS.push(
     { t: '처음 이 일을 고른 이유를 떠올린다', e: { life: { happy: 4 }, perf: 1 }, msg: '그때의 마음이 다시 생겼다.' },
     { t: '안식 휴가를 내고 나를 돌아본다', e: { life: { health: 5, happy: 4 }, perf: -2 }, msg: '한 달 쉬고 나니 새 힘이 났다.' },
     { t: '새로운 직업에 도전한다', e: { switchJob: 1 }, msg: '' }] },
-  { id: 'wk_youngBoss', icon: '🧑‍💼', title: '나보다 열 살 어린 사람이 우리 팀 팀장이 됐어요', cond: () => wkAge() >= 44 && S.wk.level <= 1, choices: [
+  { id: 'wk_youngBoss', icon: '🧑‍💼', title: '나보다 열 살 어린 사람이 우리 팀 팀장이 됐어요', cond: () => wkAge() >= 44 && S.wk.level <= 1 && cfOrg(0), choices: [
     { t: '진심으로 축하하고 경험을 보탠다', e: { st: { care: 2 }, life: { social: 3 }, mentor: 1 }, msg: '새 팀장이 어려울 때마다 나를 찾았다.' },
     { t: '나도 새로 배워 다시 도전한다', e: { st: { inquiry: 2 }, skill: 1, perf: 1 }, msg: '배움에는 나이가 없었다.' },
     { t: '직급보다 내가 좋아하는 일에 집중한다', e: { life: { happy: 4 } }, msg: '일이 다시 즐거워졌다.' }] },
@@ -176,13 +183,13 @@ RT_EVENTS.push(
     { t: '응원단으로 참가한다', e: { life: { social: 4, happy: 2 } }, msg: '목이 쉬도록 응원했다.' }] },
   { id: 'rt_robot', icon: '🤖', title: '집에 말하는 AI 도우미가 생겼어요', choices: [
     { t: '쓰는 법을 배워 일정과 약 시간을 맡긴다', e: { st: { inquiry: 2 }, life: { health: 2 } }, msg: '이제 약 먹는 시간을 잊지 않는다.', learn: 1 },
-    { t: 'AI에게 내 옛날 이야기를 들려준다', e: { life: { happy: 4 } }, msg: 'AI가 내 이야기를 정리해 손주에게 보내 주었다.' }] },
+    { t: 'AI에게 내 옛날 이야기를 들려준다', e: { life: { happy: 4 } }, msg: 'AI가 내 이야기를 정리해 가족에게 보냈다.' }] },
   { id: 'rt_childDream', icon: '🌠', title: '문득 어릴 적 꿈 {childDream}이(가) 떠올랐어요', cond: () => S.childDream && S.childDream !== 'none', choices: [
     { t: '그 꿈과 비슷한 체험을 해 본다', e: { life: { happy: 6 } }, msg: '70년 만에 어릴 적 꿈을 잠깐 이뤘다.' },
-    { t: '손주에게 그 꿈 이야기를 들려준다', e: { life: { happy: 4, social: 2 } }, msg: '손주가 "나도 그거 해 볼래!" 했다.' }] },
+    { t: '동네 아이들에게 그 꿈 이야기를 한다', e: { life: { happy: 4, social: 2 } }, msg: '한 아이가 "나도 해 볼래!" 했다.' }] },
   { id: 'rt_garden', icon: '🥕', title: '텃밭에서 채소가 너무 많이 자랐어요', choices: [
     { t: '경로당과 이웃에 나눠 준다', e: { st: { care: 2 }, life: { social: 4 } }, msg: '이웃들이 반찬을 만들어 돌려주었다.', vol: 1 },
-    { t: '손주들과 함께 김장을 한다', e: { life: { happy: 5 } }, msg: '온 가족이 빨간 손으로 웃었다.' }] },
+    { t: '이웃들과 김장 잔치를 한다', e: { life: { happy: 5 } }, msg: '모두 빨간 손으로 웃었다.' }] },
 );
 
 // ---------- 큰 순간: 화면 가운데 축하 카드 ----------

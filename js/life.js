@@ -107,13 +107,13 @@ const WK_HARD = {
 // 직업 생활 이야기 (cond: 나올 때, w: 무게)
 const WK_EVENTS = [
   { id: 'wk_hard', icon: '😓', w: 4, hard: true },
-  { id: 'wk_ai', icon: '🤖', title: '회사에 AI 프로그램이 들어왔어요', cond: () => wkAge() >= 30, choices: [
+  { id: 'wk_ai', icon: '🤖', title: '일터에 AI 프로그램이 들어왔어요', cond: () => wkAge() >= 30, choices: [
     { t: 'AI 쓰는 법을 먼저 배워 동료에게도 알려 준다', e: { st: { inquiry: 3 }, skill: 1, perf: 1 }, msg: '일이 빨라졌고 동료들도 고마워했다.' },
     { t: '지금까지 하던 내 방식을 지킨다', e: { st: { detail: 2 } }, msg: '익숙한 방식이 편했지만, 몇 년 뒤 다시 배워야 할 것 같다.' },
     { t: 'AI가 못 하는 일(사람 마음 살피기)을 더 잘한다', e: { st: { care: 3 } }, msg: '사람만 할 수 있는 일이 무엇인지 알게 됐다.' }] },
   { id: 'wk_climate', icon: '🌍', title: '기후 변화로 내 일에도 바뀌는 것이 생겼어요', cond: () => wkAge() >= 34, choices: [
     { t: '친환경 방법을 공부해 일에 적용한다', e: { st: { inquiry: 2 }, skill: 1 }, msg: '일하는 방식이 조금씩 바뀌었다.' },
-    { t: '팀에서 에너지 아끼기 캠페인을 연다', e: { st: { lead: 2 } }, msg: '사무실 전기 요금이 줄었다.' },
+    { t: '일터에서 에너지 아끼기 캠페인을 연다', e: { st: { lead: 2 } }, msg: '일터 전기 요금이 줄었다.' },
     { t: '지금은 맡은 일에 집중한다', e: { perf: 1 }, msg: '변화는 천천히 따라가기로 했다.' }] },
   { id: 'wk_newjob', icon: '✨', title: '세상에 새로운 직업이 생겼대요', cond: () => wkAge() >= 36, choices: [
     { t: '어떤 일인지 찾아본다', e: { st: { inquiry: 2 }, newJob: 1 }, msg: '세상은 계속 새로운 일을 만들어 낸다.' },
@@ -126,10 +126,10 @@ const WK_EVENTS = [
   { id: 'wk_junior', icon: '🧑‍🏫', title: '후배가 일을 가르쳐 달라고 해요', cond: () => S.wk.level >= 1, choices: [
     { t: '시간을 내서 가르친다', e: { st: { care: 3 }, life: { social: 2 }, mentor: 1 }, msg: '후배가 "선배 덕분이에요"라고 했다.' },
     { t: '내 일에 먼저 집중한다', e: { perf: 2 }, msg: '이번엔 내 일을 먼저 끝냈다.' },
-    { t: '후배들끼리 공부 모임을 만들어 준다', e: { st: { lead: 2 }, mentor: 1 }, msg: '모임이 회사 전통이 됐다.' }] },
+    { t: '후배들끼리 공부 모임을 만들어 준다', e: { st: { lead: 2 }, mentor: 1 }, msg: '모임이 일터 전통이 됐다.' }] },
   { id: 'wk_burn', icon: '🔋', title: '일이 너무 많아 몸과 마음이 지쳤어요', cond: () => S.life.health <= 50 || S.life.happy <= 50, choices: [
     { t: '휴가를 내고 푹 쉰다', e: { life: { health: 8, happy: 5 }, perf: -1 }, msg: '쉬고 오니 일이 다시 즐거워졌다.' },
-    { t: '일을 나눠 달라고 팀장님께 말한다', e: { life: { health: 4 }, st: { lead: 1 } }, msg: '말하길 잘했다. 혼자 다 할 필요는 없었다.' },
+    { t: '일을 나눠 달라고 동료들에게 말한다', e: { life: { health: 4 }, st: { lead: 1 } }, msg: '말하길 잘했다. 혼자 다 할 필요는 없었다.' },
     { t: '상담 센터에서 이야기를 나눈다', e: { life: { happy: 6 } }, msg: '마음이 한결 가벼워졌다.' }] },
   { id: 'wk_meet', icon: '💞', w: 5, title: '소중한 사람을 만났어요', cond: () => !S.wk.partner && !S.wk.single && wkAge() >= 28 && wkAge() <= 40, choices: [
     { t: '함께 가정을 꾸린다', e: { partner: 1, life: { happy: 6, social: 3 } }, msg: '소중한 사람과 가족이 되었다.' },
@@ -177,7 +177,7 @@ const WK_EVENTS = [
     { t: '동네 모임을 만들어 함께 돕는다', e: { vol: 1, st: { lead: 2 } }, msg: '이웃들과 처음 인사를 나눴다.' },
     { t: '기부금을 보낸다', e: { cash: -500000, vol: 1 }, msg: '작지만 마음을 보탰다.' }] },
   { id: 'wk_promoTest', icon: '📋', title: '{growTest}을(를) 앞두고 있어요', cond: () => S.wk.level < 3 && S.wk.perf >= WK_PERF[S.wk.level] - 3, choices: [
-    { t: '발표 자료를 밤새 준비한다', e: { perf: 3, life: { health: -3 } }, msg: '발표를 무사히 마쳤다.' },
+    { t: '밤늦게까지 마지막 준비를 한다', e: { perf: 3, life: { health: -3 } }, msg: '준비한 만큼 다 보여 줬다.' },
     { t: '평소 하던 대로 정직하게 보여 준다', e: { perf: 2 }, msg: '꾸준히 해 온 일이 그대로 보였다.' },
     { t: '이번엔 동료에게 기회를 양보한다', e: { st: { care: 3 }, life: { social: 3 } }, msg: '동료가 진심으로 고마워했다.' }] },
 ];
@@ -470,7 +470,7 @@ const RT_EVENTS = [
     { t: '내 경험을 솔직하게 들려준다', e: { st: { lead: 1 }, life: { happy: 4 } }, msg: '후배가 "선배 말씀 덕분에 결정했어요" 했다.', mentorBack: 1 },
     { t: '후배 스스로 답을 찾게 질문해 준다', e: { st: { care: 2 } }, msg: '후배가 스스로 답을 찾았다.', mentorBack: 1 }] },
   { id: 'rt_phone', icon: '📱', title: '동네에 스마트폰 교실이 생겼어요', choices: [
-    { t: '배우러 간다', e: { st: { inquiry: 2 }, life: { social: 2 } }, msg: '손주에게 영상 통화를 걸 수 있게 됐다.', learn: 1 },
+    { t: '배우러 간다', e: { st: { inquiry: 2 }, life: { social: 2 } }, msg: '가족과 영상 통화를 할 수 있게 됐다.', learn: 1 },
     { t: '가르치는 봉사를 한다', e: { st: { care: 2 }, life: { social: 3 } }, msg: '또래 친구들이 고마워했다.', vol: 1 }] },
   { id: 'rt_knee', icon: '🦵', title: '무릎이 예전 같지 않아요', choices: [
     { t: '가벼운 운동을 꾸준히 한다', e: { life: { health: 6 } }, msg: '아쿠아로빅 교실에 다니기 시작했다.' },
