@@ -407,6 +407,14 @@ avatar = (f => function (age) {
 - `g-choice-art.js` 안의 `albumCell`은 선택지마다 `data-sheet`와 `data-cell`을 정한다. 기본 304칸과 드론 세 일터의 6칸, 지금 일터에 남는 C 19칸, 이미 가게를 열었을 때 달라지는 7칸을 합쳐 336칸이다. 마지막 26칸은 `stay` 다음에 `grow` 순서로 이어지며 `work0`부터 `work4`까지 여섯 칸씩 채운다. 저장 항목과 전역 함수는 추가하지 않았다.
 - 선택지 순서나 의미가 바뀌면 해당 칸, 예비 그림 `pairs`, 갈림길 제목도 함께 확인한다. `node tests/turning.cjs`는 두 HTML에서 그림 위치, 파일 읽기, 일터별 보기, 버튼과 저장 상태 보존을 검사한다.
 
+## 8-10. 성장기부터 첫 선배까지 (2026-12-20, GPT 33차)
+
+- 두 HTML이 이미 불러오는 `js/g-chapters.js`와 `css/g-stage.css`를 갱신하고 `assets/g-school-*.webp` 16개를 함께 게시한다. CSS의 상대 경로를 유지한다. 그림 파일은 합계 약 1.06 MB로, 웹에서는 해당 장면의 그림만 불러온다.
+- 학교생활에서는 첫 등교(첫 학기 미션 선택 전), 첫 짝꿍(`desk_0`), 학예회(`festa_0`), 숙제 고민(`hwSeed`), 타임캡슐, 운동회(`sports_0`), 11살 첫 꿈 카드에 그림을 붙인다. `fight`는 14살부터 교복 차림 그림으로 바뀐다.
+- 중학교 입학(`middleStart`), 자유학기 진로 탐색(`freeSemester`), 고교 선택(`highSchoolPick`), 마지막 학교 축제(`lastFestival`), 졸업 후 진로(`yaPath`), 대학 지원(`yaUni`), 첫 선배(`ya_sasu` 또는 `ss`)가 이어진다. 모든 그림이 한 판에 나오지는 않는다.
+- 내부 함수 `schoolPicture`와 `illustrate`는 현재 화면과 사건 ID를 읽어 `#play` 안에 `.g-school[data-school-art]` 한 장을 표시한다. 인물은 장면 예시이며 내 캐릭터는 상단 성장 앨범 버튼에 남는다. 새 전역 함수·저장값·버튼은 없다. 선택·후속 사건·판정 규칙을 바꾸지 않는다.
+- 확인은 `node tests/school-art.cjs`와 `node tests/reading.cjs`로 한다. 그림을 바꿀 때는 작은 화면에서도 얼굴과 행동이 보이는지 확인한다.
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.

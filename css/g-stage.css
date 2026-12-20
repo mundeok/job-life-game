@@ -33,3 +33,37 @@
 .gs-ready #play .event-card .choice[data-a=childPlay] .ic{float:left;font-size:26px;line-height:42px;margin:0 12px 0 0}
 .gs-ready #play .event-card .choice[data-a=childPlay] small{margin:0}
 }
+
+/* 성장기와 첫 일터. 선택과 무관한 그림은 기존 장면 배경 자리를 쓴다. */
+.gs-ready>#play:has(>.g-school){
+ --school-inset:12px;padding:var(--school-inset);border-top:2px solid #284e42
+}
+#play>.g-school{
+ width:auto;max-width:none;aspect-ratio:var(--wide,3.05);
+ margin:calc(-1 * var(--school-inset)) calc(-1 * var(--school-inset)) 10px;
+ border-radius:16px 16px 0 0;box-shadow:0 3px #edc06c;
+ background:#e4eee0 var(--picture) var(--focus,50%) 50% / cover no-repeat;
+}
+.g-school[data-school-art=gate]{--picture:url('../assets/g-school-gate.webp');--wide:5.45;--compact:3.8}
+.g-school[data-school-art=deskmate]{--picture:url('../assets/g-school-deskmate.webp');--wide:5.45;--compact:3.8}
+.g-school[data-school-art=stage]{--picture:url('../assets/g-school-stage.webp');--wide:6.1;--focus:30%}
+.g-school[data-school-art=quarrel]{--picture:url('../assets/g-school-quarrel.webp');--wide:6.1;--compact:3.8}
+.g-school[data-school-art=homework]{--picture:url('../assets/g-school-homework.webp');--wide:6.3;--compact:3.8}
+.g-school[data-school-art=capsule]{--picture:url('../assets/g-school-capsule.webp');--wide:6.3;--compact:3.8}
+.g-school[data-school-art=relay]{--picture:url('../assets/g-school-relay.webp');--wide:6.9;--compact:5.35;--focus:41%}
+.g-school[data-school-art=dream]{--picture:url('../assets/g-school-dream.webp');--wide:6.9;--compact:5.35}
+.g-school[data-school-art=middle]{--picture:url('../assets/g-school-middle.webp')}
+.g-school[data-school-art=distance]{--picture:url('../assets/g-school-distance.webp')}
+.g-school[data-school-art=fair]{--picture:url('../assets/g-school-fair.webp')}
+.g-school[data-school-art=schools]{--picture:url('../assets/g-school-schools.webp')}
+.g-school[data-school-art=festival]{--picture:url('../assets/g-school-festival.webp')}
+.g-school[data-school-art=paths]{--picture:url('../assets/g-school-paths.webp')}
+.g-school[data-school-art=campus]{--picture:url('../assets/g-school-campus.webp')}
+.g-school[data-school-art=mentor]{--picture:url('../assets/g-school-mentor.webp')}
+@media(max-width:960px){
+ .life-game:has(#play>.g-school)>.hud>.grow{display:none}
+}
+@media(max-width:620px){
+ .gs-ready>#play:has(>.g-school){--school-inset:8px}
+ #play>.g-school{aspect-ratio:var(--compact,3.05)}
+}
