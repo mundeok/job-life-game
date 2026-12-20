@@ -1,6 +1,6 @@
 // 같은 꿈을 꾸는 라이벌 친구 (2026-12-15, GPT 재미 평가 제안 6번) — 축구선수·웹툰 작가·요리사는 따로 쓴 장면, 나머지 직업은 RV_GEN(직업마다 만난 곳·무대)
-// 12~13살에 같은 꿈을 가진 아이를 대회에서 만나고, 15살·18살(성장기), 26~32살·33~45살·50~58살(직업 생활)에 다시 만난다.
-// 만날 때마다 "겨루기·배우기·함께하기" 중 고르고, 지난번에 고른 말이 📌로 돌아온다. 마지막 만남에서 엔딩 이름이 정해진다.
+// 12~13살에 같은 꿈을 가진 아이를 대회·학교 행사·동아리에서 만나고, 15살·18살(성장기), 26~32살·33~45살·50~58살(직업 생활)에 다시 만난다.
+// 만날 때마다 "내 목표(s)·배우기(l)·함께하기(t)" 중 고르고(대회가 아닌 곳에서는 겨루자는 말을 하지 않는다, 2026-12-20 선생님), 지난번에 고른 말이 📌로 돌아온다. 마지막 만남에서 엔딩 이름이 정해진다.
 // 원칙: 승패·순위는 없다. 라이벌은 서로를 자라게 하는 사람이다.
 const RV_TXT = {
   athlete: [
@@ -52,7 +52,7 @@ store|학교 알뜰 시장|학생 매점 동아리|청소년 창업 장터|첫 �
 hairdresser|학교 축제 머리 꾸미기 부스|미용 동아리|청소년 헤어 디자인 대회|미용실 첫 출근|헤어 디자인 대회 무대|머리 손질 교실
 makeup|학교 축제 분장 부스|분장 동아리|청소년 메이크업 대회|분장실 첫 출근|큰 공연 분장실|분장 교실
 smartfarm|학교 텃밭 가꾸기 대회|스마트팜 동아리|청소년 농업 과학 대회|첫 수확|농산물 품평회|텃밭 교실
-pettrainer|동네 반려견 행사|동물 사랑 동아리|청소년 반려동물 돌봄 대회|훈련 센터 첫 출근|반려견 행사 무대|반려동물 돌봄 교실
+pettrainer|동네 반려견 행사|동물 사랑 동아리|청소년 반려동물 돌봄 캠프|훈련 센터 첫 출근|반려견 행사 무대|반려동물 돌봄 교실
 police|어린이 안전 골든벨|안전 지킴이 동아리|청소년 경찰 체험 캠프|지구대 첫 출근|큰 사건 수사 회의|안전 교실
 firefighter|어린이 소방 안전 대회|안전 지킴이 동아리|청소년 소방 캠프|소방서 첫 출근|큰 구조 훈련 대회|소방 안전 교실
 doctor|어린이 과학 탐구 대회|생명 과학 동아리|청소년 의학 탐구 캠프|병원 첫 출근|큰 의학 학회|건강 교실
@@ -67,7 +67,7 @@ civil|어린이 모의 의회|학생 자치회|청소년 정책 제안 대회|�
 drone|어린이 드론 대회|드론 동아리|청소년 드론 경진대회 결선|드론 회사 첫 출근|국제 드론 박람회|드론 교실
 ceo|학교 알뜰 시장|창업 동아리|청소년 창업 대회 결선|회사를 처음 연|큰 투자 발표회|창업 교실
 politician|어린이 모의 의회|학생 자치회|청소년 모의 국회|첫 선거|큰 정책 토론회|우리 마을 회의 교실
-socialworker|동네 봉사 활동|나눔 봉사 동아리|청소년 봉사 대회|복지관 첫 출근|전국 복지 우수 사례 발표회|이웃 돕기 교실
+socialworker|동네 봉사 활동|나눔 봉사 동아리|청소년 봉사 캠프|복지관 첫 출근|전국 복지 우수 사례 발표회|이웃 돕기 교실
 librarian|학교 독서 골든벨|도서부|청소년 독서 토론 대회|도서관 첫 출근|전국 도서관 행사|책 읽기 교실
 ai|어린이 코딩 대회|AI 동아리|청소년 AI 경진대회 결선|AI 연구실 첫 출근|국제 AI 학회|AI 교실
 travel|우리 고장 소개 대회|여행 탐구 동아리|청소년 여행 코스 공모전|여행사 첫 출근|국제 관광 박람회|우리 동네 여행 교실
@@ -84,13 +84,24 @@ lawyer|어린이 모의 재판|토론 동아리|청소년 모의 법정 대회|�
 astronaut|어린이 물로켓 대회|천문 동아리|청소년 우주 과학 캠프|우주 훈련을 시작한|우주 비행|우주 교실
 `;
 const RV_PRAISE = { sport: '너 진짜 빠르더라!', stage: '너 무대에서 진짜 빛나더라.', create: '네 작품, 진짜 멋지다.', shift: '너 끝까지 침착하더라.', shop: '너 손이 엄청 빠르다!' };
+// 겨루는 자리가 아닌 직업은 그 일다운 칭찬(2026-12-20 선생님: 꼬마 선생님 날인데 경쟁 구도가 억지)
+const RV_PRAISE_JOB = {
+  teacher: '너 설명 진짜 쉽게 잘하더라.', counselor: '너는 친구 말을 끝까지 잘 들어 주더라.', socialworker: '너 어르신들한테 진짜 다정하더라.',
+  civil: '너 의견 말하는 거 진짜 또박또박하더라.', politician: '너 의견 말하는 거 진짜 또박또박하더라.', lawyer: '너 말에는 까닭이 딱딱 있더라.',
+  pettrainer: '강아지가 너한테 금방 가더라.', vet: '강아지가 너한테 금방 가더라.', store: '너 손님한테 설명 진짜 잘하더라.', ceo: '너 손님한테 설명 진짜 잘하더라.',
+  hairdresser: '너 손 진짜 꼼꼼하더라.', makeup: '너 손 진짜 꼼꼼하더라.',
+};
+// 대회처럼 겨루는 자리인지(아니면 겨루자는 보기 대신 다른 말)
+const RV_CONTEST = /대회|공모전|결승|결선|콩쿠르|오디션|체전|골든벨|백일장|경진|품평회|연극제|영화제|모의 법정/;
 const RV_GEN = {};
+const RV_CTX = {};
 RV_GEN_SRC.trim().split('\n').forEach(l => {
   const [id, c0, c1, c2, w, big, cls] = l.split('|');
   const jn = () => (typeof job === 'function' && job(id === 'baseball' ? 'athlete' : id) || {}).name || '그 일';
-  const pr = RV_PRAISE[typeof wfGroup === 'function' ? wfGroup(id === 'baseball' ? 'athlete' : id) : ''] || '너 생각하는 게 진짜 멋지다.';
+  RV_CTX[id] = [RV_CONTEST.test(c0) ? 'c' : 'n', 'n', RV_CONTEST.test(c2) ? 'c' : 'n'];
+  const pr = RV_PRAISE_JOB[id] || RV_PRAISE[typeof wfGroup === 'function' ? wfGroup(id === 'baseball' ? 'athlete' : id) : ''] || '너 생각하는 게 진짜 멋지다.';
   RV_GEN[id] = [
-    r => `${c0}에서 ${r}을(를) 만났어요. ${r}도 ${jn()}이(가) 꿈이래요. "${pr}"`,
+    r => `${c0}${/날$/.test(c0) ? '에' : '에서'} ${r}을(를) 만났어요. ${r}도 ${jn()}이(가) 꿈이래요. "${pr}"`,
     r => `${c1} 첫날, 옆자리에 앉은 사람이 ${r}(이)에요. 그새 실력이 훨씬 늘었어요.`,
     r => `${c2}에서 ${r}을(를) 또 만났어요. "역시 너도 왔구나!"`,
     (r, me) => me ? `${w} 날, 같은 해에 ${jn()}이(가) 된 ${r}에게서 연락이 왔어요. "드디어 우리 둘 다 해냈네!"` : `${r}이(가) ${jn()}이(가) 됐어요. ${w} 날, 사진과 쪽지를 보냈어요. "네 덕분이야. 어릴 때 우리 기억나?"`,
@@ -105,16 +116,36 @@ function rvTxtOf(jobId, sp) {
 }
 function rvSpNow(s) { return s.flags.sportSoccer ? 'soccer' : s.flags.sportBaseball ? 'baseball' : ''; }
 function rvTxt(R) { return rvTxtOf(R.job, R.sp == null ? 'soccer' : R.sp); } // 예전 저장(sp 없음)은 축구였다
-const RV_OPT = [
-  [['"다음엔 더 연습해서 꼭 다시 겨뤄 보자!"', 's'], ['"어떻게 연습하는지 알려 줄래?"', 'l'], ['"우리 같이 연습할래?"', 't']],
-  [['"이번엔 내가 먼저 해낼 거야. 지켜봐!"', 's'], ['"네가 잘하는 걸 나도 배우고 싶어. 비결이 뭐야?"', 'l'], ['"같은 팀으로 함께하자."', 't']],
-  [['"결과가 어떻든, 오늘 내 최고를 보여 줄게."', 's'], ['"끝나면 서로 잘한 점 하나씩 말해 주자."', 'l'], ['"시작 전에 같이 파이팅 하자."', 't']],
-  [['"좋은 경쟁자가 있어서 다행이야. 서로 더 잘하자."', 's'], ['"너를 보며 내 걸 고쳐 볼게. 너도 나한테 하나 알려 줘."', 'l'], ['"우리 둘이 함께 할 수 있는 일을 찾아보자."', 't']],
-  [['"우리 둘 다 자기 최고를 보여 주자."', 's'], ['"네가 더 빛나게 내가 도울게."', 'l'], ['"둘이 함께 만든 걸로 보여 주자."', 't']],
-  [['"좋아! 연습 계획은 내가 짤게. 아이들도 서로 겨루며 크게."', 's'], ['"좋아! 너는 가르치고, 나는 아이들 이야기를 들을게."', 'l'], ['"좋아! 우리 둘 이야기부터 들려주자."', 't']],
+// 성장기 세 만남은 그 자리가 대회(c)인지 아닌지(n)에 따라 보기 글이 다르다. 보기 순서·종류(s/l/t)는 같다.
+const RV_OPT_GROW = [
+  { c: [['"다음엔 더 연습해서 꼭 다시 겨뤄 보자!"', 's'], ['"어떻게 연습하는지 알려 줄래?"', 'l'], ['"우리 같이 연습할래?"', 't']],
+    n: [['"고마워! 다음엔 나도 새로운 걸 하나 해 와서 보여 줄게."', 's'], ['"너는 어떻게 했어? 나도 알려 줄래?"', 'l'], ['"다음엔 우리 둘이 같이 해 보자!"', 't']] },
+  { c: [['"이번엔 내가 먼저 해낼 거야. 지켜봐!"', 's'], ['"네가 잘하는 걸 나도 배우고 싶어. 비결이 뭐야?"', 'l'], ['"같은 팀으로 함께하자."', 't']],
+    n: [['"너 그새 엄청 늘었네! 나도 이번 학기 목표를 하나 세워 볼게."', 's'], ['"어떻게 그렇게 늘었어? 비결 좀 알려 줘."', 'l'], ['"이번엔 우리 같은 조로 해 보자."', 't']] },
+  { c: [['"결과가 어떻든, 오늘 내 최고를 보여 줄게."', 's'], ['"끝나면 서로 잘한 점 하나씩 말해 주자."', 'l'], ['"시작 전에 같이 파이팅 하자."', 't']],
+    n: [['"여기서 나만의 목표 하나는 꼭 해내고 갈 거야."', 's'], ['"끝나면 서로 배운 것 하나씩 말해 주자."', 'l'], ['"이번엔 우리 같은 조가 되면 좋겠다. 같이 다니자!"', 't']] },
 ];
+const RV_OPT = [
+  RV_OPT_GROW[0].c, RV_OPT_GROW[1].c, RV_OPT_GROW[2].c,
+  [['"네 소식 들으니 힘이 난다. 나도 내 자리에서 더 잘해 볼게."', 's'], ['"너를 보며 내 걸 고쳐 볼게. 너도 나한테 하나 알려 줘."', 'l'], ['"우리 둘이 함께 할 수 있는 일을 찾아보자."', 't']],
+  [['"우리 둘 다 자기 최고를 보여 주자."', 's'], ['"네가 더 빛나게 내가 도울게."', 'l'], ['"둘이 함께 만든 걸로 보여 주자."', 't']],
+  [['"좋아! 계획은 내가 짤게. 아이들이 어제의 자기를 넘어서게."', 's'], ['"좋아! 너는 가르치고, 나는 아이들 이야기를 들을게."', 'l'], ['"좋아! 우리 둘 이야기부터 들려주자."', 't']],
+];
+// 이 만남의 보기: 축구·웹툰·요리(RV_TXT)는 모두 대회·선발 자리라 c, 나머지는 RV_CTX
+function rvWho() {
+  if (S.rival) return S.rival;
+  UI.rvPre = UI.rvPre || { name: rvName(), job: S.dream, sp: rvSpNow(S) };
+  return UI.rvPre;
+}
+function rvOptList(stage) {
+  if (stage > 2) return RV_OPT[stage];
+  const R = rvWho(), sp = R.sp == null ? 'soccer' : R.sp;
+  const key = R.job === 'athlete' ? (sp === 'soccer' ? null : sp === 'baseball' ? 'baseball' : 'athlete') : (RV_TXT[R.job] ? null : R.job);
+  const ctx = key && RV_CTX[key] ? RV_CTX[key][stage] : 'c';
+  return RV_OPT_GROW[stage][ctx] || RV_OPT[stage];
+}
 const RV_EFF = { s: { dream: 3, life: { happy: 1 } }, l: { st: { inquiry: 2 }, dream: 2 }, t: { life: { social: 3 }, dream: 2 } };
-const RV_MSG = { s: '서로 눈빛이 반짝였다. 다음이 기다려졌다.', l: '서로 몰랐던 방법을 하나씩 알게 됐다.', t: '둘이 하니 힘든 연습도 웃으며 했다.' };
+const RV_MSG = { s: '서로 눈빛이 반짝였다. 다음이 기다려졌다.', l: '서로 몰랐던 방법을 하나씩 알게 됐다.', t: '둘이 하니 어려운 일도 웃으며 했다.' };
 const RV_END = { s: '평생 서로를 키운 라이벌', l: '서로의 선생님이 된 두 사람', t: '처음부터 끝까지 한 팀' };
 const RV_WK = [[26, 32], [33, 45], [50, 58]];
 function rvS() { return S.rival; }
@@ -148,9 +179,9 @@ function rvLate(st, t, R) {
     return `${R.name}이(가) 국가대표팀 코치가 됐어요. 첫 경기 전날 밤 전화가 왔어요. "떨려. 우리 어릴 때 얘기 좀 해 줘."`;
   return t;
 }
-function rvOpts(stage) { return RV_OPT[stage].map(([t, k]) => ({ t, k, e: Object.assign({}, RV_EFF[k]), msg: RV_MSG[k] })); }
+function rvOpts(stage) { return rvOptList(stage).map(([t, k]) => ({ t, k, e: Object.assign({}, RV_EFF[k]), msg: RV_MSG[k] })); }
 function rvPick(stage, i, age) {
-  const R = rvS(), o = RV_OPT[stage][i];
+  const R = rvS(), o = rvOptList(stage)[i];
   R.picks.push({ age, t: o[0], k: o[1] }); R.stage = stage + 1;
   if (stage === 5) {
     const cnt = { s: 0, l: 0, t: 0 }; R.picks.forEach(p => cnt[p.k]++); cnt[o[1]] += 1;
@@ -173,7 +204,7 @@ const RV_GROW = [
     return !!S.rival && !S.rival.end && (stage === 2 ? S.rival.stage >= 1 && S.rival.stage <= 2 : S.rival.stage === stage);
   },
   get title() {
-    if (stage === 0 && !S.rival) { UI.rvPre = UI.rvPre || { name: rvName(), job: S.dream, sp: rvSpNow(S) }; return rvTxtOf(UI.rvPre.job, UI.rvPre.sp)[0](UI.rvPre.name); }
+    if (stage === 0 && !S.rival) { rvWho(); return rvTxtOf(UI.rvPre.job, UI.rvPre.sp)[0](UI.rvPre.name); }
     return rvTxt(S.rival)[stage](S.rival.name);
   },
   get choices() { return rvOpts(stage); },
