@@ -129,6 +129,112 @@
    const v=guest(),title=card.querySelector('h2');
    if(v&&title)title.insertAdjacentHTML('afterbegin',face(v));
  }
+ // 메인 화면과 내 수첩. 선택 효과는 읽지 않고 지금 가진 값만 보여 준다.
+ const navIcons={
+   book:['도감','M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21M6 9L9 10M15 10L18 9'],
+   home:['처음','M2 11L12 3 22 11M5 9V21H10V14H14V21H19V9'],
+   gRoom:['내 방','M3 21H21M6 21V4L17 2V21M17 5H20V21M13 12H14']
+ };
+ const icon=d=>`<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+ function resources(){
+   const cash=Math.round((S.wallet?.cash||0)+(S.wallet?.savings||0));
+   const money=cash>=10000&&cash%10000===0?won(cash):cash.toLocaleString('ko-KR')+'원';
+   const book=icon('M5 3H20V21H5ZM3 7H7M3 12H7M3 17H7M11 8H16M11 12H15');
+   const values=['health','happy','social'].map((id,i)=>{
+     const v=Number(S.life?.[id])||0;
+     return `<span class="gj-life ${v<30?'gj-low':''}"><span>${['건강','행복','관계'][i]}</span><b>${v}</b></span>`;
+   }).join('');
+   return `<span class="gj-cash"><span>쓸 수 있는 돈</span><b>${money}</b></span>${values}<span class="gj-link">${book}내 수첩</span>`;
+ }
+ function showResources(button){
+   const info=resources();
+   if(button.innerHTML===info)return;
+   button.innerHTML=info;
+   button.setAttribute('aria-description', [...button.querySelectorAll('.gj-cash,.gj-life')].map(el=>el.firstChild.textContent+' '+el.lastChild.textContent).join(', '));
+ }
+ function statusBar(hud){
+   if(!hud||hud.querySelector('.gj-status'))return;
+   const button=document.createElement('button');
+   button.type='button';
+   button.dataset.a='journalOpen';
+   button.className='gj-status';
+   button.setAttribute('aria-haspopup','dialog');
+   button.setAttribute('aria-label','내 수첩');
+   button.title='현금과 통장을 합친 금액이에요. 누르면 능력치와 지갑을 볼 수 있어요.';
+   showResources(button);
+   hud.append(button);
+   for(const el of hud.querySelectorAll('.hud-btn')){
+     const item=navIcons[el.dataset.a];
+     if(item)el.innerHTML=icon(item[1])+'<span>'+item[0]+'</span>';
+   }
+   const time=hud.querySelector('.when small');
+   // 진행 막대 위의 단계·횟수와 겹치는 부분만 덜고 한 턴이 몇 년인지는 남긴다.
+   if(time&&$app.querySelector('.board-main>.gr-progress')){
+     const t=time.textContent;
+     if(/^\d+\s*\/\s*\d+\s*(학기|장면)$/.test(t))time.remove();
+     else if(t.includes(' = 1턴'))time.textContent=t.replace(/^.*?·\s*/,'');
+   }
+   const role=hud.querySelector('.hud-where span:nth-child(2)');
+   const school=role?.textContent.replace(/^🏫\s*/,'');
+   if(role&&S.turn>=0&&!S.ya&&!S.wk&&school&&hud.querySelector('.when span')?.textContent.includes(school))role.remove();
+   hud.classList.add('gj-hud');
+ }
+ function skills(panel){
+   const box=panel?.querySelector('.hex-wrap');
+   if(!box||!S?.stats)return;
+   let list=box.querySelector('.gj-skills');
+   if(!list){
+     const radar=box.querySelector('svg');
+     if(!radar)return;
+     const fold=document.createElement('details');
+     fold.className='gj-chart';
+     fold.innerHTML='<summary>육각형으로 보기</summary>';
+     radar.replaceWith(fold);fold.append(radar);
+     box.insertAdjacentHTML('afterbegin','<h3>내 능력치</h3><ul class="gj-skills"></ul>');
+     list=box.querySelector('.gj-skills');
+   }
+   const rows=STATS.map(s=>{
+     const v=Number(S.stats[s.id])||0,delta=Number(S.lastRep?.st?.[s.id]);
+     const change=delta?`<small class="${delta<0?'down':'up'}">${delta>0?'↑':'↓'}${Math.abs(delta)}</small>`:'';
+     return `<li><span>${esc(s.short)}</span><b>${v}${change}</b><i aria-hidden="true" style="--value:${Math.max(0,Math.min(100,v))}%"></i></li>`;
+   }).join('');
+   if(list.innerHTML===rows)return;
+   if(list.childElementCount){
+     const chart=document.createElement('template');
+     chart.innerHTML=hexSvg(S.stats);
+     const svg=chart.content.querySelector('svg');
+     if(svg)box.querySelector('.gj-chart svg')?.replaceWith(svg);
+   }
+   list.innerHTML=rows;
+ }
+ // 내 수첩의 두 탭은 게임 전체를 다시 그리지 않는다.
+ function journal(){
+   const body=$app.querySelector('#life-journal .journal-body');
+   if(!body)return;
+   const feed=body.querySelector('#feed');
+   if(feed){feed.id='gj-log';feed.scrollTop=0}
+   skills(body);
+ }
+ for(const name of ['journalOpen','journalPage']){
+   const show=ACTIONS[name];
+   ACTIONS[name]=function(){
+     const result=show.apply(this,arguments);
+     journal();
+     return result;
+   };
+ }
+ // 부분 갱신(예: 퀴즈 풀이) 뒤에도 수치가 바뀌면 반영한다.
+ const refresh=refreshPlay;
+ refreshPlay=function(){
+   const result=refresh.apply(this,arguments);
+   const button=$app.querySelector('.gj-status');
+   if(button&&S){
+     showResources(button);
+     skills($app.querySelector('.board>.side'));
+   }
+   return result;
+ };
+
  // Each stop has a different outline, so progress remains legible without color.
  const frame=(x,y,w,h,c)=>r(x,y,w,h,ink)+r(x+1,y+1,w-2,h-2,c);
  const water='#83cbdc',peach='#efa867',wood='#865338';
@@ -178,6 +284,11 @@
  let lastStop='';
  function decorate(){
    encounters();
+   const header=$app.querySelector('.life-game>.hud:not(.gj-hud)');
+   if(header&&S){
+     statusBar(header);
+     skills($app.querySelector('.board>.side'));
+   }
    const route=$app.querySelector('.life-route:not(.gj-route)');
    if(route){
      lastStop='';
