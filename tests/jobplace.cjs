@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
   const r = await p.evaluate(() => {
     const ST = ['body', 'inquiry', 'creative', 'care', 'lead', 'detail'], LF = ['happy', 'health', 'social'], bad = [], rows = [];
-    const okE = e => Object.keys(e).every(k => k === 'perf' ? typeof e.perf === 'number' && !isNaN(e.perf) : (k === 'st' ? Object.keys(e.st).every(s => ST.includes(s) && !isNaN(e.st[s])) : k === 'life' ? Object.keys(e.life).every(s => LF.includes(s) && !isNaN(e.life[s])) : false));
+    const okE = e => Object.keys(e).every(k => k === 'gl' ? !!(e.gl && e.gl.g && e.gl.l) : k === 'gc' ? 'spjhrm'.includes(e.gc) : k === 'cash' ? typeof e.cash === 'number' && !isNaN(e.cash) : k === 'perf' ? typeof e.perf === 'number' && !isNaN(e.perf) : (k === 'st' ? Object.keys(e.st).every(s => ST.includes(s) && !isNaN(e.st[s])) : k === 'life' ? Object.keys(e.life).every(s => LF.includes(s) && !isNaN(e.life[s])) : false));
     for (const j of JOBS) {
       const id = j.id, W = WP[id] || [], O = WO[id], X = XP[id] || {};
       W.forEach((w, k) => {
