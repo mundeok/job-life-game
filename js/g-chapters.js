@@ -53,8 +53,13 @@
     frame.setAttribute('aria-label',labels[id]);
     if(!frame.parentNode)play.prepend(frame);
   }
+  // 직업을 고르면 refreshPlay가 #play 내용만 다시 그린다.
+  const selectionObserver=new MutationObserver(([change])=>illustrate(change.target));
   function decorate(){
-    illustrate($app.querySelector('#play'));
+    selectionObserver.disconnect();
+    const play=$app.querySelector('#play');
+    if(play&&['capsule','dream'].includes(S?.phase))selectionObserver.observe(play,{childList:true});
+    illustrate(play);
     const home=document.querySelector('.life-home:not(.g-ready)');
     if(!home)return;
     home.classList.add('g-ready');

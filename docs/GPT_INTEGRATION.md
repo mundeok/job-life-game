@@ -415,6 +415,13 @@ avatar = (f => function (age) {
 - 내부 함수 `schoolPicture`와 `illustrate`는 현재 화면과 사건 ID를 읽어 `#play` 안에 `.g-school[data-school-art]` 한 장을 표시한다. 인물은 장면 예시이며 내 캐릭터는 상단 성장 앨범 버튼에 남는다. 새 전역 함수·저장값·버튼은 없다. 선택·후속 사건·판정 규칙을 바꾸지 않는다.
 - 확인은 `node tests/school-art.cjs`와 `node tests/reading.cjs`로 한다. 그림을 바꿀 때는 작은 화면에서도 얼굴과 행동이 보이는지 확인한다.
 
+## 8-11. 성장 앨범 직업 카드와 직업 찾기 (2026-12-20, GPT 34차)
+
+- 게시할 때 `js/g-icons.js`, `css/g-icons.css`, `js/g-chapters.js`와 `assets/g-jobs-0.webp`부터 `assets/g-jobs-4.webp`까지 5장을 함께 넣는다. CSS에서 `../assets/` 경로를 사용한다. 기존 `assets/g-tools.webp`도 유지한다.
+- `portrait`는 버튼의 `data-v`를 내부 목록 `portraits`에서 찾아 그림을 붙인다. 파일마다 5열 2행으로 왼쪽 위부터 10개씩이다. 직업을 유형별로 재배열해도 ID와 그림이 연결된다. 새 그림은 어릴 적 꿈, 타임캡슐, 꿈 카드, 직업 체험, 하루 체험, 발견한 직업의 도감에 보인다. 미발견 직업과 융합 직업은 원래 표시를 유지한다.
+- `finder`는 `childDream`, `capJob`, `dreamSel`의 긴 목록에서만 이름과 별칭을 검색한다. `pending`은 카드를 눌러 같은 화면을 다시 그릴 때만 검색어를 넘긴다. `아직 몰라요`와 `다음`은 기존 버튼이다. `g-chapters.js`의 `selectionObserver`는 타임캡슐과 첫 꿈 선택에서 `#play`만 다시 그릴 때도 33차 장면을 유지한다.
+- 새 전역 함수, 저장값, 행동 ID가 없다. `node tests/job-cards.cjs`로 그림 50개, 유형별 정렬, 검색, 선택, 편지, 도감을 확인하고 `node tests/icons.cjs`와 `node tests/school-art.cjs`로 기존 화면도 확인한다.
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.
