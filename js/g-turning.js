@@ -260,6 +260,7 @@
     if([2,3].includes(buttons.length) && buttons.every(b=>b.parentElement===buttons[0].parentElement)){
       buttons[0].parentElement.classList.add('gt-pair');
       buttons.forEach(b=>b.classList.add('gt-option'));
+      window.gChoiceArt?.(card);
     }
   }
   new MutationObserver(draw).observe($app,{childList:true,subtree:true});

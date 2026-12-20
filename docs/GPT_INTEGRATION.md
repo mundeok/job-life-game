@@ -377,6 +377,17 @@ avatar = (f => function (age) {
 
 `node tests/live.cjs`로 두 진입점, 50개 직업, 드론 세 일터, 선수 네 단계, 군 복무와 두 번째 직업 복장, 동작 줄이기, 결과 표시, 방과 엔딩을 확인할 수 있다.
 
+## 8-7. 갈림길 선택지 그림과 성장 지도 (2026-12-20, GPT 25~30차)
+
+두 HTML에서 기존 파일 순서를 유지한다. 스타일은 `g-live.css` 다음에 `g-choice-art.css`, `g-journey.css` 순서로, 스크립트는 `g-live.js` 다음에 `g-pixels.js`, `g-choice-art.js`, `g-journey.js` 순서로 넣었다. 모두 로컬 SVG와 기존 일터 그림을 쓴다. 새 저장 필드, 추가 진행 버튼, 게임 난수 호출은 없다.
+
+- 25차 · `g-turning.js`에서 원래 선택 버튼에 클래스를 붙인 뒤 `window.gChoiceArt(card)`를 부른다. `forkNow()` 결과에서 이미 정해진 `data-fork-id`와 버튼의 `data-v`로 그림을 고른다. `data-gt-step="fork"`만 해당하며 후속 장면이나 동료 소식에는 첫 선택 그림을 반복하지 않는다. 선택지 순서나 뜻이 바뀌면 `g-choice-art.js`의 `pairs`도 맞춰 준다. 일반은 early/mid/vet, 축구·야구는 youth/rookie/vet, 프로게이머는 rookie/vet 순서다. 드론 초년은 일터 번호별로 따로 그린다. 세 번째 보기(현재 일터에 남기)도 기존 버튼을 쓴다.
+- 26~28차 · `window.gPixels`가 공통 도형, 인물, 색과 이름으로 정해지는 그림 번호를 제공한다. `g-journey.js`는 `bondPortrait(v)`의 기존 틀과 인물 ID를 유지하며 이름·외모·나이로 초상화를 그린다. 게임에서는 `lifeStage(S)`로 현재 위치를 정하고, 앨범에서는 `window.gGrowthTown(age,id)`로 해당 나이대의 마을을 그린다. `window.gCoatColor(id)`는 직업의 옷 색이다. 화면 안에서만 쓰는 `lastStop`은 같은 시기·직업에 들어온 뒤 걸음 동작이 계속 반복되는 것을 막는다.
+- 29차 · `g-milestones.js`의 `emblem(level,medal)`이 취업·승진·최고 단계·금메달 그림을 만든다. 금메달은 실제 장면과 `S.flags.gold`를 함께 확인한다. 표지 → 성장 앨범 → 특별 연출 미리보기에서도 볼 수 있다.
+- 30차 · `g-journey.css`가 표지·상단 상태 표시·인연 수첩을 정리한다. 작은 화면의 갈림길에서는 마을을 접고 선택 버튼에 작은 그림을 넣는다. 직업명이 같은 경우에만 위치 줄의 중복 직업명을 뺀다.
+
+검사는 `node tests/turning.cjs`와 `node tests/journey.cjs`로 한다. 전자는 현재 152개 갈림길 ID의 그림과 버튼, 후자는 앨범 8개 연령대와 수첩, 실제 보상 표시, 동작 줄이기, 가로 320~1180px 상단 배치를 확인한다.
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.

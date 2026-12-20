@@ -1,0 +1,98 @@
+'use strict';
+(()=>{
+ const {box:r,path,at,repeat:many,svg,star,person,ink,paper,gold,red,tops,seed}=window.gPixels;
+
+ // An existing contact keeps the same face through school, work and retirement.
+ function contact(v){
+   const {hair,face,color,acc}=v.look||{};
+   const n=seed([v.name,hair,face,acc].join('|'));
+   const coat=tops[Math.abs(color??n)%tops.length];
+   const pose=v.age<14?'book':v.age<20?'wave':v.kind==='sasu'?'point':v.kind==='junior'?'book':'';
+   const crop=v.age<14 ? .79 : v.age<20 ? .9 : 1;
+   return svg(at(15,33,person(n,coat,pose,v.age),crop),32,32);
+ }
+ const portrait=bondPortrait;
+ bondPortrait=function(v){
+   const html=portrait.apply(this,arguments);
+   return html.replace(/>([^<>]*)<\/div>$/,()=> '>'+contact(v)+'</div>');
+ };
+
+ // Each stop has a different outline, so progress remains legible without color.
+ const frame=(x,y,w,h,c)=>r(x,y,w,h,ink)+r(x+1,y+1,w-2,h-2,c);
+ const water='#83cbdc',peach='#efa867',wood='#865338';
+ const windows=(cols,rows)=>many(cols,i=>many(rows,j=>r(7*i,-7*j,4,5,'#524660')+r(7*i+1,-7*j,3,3,water)));
+ const tree=(x,y,c)=>at(x,y,r(-1,-10,3,10,wood)+path('#286954','M-6 -8V-14H-4V-18H0V-21H4V-16H6V-12H8V-6H4V-4H-5V-8Z')+r(-5,-15,9,7,c)+r(-3,-18,6,9,c)+r(-3,-14,3,2,'#fcf6bb88'));
+ const arch=(x,y)=>at(x,y,r(-3,-8,6,8,wood)+r(-2,-7,4,6,peach)+r(0,-4,1,1,paper));
+ const home=frame(-12,-16,24,16,paper)+path(ink,'M-15 -13L0 -28L15 -13Z')+path(red,'M-12 -14L0 -26L12 -14Z')+
+  r(-11,-13,22,2,'#be6050')+arch(0,-1)+at(-9,-10,windows(1,1))+at(5,-10,windows(1,1))+r(6,-26,4,7,wood);
+ const school=frame(-23,-22,46,22,'#ffd08c')+r(-24,-24,48,4,'#b94c4c')+at(-20,-10,windows(2,2))+at(9,-10,windows(2,2))+
+  frame(-7,-29,14,29,paper)+path('#c65247','M-9 -28L0 -35L9 -28Z')+r(-4,-26,8,8,ink)+r(-3,-25,6,6,paper)+r(-1,-25,1,4,ink)+r(0,-22,2,1,ink)+arch(0,-1);
+ const library=frame(-19,-21,38,21,'#e9b584')+path(ink,'M-24 -21L0 -32L24 -21Z')+path('#5076ac','M-20 -22L0 -30L20 -22Z')+
+   many(4,i=>r(-17+i*10,-20,4,19,paper))+r(-21,-3,42,3,'#fff4cd')+r(-23,-1,46,2,'#b26e5e')+arch(0,-3)+star(0,-25,gold);
+ const tower=frame(-15,-35,24,35,'#74aebe')+r(-16,-36,26,3,ink)+at(-12,-11,windows(3,4))+
+  frame(5,-20,15,20,'#82c89b')+at(7,-9,windows(2,2))+r(-5,-6,7,5,ink);
+ const light=path(paper,'M-8 0L-5 -27H5L8 0Z')+r(-6,-21,12,5,red)+r(-7,-10,14,5,red)+frame(-6,-32,12,8,gold)+r(-8,-26,16,3,ink)+path(red,'M-8 -32L0 -38L8 -32Z')+arch(0,0);
+ const landmarks=[home,school,library,tower,light];
+ function player(age,job,pose){
+   const n=seed(S?.name||'하늘');
+   const top=job?window.gCoatColor(job):age<14?gold:age<20?'#5278b2':age>=60?'#659674':tops[n%8];
+   return person(n,top,pose,age);
+ }
+ const unit=['child','school','prepare','work','retired'];
+ function town(index,age,job,open=false){
+   const evening=index===4;
+   const road=r(0,0,360,68,evening?'#827fb7':'#97d7f4')+r(0,14,360,20,evening?'#ffa980':'#dbf1fd')+
+    r(293,7,13,13,'#ffeb9a')+many(5,i=>at(62*i+15,3+(i*17)%13,path(paper,'M0 6H5V3H10V1H17V4H22V6H27V8H0Z')))+
+    path(evening?'#625782':'#7eb9b3','M0 24L35 9L80 29L141 10L184 24L245 12L274 28L307 17L360 30V49H0Z')+
+    path('#459473','M0 32L48 22L102 35L150 27L202 34L271 23L360 31V55H0Z')+
+    r(0,42,360,26,'#94c96b')+r(0,51,360,12,'#f6d590')+r(0,63,360,2,'#c9985a')+
+    many(15,i=>r(1+i*25,54+i%4,4,2,'#d7af6d'))+
+    many(6,i=>tree(5+70*i,46,i%2?'#75b948':'#ffae92'))+
+    many(5,i=>at(36+72*i,46,'<g opacity="'+(index<0||i<=index?1:.45)+'">'+
+     r(-23,-1,46,3,'#37605455')+landmarks[i]+r(-3,0,6,5,'#f6d590')+'</g>'));
+   const group=index<0?'':at(36+index*72,62,
+     '<ellipse cx="0" cy="0" rx="11" ry="2" fill="#57394555"/><g class="gj-step">'+
+     player(age,job,['wave','book','point',job==='chef'?'cook':job==='gamer'?'headset':'wave','wave'][index])+'</g>',[.62,.76,.9,1,.94][index]);
+   const name=unit[index]||'home';
+   const glow=index<0?'':at(36+index*72,19,star(14,4)+star(-14,8,paper));
+   return '<div class="gj-town'+(open?' gj-wide':'')+'" data-stage="'+name+'" aria-hidden="true">'+svg(road+glow+group,360,68)+'</div>';
+ }
+ // No state is written when the map is painted or an album page is browsed.
+ window.gGrowthTown=function(age,id){
+   const index=age<8?0:age<20?1:age>=60?4:id||age>=26?3:2;
+   return town(index,age,id,true);
+ };
+ // Walk into a new stage once, even when choosing several activities in one turn.
+ let lastStop='';
+ function decorate(){
+   const route=$app.querySelector('.life-route:not(.gj-route)');
+   if(route){
+     lastStop='';
+     route.classList.add('gj-route');
+     route.querySelector('ol')?.insertAdjacentHTML('beforebegin',town(-1,0,null,true));
+   }
+   const track=$app.querySelector('.life-game .gr-progress:not(.gj-done)');
+   if(!track||!S)return;
+   track.classList.add('gj-done');
+   const st=lifeStage(S),i=unit.indexOf(st);
+   if(i<0)return;
+   const job=st==='work'?(S.phase==='wkEvent'&&S.wk.ev==='gmil'?'soldier':S.wk.job):null;
+   const hud=$app.querySelector('.life-game>.hud');
+   if(!hud)return;
+   const place=hud.querySelector('.hud-where b');
+   const who=hud.querySelector('.who small');
+   if(who&&place?.textContent)who.textContent=S.name;
+   // Retain school names and special roles that appear only on the location line.
+   const role=hud.querySelector('.hud-where span:nth-child(2)');
+   const label=hud.querySelector('.when span');
+   if(st==='work'&&label&&role?.textContent==='💼 '+label.textContent.replace(/^직업 생활 · /,''))role.remove();
+   const grow=hud.querySelector('.grow');
+   if(!grow)return;
+   grow.insertAdjacentHTML('beforeend',town(i,bondNowAge(),job));
+   const stop=st+'|'+(job||'');
+   if(lastStop!==stop)grow.classList.add('gj-enter');
+   lastStop=stop;
+ }
+ new MutationObserver(decorate).observe($app,{childList:true});
+ decorate();
+})();

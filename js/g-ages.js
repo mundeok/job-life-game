@@ -60,6 +60,7 @@ office suit 435975 5a90d6 노트북
 ceo suit 253747 d5aa51 성장그래프
 travel scarf 197974 fed65f 지구본
 astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [id,type,a,b,label]=line.split(' ');return [id,{type,a:'#'+a,b:'#'+b,label,k}]}));
+ window.gCoatColor=id=>wardrobe.get(id)?.a;
  window.gToolIndex = id => wardrobe.get(id)?.k;
  function regalia(id,level,team){
    const trim=['#bed5f0','#66e3da','#ffbd51','#ffe68e'][level];
@@ -140,6 +141,8 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
      const chosen=demo?jobs.find(j=>j.id===work.value):jobNow();
      const career=idx>=4&&idx<=6&&(demo?idx>=5:idx===limit)&&chosen;
      d.querySelector('.ga-hero').innerHTML=face(gender,idx,career,!demo&&idx===limit)+'<b>'+labels[idx]+(career?' · '+career.icon+' '+esc(career.name):'')+'</b>';
+     d.querySelector('.gj-town')?.remove();
+     if(window.gGrowthTown)d.querySelector('.ga-track').insertAdjacentHTML('beforebegin',window.gGrowthTown(ages[idx],career?.id));
      d.querySelectorAll('.ga-track button').forEach((el,i)=>{
        el.setAttribute('aria-pressed',String(i===idx));
        el.innerHTML=face(gender,i,(demo?i>=5:i===limit)&&chosen,!demo&&i===limit)+'<span>'+ages[i]+'살~</span>';

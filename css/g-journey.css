@@ -1,0 +1,86 @@
+/* The same town appears on the cover, in the status bar and in the growth album. */
+.gj-town{display:block;isolation:isolate;overflow:hidden;border-radius:12px;position:relative;width:100%;max-width:485px;margin:auto;pointer-events:none;background:#98dbf4;box-shadow:0 0 0 2px #163b354d}
+.gj-town svg,.bond-face svg{display:block;width:100%}
+.gj-wide{max-width:680px;margin:12px auto}
+.life-home .gj-route{max-width:960px;margin:24px auto 0}
+.gj-route>.gj-town{max-width:none;box-shadow:none;border-radius:16px 16px 0 0;margin-bottom:0;border:2px solid #315749;border-bottom:none}
+.gj-route ol{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:hidden;border:2px solid #315749;border-top:0;background:#fffdf4;border-radius:0 0 14px 14px}
+.life-home .gj-route ol li{display:block;padding:9px 2px;border-radius:0;border:none;box-shadow:none;text-align:center;overflow-wrap:anywhere}
+.gj-route ol li+li{background:linear-gradient(90deg,#cadaae 1px,transparent 1px)}
+.gj-route ol li>span{display:none}
+.gj-route ol li b{color:#193f31}
+.life-home .cover-actions .btn{border-radius:12px;min-height:48px}
+.life-home .cover-actions .btn:is(.ga-open,.g-tour){background:#fff8df;color:#19453c;border:2px solid #234a42;box-shadow:0 3px 0 #163728}
+.bond-paper .bond-face:has(svg){border:2px solid #fff8ed;box-shadow:0 0 0 2px #74968a;border-radius:32%;overflow:hidden;align-self:flex-start}
+.bond-paper .kind-rival .bond-face{box-shadow:0 0 0 2px #cc7361}
+.bond-paper .kind-sasu .bond-face{box-shadow:0 0 0 2px #5375a4}
+.bond-paper .bond-name{line-height:1.5}
+.life-game>.hud .grow{min-width:0}
+.life-game>.hud>.hud-btn{min-width:44px;min-height:44px;border-radius:12px;order:0}
+.life-game>.hud .hud-where{order:5;gap:6px;margin:0}
+.life-game>.hud .hud-where span{border-radius:9px;background:#e7f8e2;color:#193f39;font-size:14px}
+.life-game>.hud .dream-mini:empty{display:none}
+.life-game>.hud .dream-mini .progress b{background:#ffcf66}
+.life-game>.hud .gj-town{box-shadow:0 0 0 2px #f3ffca88}
+.life-game>.hud>.who,.life-game>.hud>.when{overflow-wrap:anywhere;min-width:0}
+.life-game>.hud:before{background-image:linear-gradient(112deg,#163f36fa,#235d51ec)}
+.life-game .hud .avatar.ga-me:focus-visible,.life-game button:focus-visible,.life-home button:focus-visible,.ga-dialog button:focus-visible{outline:3px solid #f9c54f;outline-offset:2px;box-shadow:0 0 0 5px #264739}
+.life-game .board .card{border-radius:15px}
+.life-game .board-main>.gs-view{border-radius:16px 16px 0 0}
+.life-game .gr-progress{padding:8px 2px 10px;color:#1e473c}
+.life-game .gr-progress progress{height:10px}
+@media(min-width:961px){
+ .life-game>.hud{gap:10px}
+ .life-game>.hud .grow{min-width:215px}
+ .life-game>.hud .dream-mini{min-width:148px;max-width:190px}
+}
+@media(max-width:960px){
+ .life-game>.hud{gap:7px;padding:10px}
+ .life-game>.hud .grow{order:5;flex:1 1 38%}
+ .life-game>.hud .when{flex:1}
+}
+@media(max-width:740px){
+ .life-game>.hud{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px max-content;padding:9px;gap:6px;line-height:1.35}
+ .life-game>.hud>.who{grid-area:1/2;flex-direction:row;align-items:center;gap:7px}
+ .life-game>.hud>.when{grid-area:2/1/auto/-1;font-size:14px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+ .life-game>.hud>[data-a=book]{grid-area:1/3}
+ .life-game>.hud>[data-a=home]{grid-area:1/4}
+ .life-game>.hud>[data-a=gRoom]{grid-area:1/5}
+ .life-game>.hud>.dream-mini{grid-area:3/1/auto/-1;min-width:0;width:100%;display:flex;align-items:center;gap:6px}
+ .life-game>.hud>.dream-mini:empty{display:none}
+ .life-game>.hud>.dream-mini .progress{flex:1;margin:0;height:7px}
+ .life-game>.hud>.hud-where{grid-area:4/1/auto/-1}
+ .life-game>.hud>.hud-where span{font-size:12px;padding:3px 7px}
+ .life-game>.hud>.grow{display:block;grid-area:5/1/auto/-1}
+ .life-game>.hud>.grow:empty{display:none}
+ .life-game>.hud .gj-town{max-width:360px;border-radius:7px;margin:3px auto}
+ .life-game>.hud>.avatar.ga-me{grid-area:1/1;justify-self:start;width:44px;height:44px}
+ .life-game:has(#play :is(.gt-scene,.gt-farewell))>.hud>.grow{display:none}
+ .life-game:has(#play :is(.gt-scene,.gt-farewell,.gm-illustrated))>.hud>.avatar.ga-me{display:block}
+ .life-game>.hud>.who b{font-size:26px;white-space:nowrap}
+ .life-game>.hud>.who small{line-height:1.25}
+ .life-game>.hud>.when small{font-size:13px;white-space:nowrap}
+ .life-game>.hud>.hud-btn{margin:0;font-size:15px}
+ .life-game .board{margin-top:8px}
+}
+@media(max-width:560px){
+ .life-home .cover-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .life-home .cover-actions .btn{font-size:16px;padding:7px 4px}
+ .life-home .cover-actions .btn.cover-start:only-of-type,.life-home .cover-actions .btn.cover-start:not(:has(~.cover-again)){grid-column:1/-1}
+ .life-home .gj-route ol li b{font-size:clamp(11px,3.4vw,15px);letter-spacing:-.06em}
+ .life-home .gj-route ol li small{font-size:clamp(10px,3vw,13px);letter-spacing:-.05em}
+}
+@media(max-width:390px){
+ .life-game>.hud{column-gap:4px}
+ .life-game>.hud>.who{gap:3px;flex-wrap:wrap}
+ .life-game>.hud>.when span{word-break:keep-all;overflow-wrap:anywhere}
+}
+@media(max-height:510px){.life-game>.hud>.grow{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ :is(.gj-enter,.gj-wide) .gj-step{transform-box:fill-box;transform-origin:center bottom;animation:gj-greet .7s ease-out both}
+ :is(.gj-enter,.gj-wide) .gj-step .gpx-legs{animation:gj-walk .2s ease-out 3}
+ :is(.gj-enter,.gj-wide) .gj-step .gpx-arm{transform-box:fill-box;transform-origin:bottom left;animation:gj-wave .6s ease-in-out 2}
+ @keyframes gj-greet{0%{transform:translate(-14px,0)}35%{transform:translate(-9px,-3px)}70%{transform:translate(-4px,0)}90%{transform:translate(-1px,-1px)}}
+ @keyframes gj-walk{50%{transform:translateY(-1px) skewX(6deg)}}
+ @keyframes gj-wave{50%{transform:rotate(-20deg)}}
+}

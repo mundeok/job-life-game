@@ -1,0 +1,15 @@
+#play .gt-option:has(.gca-scene){overflow:hidden;vertical-align:top;position:relative}
+#play .gt-option .gca-scene{isolation:isolate;display:block;position:relative;margin:-12px -12px 10px;overflow:hidden;background:#93d2df;pointer-events:none;height:clamp(78px,17cqw,113px)}
+.gca-scene>.gw-world{width:max(100%,360px);filter:saturate(.94)}
+.gca-scene>svg{position:absolute;left:50%;height:100%;width:auto;aspect-ratio:120/48;transform:translateX(-50%);overflow:visible}
+#play .gt-option:has(.gca-scene):before{position:absolute;z-index:1;top:8px;left:8px;box-shadow:0 0 0 2px #fff9db}
+#play .gt-option:has(.gca-scene) .fork-gl{clear:both}
+@container (max-width:549px){
+ #play .gt-option .gca-scene{float:right;width:clamp(88px,33cqw,146px);height:clamp(54px,18cqw,70px);margin:-3px -3px 4px 9px;border-radius:9px}
+ #play .gt-option .gca-scene .gw-world{width:228px}
+ #play .gt-option:has(.gca-scene):before{position:static;float:left;box-shadow:none}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ .gca-scene>svg{transition:scale .2s ease-out;transform-origin:0 94%}
+ .gt-option:hover .gca-scene>svg{scale:1.05}
+}

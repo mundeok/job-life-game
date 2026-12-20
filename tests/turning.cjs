@@ -36,7 +36,32 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    assert.deepEqual(sports,['gt-field','gt-ball','gt-ball','gt-ball','gt-field','gt-field','event-card']);
    const total=await p.evaluate(async()=>{
     let n=0;
-    const seen=new Set();
+    const seen=new Set(),illustrated=new Set();
+    function checkScene(card){
+      const id=card.dataset.forkId,buttons=[...card.querySelectorAll('.choice')].filter(b=>/^(choose|wkChoose|yaChoose|proYaChoose)$/.test(b.dataset.a));
+      const art=[...card.querySelectorAll('.gca-scene')];
+      if(card.dataset.gtStep!=='fork'){
+        if(art.length)throw Error('unexpected illustration '+id);
+        return;
+      }
+      if(buttons.length<2||buttons.length!==art.length||new Set(art.map(a=>a.dataset.scene)).size!==art.length||
+        art.some((el,i)=>el.closest('button')!==buttons[i]||el.getAttribute('aria-hidden')!=='true'||!el.querySelector('svg')||
+        /undefined|NaN/.test(el.innerHTML)||el.clientWidth<65||buttons[i].scrollWidth>buttons[i].clientWidth+1)){
+        throw Error('art '+id+' '+buttons.length+' buttons, '+art.length+' images '+buttons.map(b=>b.dataset.a));
+      }
+      const expected={
+        'fork.soccer.rookie':'coach.train athlete.match',
+        'fork.baseball.rookie':'diamond.train diamond.match',
+        'fork.teacher.mid':'teacher.class teacher.group',
+        'fork.teacher.vet':'coast.school teacher.mentor',
+        'fork.gamedev.mid':'ceo.crew gamedev.indie',
+        'fork.gamedev.vet':'teacher.lecture gamedev.party',
+        'fork.gamer.rookie':'escoach.train gamer.match',
+        'fork.gamer.vet':'escoach.coach commentator.cast'
+      }[id];
+      if(expected&&art.map(el=>el.dataset.scene).join(' ')!==expected)throw Error('wrong stage '+id);
+      illustrated.add(id);
+    }
     newGame({name:'하늘',gender:'여자',childDream:'chef',cards:[]});
     UI.screen='game';S.phase='wkEvent';S.turn=23;
     for(const job of Object.keys(F2)){
@@ -54,7 +79,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
        const stage={e:'early',m:'mid',v:'vet'}[key[0]];
        const id='fork.'+job+'.'+stage;
        if(card?.dataset.forkId!==id||!card.querySelector('.gt-stages .now'))throw Error(id);
-       seen.add(id);
+       checkScene(card);seen.add(id);
        if(!card||card.dataset.gtStep!==({b:'back',g:'gone'}[key[1]]||'fork')||
          card.querySelectorAll('.gt-banner svg,.gt-banner .gt-emblem').length!==1||
          !card.querySelector('.gt-banner strong')?.textContent.trim()||
@@ -77,7 +102,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       await Promise.resolve();
       const card=$app.querySelector('#play .gt-scene');
       if(!card?.dataset.forkId||card.dataset.gtStep!=='fork'||!card.querySelector('.gt-banner'))throw Error('missing '+event);
-      seen.add(card.dataset.forkId);
+      checkScene(card);seen.add(card.dataset.forkId);
     }
     // 프로게이머는 첫해가 진로 준비 중일 수도 있다. 두 시기의 선택과 양쪽 후속 장면을 확인한다.
     for(const ev of ['fg:r','fg:rb','fg:x','fg:xb','fg_r','fg_rb']){
@@ -100,7 +125,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
           btn.map(b=>b.dataset.v).join()!=='0,1'||btn.some(b=>b.dataset.a!==(ya?'yaChoose':'wkChoose'))||
           card.scrollWidth>card.clientWidth+1||JSON.stringify(S)!==before)throw Error([ev,k,card?.dataset.forkId,btn.length].join('/'));
         titles.add(card.querySelector('.gt-banner strong').textContent);
-        seen.add(id);
+        checkScene(card);seen.add(id);
       }
       if(back&&titles.size!==2)throw Error('same title '+ev);
     }
@@ -113,6 +138,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       renderGame();
       await Promise.resolve();
       const card=$app.querySelector('#play .gt-'+job);
+      checkScene(card);
+      if(job==='drone'&&card.querySelector('.gca-scene').dataset.scene!==['city.med','forest.searchDrone','night.searchDrone'][k])throw Error('wrong drone workplace');
       const opts=[...card.querySelectorAll('.gt-option')];
       if(!card.querySelector('.gt-banner strong').textContent.includes(title)||
           opts.map(b=>b.dataset.v).join()!==(job==='vet'?'0,1,2':'0,1')||
@@ -147,6 +174,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await Promise.resolve();
     if($app.querySelectorAll('#play .gt-farewell .rd-banner .gw-world').length!==1||
       !$app.querySelector('[data-a=wkChoose]'))throw Error('gamer');
+    if(illustrated.size!==FORK_LIST.length)throw Error('missing art '+FORK_LIST.filter(v=>!illustrated.has(v.id)).map(v=>v.id));
     return n;
    });
    assert.equal(total,46*11+2*6);
