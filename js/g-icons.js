@@ -20,6 +20,22 @@
   const fold=s=>s.toLowerCase().replace(/[\s·()]/g,'');
   const terms=new Map(JOBS.map(j=>[j.id,[fold(j.name),...(aliases[j.id]||'').split(' ').map(fold)]]));
   const image=new Image();
+  // 일반 직업의 신입 장면은 직업 선택 카드와 같은 그림을 쓴다.
+  const extra=['baseball','office','coach','commentator','gymceo','peteacher','front','caster','escoach'];
+  function cover(slot,page,x,y){
+    slot.classList.add('gi-cover');
+    slot.dataset.page=page;
+    slot.style.setProperty('--gi-pos',x+'% '+y+'%');
+  }
+  window.gCareerPicture=(id,band)=>{
+    const n=portraits.indexOf(id),k=extra.indexOf(id);
+    if((n<0&&k<0)||![0,1,2].includes(band))return null;
+    const picture=document.createElement('span');
+    picture.className='gw-picture';
+    if(n>=0)cover(picture,band*5+Math.floor(n/10),n%5*25,n%10<5?0:100);
+    else cover(picture,15+band,k%3*50,Math.floor(k/3)*50);
+    return picture;
+  };
   function portrait(el,slot,id){
     if(!slot||!el.matches('.choice-grid>.choice,.job-list>.job')||el.classList.contains('unknown'))return;
     const n=portraits.indexOf(id);
@@ -27,9 +43,7 @@
     el.parentElement.classList.add('gi-grid');
     el.classList.add('gi-picture','gi-card');
     for(const tag of el.querySelectorAll(':scope > .tag'))slot.append(tag);
-    slot.classList.add('gi-cover');
-    slot.dataset.page=Math.floor(n/10);
-    slot.style.setProperty('--gi-pos',(n%5*25)+'% '+(n%10<5?0:100)+'%');
+    cover(slot,Math.floor(n/10),n%5*25,n%10<5?0:100);
     if(['childDream','capJob','dreamSel'].includes(el.dataset.a))
       el.setAttribute('aria-pressed',el.classList.contains('on'));
   }

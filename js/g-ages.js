@@ -100,7 +100,10 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
      show:pair('M16 2l8 3v3l-8 2z M8 6h2v4H8z M7 7h4v2H7z')+path(white,'M23 5h2v3h-2z'),
      chef:pair('M17 2h3v10h-1V4h-2z M13 6h2v2h-2z M13 10h2v2h-2z')
    };
-   return `<span class="ga-shirt gwear" data-uniform="${id}" data-level="${level}"><svg viewBox="0 0 48 12" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">${path(a,'M0 0h48v12H0z')}${pattern[type]}${regalia(id,level,team)}</svg></span><span class="gtool" role="img" aria-label="${label}" style="background-position:${k%8*100/7}% ${Math.floor(k/8)*100/7}%"></span>`;
+   const tool=current&&id==='athlete'&&S.flags?.sportBaseball
+     ? '<span class="gtool" role="img" aria-label="야구공" style="background-image:none"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="white" stroke="#273b4f" stroke-width="1.5"/><path d="M6 5Q16 14 6 23M22 5Q12 14 22 23" fill="none" stroke="#ce3d43" stroke-width="2" stroke-dasharray="2 1"/></svg></span>'
+     : `<span class="gtool" role="img" aria-label="${label}" style="background-position:${k%8*100/7}% ${Math.floor(k/8)*100/7}%"></span>`;
+   return `<span class="ga-shirt gwear" data-uniform="${id}" data-level="${level}"><svg viewBox="0 0 48 12" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">${path(a,'M0 0h48v12H0z')}${pattern[type]}${regalia(id,level,team)}</svg></span>${tool}`;
  }
  function face(g,i,j,current=false){
    const row=Math.floor(i/4)+(g==='남자'?2:0);
@@ -139,7 +142,7 @@ astronaut rescue ebf0f9 357bc0 우주헬멧`.split('\n').map((line,k)=>{const [i
    const [sex,work]=d.querySelectorAll('select');
    const draw=()=>{
      const chosen=demo?jobs.find(j=>j.id===work.value):jobNow();
-     const career=idx>=4&&idx<=6&&(demo?idx>=5:idx===limit)&&chosen;
+     const career=idx>=4&&(demo?idx>=5&&idx<=6:idx===limit)&&chosen;
      d.querySelector('.ga-hero').innerHTML=face(gender,idx,career,!demo&&idx===limit)+'<b>'+labels[idx]+(career?' · '+career.icon+' '+esc(career.name):'')+'</b>';
      d.querySelector('.gj-town')?.remove();
      if(window.gGrowthTown)d.querySelector('.ga-track').insertAdjacentHTML('beforebegin',window.gGrowthTown(ages[idx],career?.id));

@@ -422,6 +422,14 @@ avatar = (f => function (age) {
 - `finder`는 `childDream`, `capJob`, `dreamSel`의 긴 목록에서만 이름과 별칭을 검색한다. `pending`은 카드를 눌러 같은 화면을 다시 그릴 때만 검색어를 넘긴다. `아직 몰라요`와 `다음`은 기존 버튼이다. `g-chapters.js`의 `selectionObserver`는 타임캡슐과 첫 꿈 선택에서 `#play`만 다시 그릴 때도 33차 장면을 유지한다.
 - 새 전역 함수, 저장값, 행동 ID가 없다. `node tests/job-cards.cjs`로 그림 50개, 유형별 정렬, 검색, 선택, 편지, 도감을 확인하고 `node tests/icons.cjs`와 `node tests/school-art.cjs`로 기존 화면도 확인한다.
 
+## 8-12. 직업 생활과 성장 앨범의 경력 그림 (2026-12-20, GPT 35차)
+
+- 게시할 때 `js/g-ages.js`, `js/g-workplaces.js`, `js/g-icons.js`, `css/g-workplaces.css`와 `assets/g-career-0.webp`부터 `assets/g-career-12.webp`까지 13장을 함께 넣는다. 34차의 `css/g-icons.css`와 `assets/g-jobs-*.webp` 5장도 유지한다. 기존 HTML의 스크립트 순서는 그대로다.
+- 일반 직업 50개, 회사원, 두 번째 진로 7개를 다룬다. 운동선수는 축구와 야구를 따로 그려 총 59가지에 세 장씩이다. 일반 직업 신입 50장은 직업 선택 카드 그림을 공유한다. 새 파일 0~4는 일반 직업 중견, 5~9는 베테랑이다. 각 파일은 직업 카드와 같은 순서로 5열 2행이다. 10~12는 각각 신입·중견·베테랑이며 야구, 회사원, 스포츠 코치, 스포츠 해설가, 운동 센터 대표, 체육 교사, 구단 프런트, 게임 방송인, e스포츠 코치 순서로 3열 3행이다.
+- `window.gCareerPicture(id,band)`는 그림 요소 한 개 또는 null을 돌려준다. 직업 ID를 사용하며 야구 그림에만 내부 키 `baseball`을 쓴다. `activeCareer`는 현재 직업과 기존 `wkBand()` 결과(0·1·2)를 읽는다. 경력과 승진에 따른 이야기상의 구분이며 직급 4단계와 다르다. 전직·이직·복귀 때도 기존 판정을 따른다. 군 복무 사건, 육아 휴직, 은퇴 후에는 일하는 사진을 붙이지 않는다.
+- `decorateCareer`는 원래 일터 위에 현재 단계 한 장을 놓는다. 성장 앨범의 `album`은 표지에서 직업을 고르면 세 단계를, 게임 중에는 현재 직업의 현 단계까지를 보여 준다. 사진과 설명은 직업 활동 예시다. 주인공의 외모와 선택 기록은 별도로 유지된다. 60살 이후에도 일하고 있다면 내 앨범에 경력 사진이 보인다. 새 저장값, 행동 ID, 필수 조작은 없다.
+- `node tests/career-art.cjs`로 177개 조합, 승진과 경력에 따른 단계, 전직, 군 복무, 휴직, 앨범을 확인한다. `tests/live.cjs`, `tests/job-cards.cjs`, `tests/gallery.cjs`도 함께 확인한다.
+
 ## 9. 효과음
 
 - 학교에서 여러 태블릿이 동시에 켜지므로 **처음엔 소리 꺼짐**, 화면 구석에 켜기 버튼. 설정은 `B.gSound`에.
