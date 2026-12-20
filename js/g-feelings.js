@@ -5,7 +5,7 @@
  function mood(){
    const t=UI.choiceReply||'',g=UI.growLine||'';
    if(/불합격|탈락|실패했|실패한|아쉽게|눈물이|속상|(?:^|\s)졌어요|지고 말/.test(t))return 2;
-   if(/피곤|지쳤|지친|졸려/.test(t)||S.life?.health<25)return 6;
+   if(/피곤|지쳤|지친|졸려/.test(t))return 6;
    if(/우승했|합격했|대성공|내 기록을 \d+m 넘|최고 기록|금메달/.test(t))return 1;
    if(/걱정|긴장|떨렸|불안|조마조마/.test(t))return 5;
    if(/뜻밖|깜짝|놀랐|갑자기/.test(t))return 3;
@@ -67,39 +67,93 @@
     target.animate([{transform:'none'},{transform:mid},{transform:'none'}],{duration:350,iterations:[1,4,5].includes(i)?2:1,easing:'ease-out'});
    }
  }
- // Style the existing feedback without changing its text (also the popup timer key).
- function feedback(pop){
-   const line=pop.querySelector('.grow-line:not(.gf-painted)');
-   if(!line)return;
-   line.classList.add('gf-painted');
-   for(const node of [...line.childNodes]){
-     if(node.nodeType!==3)continue;
-     const out=document.createDocumentFragment();
-     for(const part of node.data.split(/( · )/)){
-       if(!/올랐어요|줄었어요/.test(part)){out.append(part);continue}
-       const tag=document.createElement('span');
-       tag.className=part.includes('줄었어요')?'gf-loss':'gf-gain';
-       tag.textContent=part;out.append(tag);
-     }
-     node.replaceWith(out);
+ // 기존 판정에서 고른 항목만, 실제로 반영된 값(상한·성장 둔화 적용 후)으로 쓴다.
+ function changes(before){
+   const items=[];
+   function add(k,d){
+     if(d)items.push({key:statIcon(k)+' '+statName(k),label:statName(k)+' '+(d>0?'+':'')+d});
    }
+   for(const {id} of STATS)add(id,(S.stats[id]||0)-(before.st[id]||0));
+   for(const k of ['health','happy','social'])add(k,(S.life[k]||0)-(before.life[k]||0));
+   return items;
+ }
+ const originalLine=growLine;
+ growLine=function(before){
+   const line=originalLine.apply(this,arguments);
+   if(!line)return line;
+   const items=changes(before);
+   return line.split(' · ').map(part=>items.find(x=>part.startsWith(x.key))?.label||part).join(' · ');
+ };
+ // 마지막 출근 날은 growLine을 거치지 않는다. 선택이 끝난 뒤 이 화면에만 표시한다.
+ const lastDay=ACTIONS.ldPick;
+ ACTIONS.ldPick=function(){
+   const before=S?.rt&&!S.rt.lastDay&&growSnapNow();
+   const result=lastDay.apply(this,arguments);
+   if(before&&S?.rt?.lastDay&&UI.choiceReply){
+     const box=$app.querySelector('.board-main .choice-reply');
+     const text=changes(before).map(x=>x.label).join(' · ');
+     if(box&&text&&!box.querySelector('.grow-line')){
+       const line=document.createElement('div');
+       line.className='grow-line';line.textContent=text;box.append(line);
+     }
+   }
+   return result;
+ };
+ // 닫혀 있는 조언은 읽는 시간에서 제외하되 원래의 속도 설정은 따른다.
+ const duration=popDur;
+ popDur=function(text){
+   const visible=[UI.choiceReply,UI.growLine].filter(Boolean).join(' ');
+   return duration.call(this,visible||text);
+ };
+ function advice(pop,talk){
+   const details=document.createElement('details'),summary=document.createElement('summary');
+   summary.textContent=talk.querySelector('b').textContent.replace(/^[^가-힣]+/u,'');
+   talk.querySelector('b').remove();
+   talk.replaceWith(details);details.append(summary,talk);
+   details.addEventListener('click',e=>e.stopPropagation());
+   new MutationObserver(()=>{
+     if(!pop.isConnected||pop.classList.contains('leave'))return;
+     clearTimeout(popApply.t);
+     if(!details.open){
+       const ms=popDur(pop.innerText);
+       UI.popUntil=Date.now()+ms;
+       popApply.t=setTimeout(()=>popClose(),ms);
+     }
+   }).observe(details,{attributes:true,attributeFilter:['open']});
+ }
+ function feedback(pop){
+   const x=pop.querySelector('span.pop-x');
+   if(x){
+     const close=document.createElement('button');
+     close.type='button';close.dataset.a='gResultClose';close.dataset.auto='1';close.className='pop-x';
+     close.setAttribute('aria-label','결과 닫기');close.textContent=x.textContent;x.replaceWith(close);
+   }
+   const line=pop.querySelector('.grow-line:not(.gf-painted)');
+   if(line){
+     line.classList.add('gf-painted');
+     for(const node of [...line.childNodes]){
+       if(node.nodeType!==3)continue;
+       const tags=[];
+       for(const part of node.data.trim().split(' · ')){
+         if(!part)continue;
+         const tag=document.createElement('span');
+         tag.className=/줄었어요| -\d/.test(part)?'gf-loss':'gf-gain';
+         tag.textContent=part;tags.push(tag);
+       }
+       node.replaceWith(...tags);
+     }
+   }
+   const talk=pop.querySelector(':scope > .grow-talk');
+   if(talk?.querySelector('b')&&pop.querySelector(':scope > b,.grow-line'))advice(pop,talk);
  }
  function sync(){
    const board=$app.querySelector('.board-main'),scene=board?.querySelector('.gs-view');
    const pop=board?.querySelector('.choice-reply.pop:not(.leave)');
-   if(pop&&S){
-     feedback(pop);
-     const i=mood();
-     if(i!==null&&pop.dataset.gf!==String(i)){
-       pop.dataset.gf=i;
-       pop.querySelector('.gx-mini')?.remove();
-       const sample=board.closest('.life-game')?.querySelector('.hud .ga-face')?.cloneNode(true);
-       if(sample){sample.classList.add('gx-mini');expression(sample,i);pop.prepend(sample);}
-       if(scene)react(scene,i);
-     }
-   }else if(scene?.dataset.feeling){
-     delete scene.dataset.feeling;
-     scene.querySelector('.gx-face')?.remove();
+   if(pop&&S)feedback(pop);
+   if(scene){
+     const i=pop&&S?mood():null;
+     if(i===null)delete scene.dataset.feeling;
+     else scene.dataset.feeling=motion[i];
    }
    const dlg=document.querySelector('.ga-dialog');
    if(!dlg?.querySelector('.ga-tools')||dlg.querySelector('.gf-list'))return;
