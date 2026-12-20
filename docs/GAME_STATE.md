@@ -254,3 +254,5 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 ## 2026-12-20 추가
 - `S.kfGrade` (kidfix.js): 예전 저장의 학년 글(운동회 4·5학년 → 3·4학년, 회장 선거 5학년 → 4학년)을 한 번 고쳤다는 표시. 고교 진학 선택 보완은 새 상태 없이 `S.seen.highSchoolPick`·`S.schoolIn.h`만 본다.
 - (lifefix.js) 새 저장 값은 없다. 자료만 더함: `WP[직업][i].need`(이 단계 이상이어야 옮겨 갈 수 있음)·`needWhy`(안내 글) — 의사 내 동네 의원·섬마을 보건지소, 건축가 내 사무소. 가게 주인이 중년 갈림길에서 가게 아닌 보기를 고르면 `S.fork.biz[직업].closed = true`.
+- (workroute.js) `S.ya.wr` = `{ jid, k }`(꿈과 이어진 일터 `WP[jid][k]`에 보조로) 또는 `{ off: 번호 }`(`WR_OFFICE`), 정식 채용되면 `done: true`. 없으면(예전 저장) 예전 글 그대로.
+- (lvexam.js) `S.lx` = `{ due: { job, lv, t } | null, tries: { '직업:단계': 떨어진 수 }, passed: { '직업:단계': true } }`. 직업 생활 이벤트 `w.ev = 'lx'`.
