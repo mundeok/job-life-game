@@ -11,53 +11,102 @@
 .gj-route ol li b{color:#193f31}
 .life-home .cover-actions .btn{border-radius:12px;min-height:48px}
 .life-home .cover-actions .btn:is(.ga-open,.g-tour){background:#fff8df;color:#19453c;border:2px solid #234a42;box-shadow:0 3px 0 #163728}
-.life-game>.hud .grow{min-width:0}
-.life-game>.hud>.hud-btn{min-width:44px;min-height:44px;border-radius:12px;order:0}
-.life-game>.hud .hud-where{order:5;gap:6px;margin:0}
-.life-game>.hud .hud-where span{border-radius:9px;background:#e7f8e2;color:#193f39;font-size:14px}
-.life-game>.hud .dream-mini:empty{display:none}
-.life-game>.hud .dream-mini .progress b{background:#ffcf66}
-.life-game>.hud .gj-town{box-shadow:0 0 0 2px #f3ffca88}
-.life-game>.hud>.who,.life-game>.hud>.when{overflow-wrap:anywhere;min-width:0}
-.life-game>.hud:before{background-image:linear-gradient(112deg,#163f36fa,#235d51ec)}
+/* 진행 중에는 장면 그림과 인물 한 쌍을 먼저 보여 주고 마을 지도는 표지와 앨범에 둔다. */
+.life-game>.hud.gj-hud{
+ display:grid;grid-template-columns:auto auto minmax(155px,1.15fr) minmax(144px,1fr) repeat(3,54px);
+ grid-template-rows:auto auto auto;align-items:center;gap:5px 10px;padding:12px 14px 0;
+ line-height:1.3;background:#174c43;border:1px solid #1b5045;border-radius:18px;box-shadow:0 3px 0 #aec4ad;
+ word-break:keep-all;overflow-wrap:anywhere
+}
+.life-game>.hud.gj-hud:before{background:linear-gradient(115deg,#163d39,#226457)}
+.gj-hud>.grow{display:none}
+.life-game>.gj-hud>.avatar.ga-me{grid-area:1/1/3/2;width:61px;height:61px;margin-right:2px;border-radius:33%;box-shadow:0 2px 6px #10261e55}
+.gj-hud>.who{grid-area:1/2/3/3;max-width:145px;gap:4px;min-width:0}
+.life-game>.gj-hud>.who b{font-size:31px;white-space:nowrap;color:#ffedb9}
+.life-game>.gj-hud>.who small{font-weight:750;font-size:16px;line-height:1.25}
+.gj-hud>.when{grid-area:1/3;align-self:end;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0;font-weight:750}
+.life-game>.gj-hud>.when small{font-size:13px;color:#d8ebdf;font-weight:500}
+.life-game>.gj-hud>.when em{font-size:13px;color:#543e13;background:#ffe492;padding:2px 7px}
+.life-game>.gj-hud>.hud-where{grid-area:2/3;align-self:start;margin:0;gap:2px 9px;min-width:0}
+.life-game>.gj-hud>.hud-where span{padding:0;font-size:13px;font-weight:500;color:#d5eee6;background:none;overflow-wrap:anywhere}
+.life-game>.gj-hud>.hud-where b{font-weight:550}
+.gj-hud .dream-mini{grid-area:1/4/3/5;min-width:0;width:100%;max-width:310px;justify-self:center}
+.gj-hud .dream-mini:empty{display:none}
+.gj-hud .dream-mini small{font-size:14px;font-weight:650}
+.gj-hud .dream-mini .progress{height:7px;margin-top:6px}
+.gj-hud .dream-mini .progress b{background:#ffd16d}
+.life-game>.gj-hud>.hud-btn{
+ display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;
+ min-height:52px;min-width:44px;margin:0;border-radius:12px;font-size:13px;
+ font-weight:750;line-height:1.1;white-space:nowrap;grid-row:1/3;padding:4px!important
+}
+.gj-hud>.hud-btn svg,.gj-link svg{width:22px;height:22px;flex:none}
+.gj-hud>[data-a=book]{grid-column:5}
+.gj-hud>[data-a=home]{grid-column:6}
+.gj-hud>[data-a=gRoom]{grid-column:7}
+.gj-status{
+ grid-area:3/1/4/-1;display:grid;grid-template-columns:1.4fr repeat(3,1fr) auto;align-items:center;
+ background:#fff9ea;color:#194239;border:0;border-top:1px solid #ffd985;
+ margin:6px -14px 0;padding:6px 14px;min-height:48px;font:inherit;
+ font-variant-numeric:tabular-nums;cursor:pointer;text-align:center
+}
+.gj-status>span{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.gj-status .gj-cash{justify-content:flex-start}
+.gj-status .gj-life{border-left:1px solid #dedac7}
+.gj-status span span{font-size:14px;font-weight:600;color:#4a6155}
+.gj-status b{font-size:18px;font-weight:850}
+.gj-status .gj-low b{color:#a63921}
+.gj-low b:before{content:'!';font-size:.8em;margin-right:2px}
+.gj-status .gj-link{background:#d8eee2;font-size:15px;font-weight:800;border-radius:10px;padding:6px 12px}
+.gj-status .gj-link:after{content:'›';font-size:18px;line-height:.8}
 .life-game .hud .avatar.ga-me:focus-visible,.life-game button:focus-visible,.life-home button:focus-visible,.ga-dialog button:focus-visible{outline:3px solid #f9c54f;outline-offset:2px;box-shadow:0 0 0 5px #264739}
+.life-game .gj-status:focus-visible{outline:3px solid #c88718;outline-offset:-4px}
 .life-game .board .card{border-radius:15px}
 .life-game .board-main>.gs-view{border-radius:16px 16px 0 0}
-.life-game .gr-progress{padding:8px 2px 10px;color:#1e473c}
-.life-game .gr-progress progress{height:10px}
-@media(min-width:961px){
- .life-game>.hud{gap:10px}
- .life-game>.hud .grow{min-width:215px}
- .life-game>.hud .dream-mini{min-width:148px;max-width:190px}
-}
+.life-game .board{margin-top:9px}
+.life-game .gr-progress{padding:3px 2px 10px;color:#1e473c}
+.life-game .gr-progress progress{height:9px}
 @media(max-width:960px){
- .life-game>.hud{gap:7px;padding:10px}
- .life-game>.hud .grow{order:5;flex:1 1 38%}
- .life-game>.hud .when{flex:1 1 172px;min-width:142px}
+ .life-game>.hud.gj-hud{gap:4px 7px;grid-template-columns:auto auto minmax(147px,1.2fr) minmax(136px,1fr) repeat(3,46px)}
+ .gj-hud>.who{max-width:90px}
+ .gj-status{grid-template-columns:1.65fr repeat(3,1fr) auto}
+ .gj-status .gj-cash{flex-wrap:wrap;gap:1px 6px}
 }
 @media(max-width:740px){
- .life-game>.hud{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px max-content;padding:9px;gap:6px;line-height:1.35}
- .life-game>.hud>.who{grid-area:1/2;flex-direction:row;align-items:center;gap:7px}
- .life-game>.hud>.when{grid-area:2/1/auto/-1;min-width:0;font-size:14px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
- .life-game>.hud>[data-a=book]{grid-area:1/3}
- .life-game>.hud>[data-a=home]{grid-area:1/4}
- .life-game>.hud>[data-a=gRoom]{grid-area:1/5}
- .life-game>.hud>.dream-mini{grid-area:3/1/auto/-1;min-width:0;width:100%;display:flex;align-items:center;gap:6px}
- .life-game>.hud>.dream-mini:empty{display:none}
- .life-game>.hud>.dream-mini .progress{flex:1;margin:0;height:7px}
- .life-game>.hud>.hud-where{grid-area:4/1/auto/-1}
- .life-game>.hud>.hud-where span{font-size:12px;padding:3px 7px}
- .life-game>.hud>.grow{display:block;grid-area:5/1/auto/-1}
- .life-game>.hud>.grow:empty{display:none}
- .life-game>.hud .gj-town{max-width:360px;border-radius:7px;margin:3px auto}
- .life-game>.hud>.avatar.ga-me{grid-area:1/1;justify-self:start;width:44px;height:44px}
- .life-game:has(#play :is(.gt-scene,.gt-farewell))>.hud>.grow{display:none}
- .life-game:has(#play :is(.gt-scene,.gt-farewell,.gm-illustrated))>.hud>.avatar.ga-me{display:block}
- .life-game>.hud>.who b{font-size:26px;white-space:nowrap}
- .life-game>.hud>.who small{line-height:1.25}
- .life-game>.hud>.when small{font-size:13px;white-space:nowrap}
- .life-game>.hud>.hud-btn{margin:0;font-size:15px}
- .life-game .board{margin-top:8px}
+ .life-game>.hud.gj-hud{grid-template-columns:auto minmax(0,1fr) repeat(3,44px);grid-template-rows:auto auto auto auto;gap:5px 6px;padding:9px 9px 0}
+ .life-game>.gj-hud>.avatar.ga-me{grid-area:1/1;width:44px;height:44px}
+ .life-game:has(#play :is(.gt-scene,.gt-farewell,.gm-illustrated))>.gj-hud>.avatar.ga-me{display:block}
+ .life-game>.gj-hud>.who{grid-area:1/2;flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 6px;max-width:none}
+ .life-game>.gj-hud>.who b{font-size:26px}
+ .life-game>.gj-hud>.who b span{font-size:16px}
+ .life-game>.gj-hud>.who small{font-size:15px}
+ .life-game>.gj-hud>.when{grid-area:2/1/3/-1;font-size:15px;line-height:1.35}
+ .life-game>.gj-hud>.hud-btn{grid-row:1;min-height:45px;font-size:12px;gap:2px}
+ .gj-hud>.hud-btn svg{width:19px;height:19px}
+ .gj-hud>[data-a=book]{grid-column:3}
+ .gj-hud>[data-a=home]{grid-column:4}
+ .gj-hud>[data-a=gRoom]{grid-column:5}
+ .life-game>.gj-hud>.hud-where{grid-area:3/1/4/3;align-self:center}
+ .life-game>.gj-hud>.hud-where span{font-size:12px}
+ .life-game>.gj-hud>.dream-mini{grid-area:3/3/4/-1;font-size:12px;line-height:1.25}
+ .gj-hud .dream-mini small{font-size:12px}
+ .gj-hud .dream-mini .progress{height:5px;margin-top:3px}
+ .gj-status{grid-row:4;grid-template-columns:minmax(0,2.5fr) repeat(3,minmax(36px,1fr)) minmax(60px,1.5fr);margin:3px -9px 0;padding:6px;gap:0;line-height:1.25}
+ .gj-status>span:not(.gj-link){flex-direction:column;gap:1px}
+ .gj-status span span{font-size:12px}
+ .gj-status .gj-cash{min-width:0;overflow-wrap:anywhere}
+ .gj-status b{font-size:16px}
+ .gj-status .gj-cash b{font-size:clamp(13px,3.8vw,16px);letter-spacing:-.04em}
+ .gj-status .gj-link{font-size:13px;padding:8px 3px;gap:4px}
+ .gj-link svg{display:none}
+ .life-game .gr-progress{gap:7px;padding-bottom:8px}
+ .life-game .board{margin-top:6px}
+}
+@media(max-width:360px){
+ .life-game>.hud.gj-hud{column-gap:4px;padding:7px 6px 0}
+ .life-game>.gj-hud>.who small{font-size:14px}
+ .life-game>.gj-hud>.who b{font-size:23px}
+ .gj-status{margin-inline:-6px}
 }
 @media(max-width:560px){
  .life-home .cover-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -66,12 +115,46 @@
  .life-home .gj-route ol li b{font-size:clamp(11px,3.4vw,15px);letter-spacing:-.06em}
  .life-home .gj-route ol li small{font-size:clamp(10px,3vw,13px);letter-spacing:-.05em}
 }
-@media(max-width:390px){
- .life-game>.hud{column-gap:4px}
- .life-game>.hud>.who{gap:3px;flex-wrap:wrap}
- .life-game>.hud>.when span{word-break:keep-all;overflow-wrap:anywhere}
+/* 여섯 능력치는 현재 직업의 표현을 그대로 사용한다. */
+.side .hex-wrap:has(.gj-skills){display:block}
+.gj-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px;margin:0 0 10px;padding:0;list-style:none}
+.gj-skills li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;font-size:14px;line-height:1.3;min-width:0}
+.gj-skills li>span{word-break:keep-all;overflow-wrap:anywhere}
+.gj-skills b{font-size:17px;font-variant-numeric:tabular-nums}
+.gj-skills small{font-size:12px;margin-left:3px;vertical-align:2px;color:#17684b}.gj-skills .down{color:#9e3529}
+.gj-skills i{grid-column:1/-1;background:linear-gradient(to right,var(--bar,#277560) var(--value),#e3e8da var(--value));height:7px;border-radius:7px}
+.gj-skills li:nth-child(2n){--bar:#437a9d}
+.gj-skills li:nth-child(3n){--bar:#b77729}
+.gj-chart summary{cursor:pointer;font-size:14px;font-weight:700;padding-block:10px;min-height:40px;color:#326657}
+.gj-chart svg{display:block;margin:auto}
+.life-journal .side .card{min-width:0;overflow-wrap:anywhere}
+.life-journal .side .wrow{flex-wrap:wrap;gap:3px 7px}
+.life-journal .side .wrow b{margin-left:auto}
+.life-journal[open]{height:min(84vh,760px);height:min(84dvh,760px)}
+.life-journal .journal-head,.life-journal .journal-switch{flex:none}
+.life-journal #gj-log{max-height:none}
+@media(max-width:560px){
+ .life-journal .journal-body{padding:9px}
+ .life-journal .journal-body .side{grid-template-columns:minmax(0,1fr)}
+ .life-journal .journal-body .side .card{padding:13px}
+ .life-journal .journal-head{padding:10px 11px 4px}
+ .life-journal .journal-head h2{font-size:20px}
+ .life-journal .journal-switch{padding:5px 10px 10px}
+ .life-journal .journal-switch button{flex:1;min-height:44px;padding:6px}
 }
-@media(max-height:510px){.life-game>.hud>.grow{display:none}}
+@media(hover:hover){.gj-status:hover .gj-link{background:#bce2d0}}
+/* 같은 모양의 번호로 보기를 구별한다. 그림 갈림길과 퀴즈는 원래 표시를 유지한다. */
+#play .answer-list{counter-reset:gj-option}
+.gs-ready #play .answer-list>.choice:is([data-a=choose],[data-a=yaChoose],[data-a=wkChoose],[data-a=rtChoose]):not(.gt-option){
+ counter-increment:gj-option;position:relative;min-height:54px;padding:12px 14px 12px 49px;
+ font-weight:600;line-height:1.5;border-left-width:1px;word-break:keep-all;overflow-wrap:anywhere
+}
+.gs-ready #play .answer-list>.choice:is([data-a=choose],[data-a=yaChoose],[data-a=wkChoose],[data-a=rtChoose]):not(.gt-option):before{
+ content:counter(gj-option);position:absolute;left:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;
+ width:26px;aspect-ratio:1;border-radius:50%;font-size:15px;font-weight:800;background:#dcecdf;color:#1c5348
+}
+.life-game #play .hand .hc-main{line-height:1.35;overflow-wrap:anywhere}
+.life-game #play .hand .hcard.on .hc-main{border-color:#1b6949;background:#e0f3e3;box-shadow:inset 0 0 0 1px #216046,0 3px 0 #a3bba7}
 @media(prefers-reduced-motion:no-preference){
  :is(.gj-enter,.gj-wide) .gj-step{transform-box:fill-box;transform-origin:center bottom;animation:gj-greet .7s ease-out both}
  :is(.gj-enter,.gj-wide) .gj-step .gpx-legs{animation:gj-walk .2s ease-out 3}
@@ -171,4 +254,16 @@ dialog.bond-book::backdrop{background:#142f2bbd}
  .bond-paper .bond-name{align-self:center}
  .bond-paper .bond-face{grid-row:1}
  .gj-group:has(>span:nth-child(6)) b{font-size:12px;letter-spacing:-.05em}
+}
+
+/* 손패 밖의 활동 카드도 선택한 상태를 색과 체크 표시로 함께 알려 준다. */
+#play .choice:is([data-a=yaPick],[data-a=jpPick],[data-a=wkPick],[data-a=rtPick],[data-a=spPick]){
+ position:relative;line-height:1.4;min-width:0;min-height:52px;overflow-wrap:anywhere
+}
+#play .choice.on:is([data-a=yaPick],[data-a=jpPick],[data-a=wkPick],[data-a=rtPick],[data-a=spPick]){
+ background:#e0f3e3;border-color:#216046;box-shadow:inset 0 0 0 1px #216046
+}
+#play .choice.on:is([data-a=yaPick],[data-a=jpPick],[data-a=wkPick],[data-a=rtPick],[data-a=spPick]):after{
+ content:'✓';position:absolute;top:-8px;right:-4px;width:24px;height:24px;line-height:24px;
+ border:2px solid white;border-radius:50%;background:#1c654c;color:white;font-size:16px;font-weight:900;text-align:center
 }
