@@ -81,7 +81,7 @@ function lxDef() {
   return {
     icon: X.icon, title: `${wkAge()}살, ${X.test} 날`, tag: `${X.icon} ${X.scene}${tries ? ` · 📌 ${tries + 1}번째 도전` : ''}`,
     choices: X.ch.map(([t, clues, stat, e, msg], i) => ({
-      t: t.replace('{wo}', wo || '').replace(/\s{2,}/g, ' '), e: Object.assign({}, e, { clue: clues }),
+      t: wo ? t.replace(/\{wo\}/g, wo) : t.replace(/\s*\{wo\}/g, ''), e: Object.assign({}, e, { clue: clues }),
       msg: R && R.i === i ? `${msg} ${R.txt}` : msg,
     })),
   };
