@@ -256,3 +256,4 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 - (lifefix.js) 새 저장 값은 없다. 자료만 더함: `WP[직업][i].need`(이 단계 이상이어야 옮겨 갈 수 있음)·`needWhy`(안내 글) — 의사 내 동네 의원·섬마을 보건지소, 건축가 내 사무소. 가게 주인이 중년 갈림길에서 가게 아닌 보기를 고르면 `S.fork.biz[직업].closed = true`.
 - (workroute.js) `S.ya.wr` = `{ jid, k }`(꿈과 이어진 일터 `WP[jid][k]`에 보조로) 또는 `{ off: 번호 }`(`WR_OFFICE`), 정식 채용되면 `done: true`. 없으면(예전 저장) 예전 글 그대로.
 - (lvexam.js) `S.lx` = `{ due: { job, lv, t } | null, tries: { '직업:단계': 떨어진 수 }, passed: { '직업:단계': true } }`. 직업 생활 이벤트 `w.ev = 'lx'`.
+- (careerfix.js) `S.cf` = `{ vet: { [직업]: { k: 고른 보기, age, t: 보기 글 } }, last: 베테랑 장면을 먼저 낸 마지막 턴 }`, 직업 생활 이벤트 `w.ev = 'cfv'`. 일터 첫 장면 고른 것 `S.wp[직업].pk0` = `{ age, t, gc: 얻는 것 종류 s·p·j·h·r·m }`. 자료: 일터 장면 보기 효과에 `gl`(얻는 것/포기하는 것)·`gc`, 은퇴 앞 21개 직업 `F2[..].vet` 54(조종사 58·군인 50). 예전 저장은 그대로 이어짐(없으면 만듦).
