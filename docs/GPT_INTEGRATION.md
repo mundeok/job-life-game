@@ -270,7 +270,7 @@ avatar = (f => function (age) {
      life: [{ age: 39, t: '세종특별자치시로 이사했대요.', k: 'move' }, …], next: true }
    ```
    `kind`: friend·desk·rival·sasu·junior. `life[].k`: job·move·family·kid·award·shop·study·abroad·late·marathon·retire·grand·garden·call·meet.
-2. **초상화**: `bondPortrait(v)` 하나만 감싸면 된다. 지금은 이모지 동그라미.
+2. **초상화**: `bondPortrait(v)` 하나를 감싸는 예시다. 실제 구현은 8-13을 참고한다.
    ```js
    // js/g-bond.js (GPT 파일) — 그림이 없으면 원래 이모지
    bondPortrait = (f => function (v) {
@@ -429,6 +429,14 @@ avatar = (f => function (age) {
 - `window.gCareerPicture(id,band)`는 그림 요소 한 개 또는 null을 돌려준다. 직업 ID를 사용하며 야구 그림에만 내부 키 `baseball`을 쓴다. `activeCareer`는 현재 직업과 기존 `wkBand()` 결과(0·1·2)를 읽는다. 경력과 승진에 따른 이야기상의 구분이며 직급 4단계와 다르다. 전직·이직·복귀 때도 기존 판정을 따른다. 군 복무 사건, 육아 휴직, 은퇴 후에는 일하는 사진을 붙이지 않는다.
 - `decorateCareer`는 원래 일터 위에 현재 단계 한 장을 놓는다. 성장 앨범의 `album`은 표지에서 직업을 고르면 세 단계를, 게임 중에는 현재 직업의 현 단계까지를 보여 준다. 사진과 설명은 직업 활동 예시다. 주인공의 외모와 선택 기록은 별도로 유지된다. 60살 이후에도 일하고 있다면 내 앨범에 경력 사진이 보인다. 새 저장값, 행동 ID, 필수 조작은 없다.
 - `node tests/career-art.cjs`로 177개 조합, 승진과 경력에 따른 단계, 전직, 군 복무, 휴직, 앨범을 확인한다. `tests/live.cjs`, `tests/job-cards.cjs`, `tests/gallery.cjs`도 함께 확인한다.
+
+## 8-13. 함께 나이 드는 인연 수첩 (2026-12-20, GPT 36차)
+
+- 게시할 때 `js/g-journey.js`, `css/g-journey.css`, `assets/g-friends-0.webp`, `assets/g-friends-1.webp` 네 파일을 함께 반영한다. 기존 HTML의 순서와 35차 경력 그림을 유지한다. 두 그림에는 각각 5명씩, 한 줄에 한 사람의 어린이·청소년·청년·중년·노년 모습이 담겨 있다.
+- `identity(v)`는 수첩에 적힌 순서와 이름·외모로 얼굴을 배정한다. `face`는 그 사람의 나이로 14·20·40·60살부터 다음 그림을 쓴다. `personAt`은 선배와 후배의 나이 차이(`older`)를 반영한다. `bondPortrait`에서 `pair`가 첫 만남과 지금의 그림이 다를 때만 두 장을 보여 준다. 웹 그림을 못 읽으면 기존 SVG가 보인다.
+- `guest`와 `encounters`는 첫 짝꿍, 친구와의 다툼·전학·비밀, 라이벌, 선배·후배, 옛 친구 연락·협업, 은퇴 후 동행 장면에서 이미 정해진 인물만 표시한다. `rt_bondMeet`에서는 `bondPeopleAtMeet`과 같은 참석 조건으로 얼굴을 모은다. 조건을 바꾸면 두 곳을 함께 확인한다.
+- `ACTIONS.bondOpen`과 `bondClose`를 감싸 내 수첩 위에서 열고 닫는다. 생일에 사진을 고른 경우(`S.bond.meet.k === 'photo'`)에만 당시 나이와 참석자(`age`, `who`)로 수첩 맨 앞에 사진을 남긴다. 새 저장값·행동 ID·버튼은 없다.
+- `node tests/friends.cjs`로 두 HTML에서 수첩 열기·닫기, 인물 구분과 나이, 라이벌 재회, 사진 선택, 인생 2막 동행을 확인한다. 통합 게시 후 휴대폰에서 내 수첩을 통해 인연 수첩을 열어 보고, 닫았을 때 원래 버튼으로 돌아오는지 확인한다.
 
 ## 9. 효과음
 

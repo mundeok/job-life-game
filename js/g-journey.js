@@ -11,12 +11,124 @@
    const crop=v.age<14 ? .79 : v.age<20 ? .9 : 1;
    return svg(at(15,33,person(n,coat,pose,v.age),crop),32,32);
  }
+ // 화면을 열 때마다 기존 순서로 배정한다. 같은 번호가 나오면 비어 있는 다음 얼굴을 쓴다.
+ // 친구가 짝꿍이 되거나, 가까운 순서가 바뀌어도 먼저 만난 사람의 얼굴은 유지된다.
+ function identity(v){
+   const used=new Set(),book=S?.bond;
+   const index=p=>{
+     const look=p.look||bondLook(p.name);
+     let n=seed([p.name,look.hair,look.face,look.acc].join('|'))%10;
+     for(let i=0;i<10&&used.has(n);i++)n=(n+1)%10;
+     return n;
+   };
+   for(const pid of book?.order||[]){
+     if(pid===v.pid)break;
+     const p=book.p[pid];
+     if(p)used.add(index(p));
+   }
+   return index(v);
+ }
+ const chapter=age=>age<14?0:age<20?1:age<40?2:age<60?3:4;
+ function face(v,age=v.age){
+   const n=identity(v),k=chapter(age);
+   return `<span aria-hidden="true" class="gj-face" data-look="${n}" data-age-step="${k}" style="--fx:${k*25}%;--fy:${n%5*25}%">${contact({...v,age})}</span>`;
+ }
+ function personAt(pid,at=bondNowAge()){
+   const p=S.bond?.p?.[pid];
+   if(!p)return null;
+   return {...p,age:Math.max(1,at+(p.older||0))};
+ }
+ function pair(v){
+   const first=v.since+(S.bond?.p?.[v.pid]?.older||0);
+   const two=first>0&&chapter(first)<chapter(v.age);
+   return (two?'<span class="gj-first">'+face(v,first)+'<small>첫 만남</small></span>':'')+
+     '<span class="gj-now">'+face(v)+(two?'<small>지금</small>':'')+'</span>';
+ }
  const portrait=bondPortrait;
  bondPortrait=function(v){
-   const html=portrait.apply(this,arguments);
-   return html.replace(/>([^<>]*)<\/div>$/,()=> '>'+contact(v)+'</div>');
+   const html=portrait.call(this,{...v,look:v.look||bondLook(v.name)});
+   return html.replace(/>([^<>]*)<\/div>$/,()=> '>'+pair(v)+'</div>');
+ };
+ function group(ids,age){
+   const people=ids.map(pid=>personAt(pid,age)).filter(Boolean);
+   if(!people.length)return '';
+   return '<div class="gj-group">'+people.map(p=>'<span>'+face(p)+'<b>'+esc(p.name)+'</b></span>').join('')+'</div>';
+ }
+
+ // 내 수첩이 모달로 열린 휴대폰에서도 인연 수첩을 그 위에 연다.
+ const openBook=ACTIONS.bondOpen,closeBook=ACTIONS.bondClose;
+ ACTIONS.bondOpen=function(){
+   openBook.apply(this,arguments);
+   const old=document.querySelector('.bond-book');
+   if(!old)return;
+   const paper=old.querySelector('.bond-paper'),head=paper.querySelector('.bond-head');
+   const meet=S.bond?.meet;
+   if(meet?.k==='photo'&&Array.isArray(meet.who)){
+     const photos=group(meet.who,meet.age);
+     if(photos)head.insertAdjacentHTML('afterend','<section class="gj-kept"><b>'+esc(String(meet.age))+'살 생일에 남긴 사진</b>'+photos+'</section>');
+   }
+   if(typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
+   const d=document.createElement('dialog');
+   d.className='bond-book';
+   d.setAttribute('aria-label','인연 수첩');
+   d.append(paper);
+   old.replaceWith(d);
+   d.addEventListener('close',()=>d.remove(),{once:true});
+   d.showModal();
+ };
+ ACTIONS.bondClose=function(){
+   document.querySelector('dialog.bond-book[open]')?.close();
+   closeBook.apply(this,arguments);
  };
 
+ // 현재 장면이 이미 정한 인물만 읽는다. 사건 생성이나 친구 추첨을 되풀이하지 않는다.
+ function guest(){
+   const w=S.wk,ev=w?.ev;
+   if(S.phase==='event'&&S.cur?.kind==='event'){
+     if(/^rvMeet[23]?$/.test(S.cur.id)){
+       const pre=S.rival||UI.rvPre;
+       return personAt('rv')||(pre&&{pid:'rv',name:pre.name,age:bondNowAge()});
+     }
+     if(['desk_0','fight','transfer','dSecret'].includes(S.cur.id))return personAt('f'+S.cur.friend);
+   }
+   if(S.phase==='yaEvent'&&S.ya?.ev==='ya_sasu'||S.phase==='wkEvent'&&ev==='ss'){
+     return personAt('ss')||(S.sasu&&{pid:'ss',name:S.sasu.name,age:bondNowAge()+6});
+   }
+   if(S.phase!=='wkEvent')return;
+   if(/^rv:/.test(ev))return personAt('rv');
+   if(ev==='ssb')return personAt('jr')||(S.sasu?.rk&&{pid:'jr',name:S.sasu.rk,age:bondNowAge()-8});
+   if(ev==='wk_bondCall'||ev==='wk_bondTogether')return personAt('f'+w.evFriend);
+ }
+ function encounters(){
+   if(!S)return;
+   const card=$app.querySelector('#play .event-card');
+   if(!card||card.querySelector('.gj-face'))return;
+   if(S.phase==='rtEvent'&&S.rt.ev==='rt_bondMeet'){
+     const frame=card.querySelector('.g-frame-2');
+     if(!frame)return;
+     const ids=(S.bond?.order||[]).filter(id=>{
+       const p=S.bond.p[id],f=p&&S.friends?.[p.fi];
+       return p&&!(f?.moved&&f.score<20);
+     });
+     const html=group(ids,bondNowAge());
+     if(html){
+       frame.classList.add('gj-meeting');
+       frame.removeAttribute('role');
+       frame.removeAttribute('aria-label');
+       frame.innerHTML=html;
+     }
+     return;
+   }
+   if(S.phase==='rtBondWith'||S.phase==='rtGoal'){
+     for(const el of card.querySelectorAll('[data-a="bondWith"],.bond-with')){
+       const p=personAt(el.dataset.v||S.rt?.goal2?.with);
+       if(p)el.insertAdjacentHTML('afterbegin',face(p));
+     }
+     return;
+   }
+   const v=guest(),title=card.querySelector('h2');
+   if(v&&title)title.insertAdjacentHTML('afterbegin',face(v));
+ }
  // Each stop has a different outline, so progress remains legible without color.
  const frame=(x,y,w,h,c)=>r(x,y,w,h,ink)+r(x+1,y+1,w-2,h-2,c);
  const water='#83cbdc',peach='#efa867',wood='#865338';
@@ -65,6 +177,7 @@
  // Walk into a new stage once, even when choosing several activities in one turn.
  let lastStop='';
  function decorate(){
+   encounters();
    const route=$app.querySelector('.life-route:not(.gj-route)');
    if(route){
      lastStop='';
