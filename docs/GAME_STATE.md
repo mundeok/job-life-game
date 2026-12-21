@@ -103,6 +103,9 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `wk.rtAt` `wk.rtLuck` `wk.rtStart` `wk.rtTopLv` `wk.rtCurveSaid` `wk.rtPauseAge` | retire.js | 선수 은퇴 나이 계산(운 0~1·처음 뛴 나이·가장 높은 단계)과 은퇴한 나이 |
 | `wk.jrMore` `wk.jrStop` `wk.jrSaid` | jobretire.js | 60살 뒤 더 일한 턴 수, 스스로 은퇴함, 정년 안내 한 번 |
 | `rt.base` `rt.step` | life.js `startRetire` | 은퇴한 나이와 은퇴 뒤 한 턴의 햇수(은퇴 나이~81살을 8턴으로, 60살이면 3) · `rtAgeAt(t)` |
+| `wk.gDuty` | g-roles.js | 현재 계획을 배부한 직업 `id`, 단계 `level`. 직급별 선택을 처음 제안한 턴에만 `ask === wk.t`. 교직은 기존 규칙을 쓴다 |
+| `wk.gResults[job]` | g-roles.js | 그 직업에서 선택을 확정한 `t`와 `age`, 보기 번호 `pick`(0 또는 1), 다음 계획을 실행하거나 마지막 출근을 마쳤을 때 `shown` 턴. 새 장면을 아직 고르지 않았다면 없음 |
+| `rt.lastDay.gDuty` | g-roles.js | 직급별 마지막 날 물건으로 은퇴했을 때만 true. 이전 저장은 원래 물건을 회상한다 |
 | `wk.gSchoolRank` | g-teacher.js | 마지막으로 계획을 시작한 교직 직급. 승진 직후 이어 하기를 해제한다 |
 | `wk.gDeputyYears` `wk.gSchoolYears` | g-teacher.js | 교감으로 근무한 해와 교감·교장으로 학교를 운영한 해. 이전 저장의 교감 경력은 발령 기록이 있으면 복원한다 |
 | `wp.teacher.nextSchool` `wp.teacher.schoolEvents` | g-teacher.js | 2년 턴의 둘째 해에 갈 학교 번호와 학교별 일터 사건 이력. 전근 선택 화면의 phase와 동작은 `gSchoolMove` |

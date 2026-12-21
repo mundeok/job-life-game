@@ -1,0 +1,11 @@
+/* 선택 카드의 기존 버튼과 글자 확대 설정을 유지한다. */
+.gd-question,.gd-echo{margin:12px 0;padding:12px 14px;border-radius:13px;
+ background:#fdf3dc;color:#513d22;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.gd-echo{background:#e8f4e9;color:#20453b}
+.gd-question strong,.gd-echo strong,.gd-echo small{display:block}
+.gd-question small{display:block;color:#75542a;margin-top:.15em}
+.gd-echo small{margin:.15em 0 .4em;color:#3d665a}
+
+.gd-note{margin:.45em 0 .2em;color:#235344;font-size:.96em;line-height:1.55;overflow-wrap:anywhere}
+.gd-note summary{padding:.55em 0;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:.21em}
+.gd-note summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
