@@ -533,7 +533,7 @@ Object.assign(PHASES, {
     return `<div class="card event-card"><div class="ic">🛤️</div><h2>졸업 후 어떤 길로 갈까요?</h2>
       <p>${dj ? `꿈은 <b>${dj.icon} ${dj.name}</b>. 이 꿈은 ${yaJob(S.dream).ways.map(w => YA_PATHS[w].name).join(', ')} 길로 갈 수 있어요.` : '아직 꿈이 없다면 여러 길을 경험하며 찾아도 괜찮아요.'} ${ex}</p>
       <div class="answer-list">${yaPathOpts().map(p => { const P = YA_PATHS[p]; const ok = pathOk(p, S.dream);
-        return `<button class="choice" data-a="yaPath" data-v="${p}">${P.icon} ${P.name}<small>${P.desc}${S.dream && !ok ? ' · 이 길로는 꿈 직업에 바로 도전하기 어려워요(조금 돌아가요)' : S.dream ? ' · 꿈으로 가는 길이에요' : ''}</small></button>`; }).join('')}</div></div>`;
+        return `<button class="choice" data-a="yaPath" data-v="${p}">${P.icon} ${P.name}<small>${P.desc}${S.dream && !ok ? ' · 꿈 직업까지는 조금 돌아가요' : S.dream ? ' · 꿈으로 가는 길이에요' : ''}</small></button>`; }).join('')}</div></div>`;
   },
   yaUni() {
     const y = S.ya;

@@ -67,7 +67,7 @@ const _dreamPhaseH = PHASES.dream;
 PHASES.dream = function () {
   const html = _dreamPhaseH.apply(this, arguments), mine = myHobbies().slice(0, 2);
   const line = mine.length ? `<p class="hobby-box">🎈 내 취미: ${mine.map(x => `${x.h.icon}${x.h.name}(${x.n}번)`).join(', ')} → 어울리는 꿈: ${[...new Set(mine.flatMap(x => x.h.jobs))].slice(0, 6).map(id => `${job(id).icon}${job(id).name}`).join(', ')}</p>`
-    : '<p class="hobby-box">🎈 아직 취미가 없어요. 좋아하는 활동을 꾸준히 하면 취미가 되고, 어울리는 꿈을 알려 줘요.</p>';
+    : '<p class="hobby-box">🎈 아직 취미가 없어요. 같은 활동을 꾸준히 하면 취미가 돼요.</p>';
   return html.replace('</p>', '</p>' + line);
 };
 

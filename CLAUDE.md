@@ -215,6 +215,11 @@
 - `js/careerfix-wp.js`(`CF_WPGL_SRC`·`CF_WPGL_SRC2`, 한 줄 = 직업:일터:장면|얻는 것@종류~포기하는 것@종류|…, 종류 s 성장·p 성과·j 행복·h 건강·r 관계·m 돈), `js/careerfix-vet.js`(`CF_VET_SRC` 47개 직업 베테랑 장면), `js/careerfix.js`(lvexam.js 뒤·retire.js 앞). 일터 장면 효과는 불러올 때 바꿔 둔다(`e.gl`·`e.gc`, 포기 -2, 차이 1 안쪽, perf 그대로). 연차·직업 장면은 숫자만 고르게(`cfEvenList`).
 - 베테랑 갈림길 "마지막 ○○" 21개 직업(`CF_VET_LATE`)은 은퇴 6년 전. 베테랑이 되면 `cfVetDue()`가 연차 장면 베테랑 편·`cfv`를 먼저(`cfBusy()`가 꼭 나올 장면은 비켜 줌), `S.cf`. 일터 둘째 장면 📌는 `wpCur().pk0`.
 
+## 읽기 피로도 줄이기 (2026-12-21, `js/readease.js`)
+- 선생님 "GPT 40차 협업 요청": GPT는 화면(스크롤·연출), Claude는 콘텐츠 피로도. 보고서 `docs/PLAYTEST_2026-12-21.md`. 측정 `node tests/autoplay.cjs 48 --par 4 --lines --out a.json` → `node tests/fatigue.cjs a.json --vs 예전.json`.
+- 고치기 전 새로 읽을 글 약 2만 9천 자·누름 297·보통 113분, 성장기 관리·안내 글이 이야기만큼 많았음. readease.js(hold.js 뒤): 달력에서 세 학기 넘게 본 일 빼기(`S.fp.cal`), 미션 채우는 방법은 처음 세 학기만. 같은 말 두 번 나오던 안내·시대 변화 뉴스·돈 훈계·어려운 말 고침. 결과 -3%(성장기 관리 글 -13%), 이야기 글은 그대로.
+- 남은 것: 화면에서 접기는 GPT(보고서 5장). "친구와 함께" 보기가 성장기 사건 30%에 되풀이 → 선생님 결정 뒤.
+
 ## 파일
 - `index.html`: 로컬 실행용 (더블클릭으로 열림). `serve.ps1`: 미리보기용 정적 서버(포트 8742).
 - `js/data.js`: 능력치, 직업 21개(jobs2.js가 28개 더해 49개), 유년기 장면(`CHILDHOOD`, `CHILD_HINT`), 활동 카드, 한정 카드, 행운 카드, 성격 카드, 칭호 58개(숨은 칭호 8개 포함), 용돈·물건 값. 숫자와 문장은 여기서 고친다.

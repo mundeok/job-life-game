@@ -56,8 +56,8 @@ function pageStep(cfg) {
         const h = (t.match(/[가-힣]/g) || []).length, d = (t.match(/[0-9]/g) || []).length, n = t.length;
         if (h <= 6 || (d >= 3 && h <= 14)) R.tx.stat += n;
         else if (seen.has(t)) { R.tx.rep += n; (R.repL = R.repL || []).push(t.slice(0, 40)); }
-        else if (bl.has(t)) R.tx.choice += n;
-        else R.tx.story += n;
+        else if (bl.has(t)) { R.tx.choice += n; if (cfg.lines) (R.chL = R.chL || []).push(t); }
+        else { R.tx.story += n; if (cfg.lines) (R.stL = R.stL || []).push(t); }
         seen.add(t);
       }
     }
@@ -221,7 +221,7 @@ async function playOne(browser, idx, job) {
   let lastKey = '', lastText = '', same = 0, lastPop = '';
   for (let i = 0; i < MAX_STEPS; i++) {
     let r;
-    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, noHold: NOHOLD, holdStop: args.includes('--holdstop'), shotFork: !!opt('shotfork', ''), forkPick: opt('forkpick', ''), sport: opt('sport', ''), keepOnly: opt('keeponly', ''), male: args.includes('--male'), boost: args.includes('--boost'), path: opt('path', '') }); }
+    try { r = await page.evaluate(pageStep, { job, mode: MODE, keepP: KEEP, fastOff: FASTOFF, noHold: NOHOLD, holdStop: args.includes('--holdstop'), shotFork: !!opt('shotfork', ''), forkPick: opt('forkpick', ''), sport: opt('sport', ''), keepOnly: opt('keeponly', ''), lines: args.includes('--lines'), male: args.includes('--male'), boost: args.includes('--boost'), path: opt('path', '') }); }
     catch (e) { errors.push('step: ' + String(e.message).slice(0, 160)); await page.clock.runFor(1500); continue; }
     if (SWITCH && G.steps === SWITCH) { G.switched = await page.evaluate(() => S && S.phase + '|' + (typeof lifeStage === 'function' ? lifeStage(S) : '')); await page.goto(URL_NOW); await page.clock.runFor(500); }
     G.steps++; G.cnt = G.cnt || {}; G.cnt[r.phase + ':' + r.did] = (G.cnt[r.phase + ':' + r.did] || 0) + 1; (G.dids = G.dids || []).push(r.phase + ':' + r.did); if (G.dids.length > 60) G.dids.shift();
@@ -246,6 +246,7 @@ async function playOne(browser, idx, job) {
     if (r.ev && r.key !== lastKey) { G.evs.push(r.ev); G.seq.push([st, r.ev, r.evT || '']); }
     if (r.ev && r.key !== lastKey && args.includes('--evtext')) (G.evText = G.evText || []).push([st, r.ev, (r.text || '').slice(0, 1600), r.ctx]);
     if (r.woLine && r.key !== lastKey && !(G.woLines || []).includes(r.woLine)) (G.woLines = G.woLines || []).push(r.woLine);
+    if (r.stL || r.chL) { G.lines = G.lines || []; const ph = r.ev || r.phase; (r.stL || []).forEach(t => G.lines.push([st, ph, 's', t])); (r.chL || []).forEach(t => G.lines.push([st, ph, 'c', t])); } // --lines: 새로 읽은 줄 전부(2026-12-21 읽기 검수)
     if (r.hs) (G.hs = G.hs || []).push(r.hs);
     // 결과 팝업(pickpop.js)·은퇴 암시 문구·현수막(retireday.js) 확인과 사진(--shotrd 폴더)
     {

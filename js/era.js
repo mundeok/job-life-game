@@ -67,7 +67,7 @@ function eraDue() {
   return a >= hi - 1 || Math.random() < 0.4 ? R.list[i] : null;
 }
 const ERA_CH = {
-  good: [['이 흐름을 타고 크게 도전한다', ['🚀 기회', '🕐 바쁨'], { perf: 3, cash: 3000000, life: { happy: 3, health: -2 } }, '변화를 가장 먼저 받아들인 사람 중 하나가 되었다. 일이 바빠졌지만 신났다.'],
+  good: [['이 변화를 기회 삼아 크게 도전한다', ['🚀 기회', '🕐 바쁨'], { perf: 3, cash: 3000000, life: { happy: 3, health: -2 } }, '변화를 가장 먼저 받아들인 사람 중 하나가 되었다. 일이 바빠졌지만 신났다.'],
     ['새로 생긴 일을 차근차근 배워 둔다', ['📚 배움', '💸 조금'], { cash: -1000000, st: { inquiry: 3 }, perf: 1 }, '서두르지 않고 배웠다. 1년 뒤 동료들이 나에게 물어보러 왔다.'],
     ['기회를 동료·이웃과 함께 나눈다', ['🤝 함께', '🏘️ 이웃'], { st: { care: 2 }, life: { social: 5, happy: 2 } }, '혼자 잡을 수도 있었던 기회를 나눴다. 더 많은 사람이 웃었다.']],
   hard: [['새 방법을 배워 바뀐 일에 맞춘다', ['📚 배움', '🔧 방법'], { st: { detail: 2, inquiry: 2 }, perf: 2 }, '처음엔 낯설었지만 새 방법에 익숙해지자 일이 다시 굴러가기 시작했다.'],
@@ -75,7 +75,7 @@ const ERA_CH = {
     ['잠시 숨 고르며 다음 기회를 준비한다', ['🛌 쉼', '🌱 준비'], { life: { health: 5, happy: 4 } }, '서두르지 않았다. 마음을 추스르니 다음에 할 일이 또렷이 보였다.']],
   mid: [['바뀐 세상을 공부해 둔다', ['📚 배움', '🔍 관찰'], { st: { inquiry: 3 } }, '뉴스와 책을 꼼꼼히 봤다. 내 일과 이어지는 작은 틈이 보였다.'],
     ['내 일에서 작은 쓸모를 찾아본다', ['💡 아이디어', '🔧 방법'], { st: { creative: 2 }, perf: 2 }, '변화 속에서 내 일이 할 수 있는 작은 일을 찾았다.'],
-    ['가족과 이웃이 적응하도록 돕는다', ['👪 가족', '🏘️ 이웃'], { st: { care: 2 }, life: { social: 4, happy: 2 } }, '부모님과 이웃에게 새 변화를 하나하나 알려 드렸다.']],
+    ['가족과 이웃에게 새 변화를 알려 준다', ['👪 가족', '🏘️ 이웃'], { st: { care: 2 }, life: { social: 4, happy: 2 } }, '부모님과 이웃에게 새 변화를 하나하나 알려 드렸다.']],
 };
 const ERA_HIT = { good: { perf: 1 }, hard: { perf: -1, life: { happy: -2 } }, mid: {} };
 const ERA_TAG = { good: '🌟 내 일에는 새 기회가 되는 변화', hard: '🌧️ 내 일에는 어려움이 되는 변화', mid: '🌤️ 내 일에는 조금만 영향이 있는 변화' };
@@ -83,8 +83,8 @@ function eraDef() {
   const w = S.wk, R = eraS(), k = R.cur, E = ERA[k], im = eraImpact(k, w.job), j = wjob(w.job);
   const scene = (E.rep[w.job]) || { good: `${j.name} 일에 새 기회가 열렸어요. 일거리가 늘고 새로운 방법이 생겼어요.`,
     hard: `${j.name} 일이 예전 같지 않아요. 바뀐 세상에 맞춰 일하는 방법을 바꿔야 해요.`,
-    mid: `${j.name} 일에는 큰 변화가 없지만, 주변 사람들의 생활이 많이 바뀌고 있어요.` }[im];
-  return { icon: E.icon, tag: `${ERA_TAG[im]} · 막을 수 없는 일이에요`, title: `${E.name}. ${E.news} ${scene} 어떻게 대응할까요?`,
+    mid: `내 일은 그대로지만, 주변 사람들의 생활이 달라지고 있어요.` }[im];
+  return { icon: E.icon, tag: `${ERA_TAG[im]} · 막을 수 없는 일이에요`, title: `${E.name}. ${scene} 어떻게 할까요?`,
     choices: ERA_CH[im].map(([t, clue, e, msg]) => ({ t, msg, e: Object.assign({ clue }, e) })) };
 }
 wkPickEvent = (f => function () {

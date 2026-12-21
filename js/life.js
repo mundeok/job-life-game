@@ -638,9 +638,9 @@ Object.assign(PHASES, {
   wkProject() {
     const w = S.wk, P = wkProjInfo();
     return `<div class="card event-card"><div class="ic">📌</div><h2>${wkAge()}살, 큰 프로젝트를 맡아 볼래요?</h2>
-      <p>받으면 이번 ${wkYrs()}년 동안 고를 카드가 1개 줄어요. ${wkYrs()}년 뒤 🎲 주사위 + 보너스 ${P.bonus}(${P.parts.join(' + ')})가 ${P.target} 이상이면 성공!${P.target > 8 ? ' 자리가 높아질수록 더 큰 일을 맡아 목표도 높아요.' : ''}</p>
+      <p>${wkYrs()}년 뒤 🎲 주사위 + 보너스 ${P.bonus}(${P.parts.join(' + ')})가 ${P.target} 이상이면 성공! 그동안 고를 카드는 1개 줄어요.</p>
       <div class="answer-list">${w.projOpts.map((nm, i) => `<button class="choice" data-a="wkProj" data-v="${i}">「${nm}」을(를) 맡는다<small>성공하면 📈성과 +${WK_PROJ_PERF.win} · 😊+5 · 💰 보너스 / 실패해도 배움이 남아요</small></button>`).join('')}
-        <button class="choice" data-a="wkProj" data-v="no">이번엔 맡지 않는다<small>카드를 평소대로 골라요</small></button></div></div>`;
+        <button class="choice" data-a="wkProj" data-v="no">이번엔 맡지 않는다</button></div></div>`;
   },
   rtIntro() {
     const w = S.wk;

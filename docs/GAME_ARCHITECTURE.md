@@ -128,6 +128,7 @@ wkPickEvent = (f => function () {
 | `pace.js` | 이야기 감독: 큰 장면 다음 턴은 평범한 해(가족·집·옛 친구 먼저, `PACE_LIFE`) | `wkPickEvent` 맨 바깥 |
 | `fastplay.js` | 빠른 진행: 지난번처럼 한 번에, 올해 계획 한 번 누름, 작은 축하는 알림, 반복 안내 줄이기, 설정 칸, `lifeProgress()` | 맨 마지막. `moment` `popDur` `growTalk` 계획 화면들 `sidePanel` |
 | `hold.js` | 반복 활동 덜 묻기: 한 번 고른 학기 활동·진로 준비·올해 계획·은퇴 계획을 다음 2턴 저절로, "🔁 이어 하는 활동" 띠와 ✋ 바꾸기, 설정 `OPT.hold` | fastplay.js 뒤. `ACTIONS.planGo/yaPlanGo/wkPlanGo/rtPlanGo` `startTurn` `yaDeal` `wkDeal` `rtStartTurn` `renderGame` `sidePanel` |
+| `readease.js` | 읽기 피로도 줄이기(2026-12-21): 다가오는 일 달력에서 세 학기 넘게 본 일 빼기, 학기 미션 채우는 방법 설명은 처음 세 학기만. 빠른 진행이 켜졌을 때만 | hold.js 뒤. `calendarBox` `missionBox` |
 | `pickpop.js` | 진로 준비·직업 생활·은퇴 뒤 이야기 결과를 "내 선택의 결과" 팝업으로 바로 | hold.js 뒤. `wkChoose` `yaChoose` `rtChoose` |
 | `retireday.js` | 선수 은퇴 두 해 전 암시 문구(`.rd-hint`)와 은퇴 날 현수막(`.rd-banner`) | pickpop.js 뒤. `renderGame` `wkEventDef` |
 | `forkinfo.js` | 갈림길 공통 데이터: `forkNow()`·`FORK_LIST`·`S.forkHist`, 화면 `data-fork-id`, 알림 `jlg:fork-show`·`jlg:fork-pick` (GPT 연출용, 진행은 안 바꿈) | retireday.js 뒤, g- 파일 앞. `renderGame`, `ACTIONS.choose` `wkChoose` `yaChoose` `proYaChoose` |

@@ -118,7 +118,7 @@ function hdBar() {
   const u = HD_UNIT[H.kind], list = H.names.map(esc).join(' · ');
   const now = H.tag && H.tag === fpTurnTag();
   if (!now && H.n === 0 && H.left === HD_N) // 방금 직접 고른 턴
-    return `<div class="hold-bar" role="status">🔁 <b>이어 할 활동</b> ${list}<br><small>다음 ${hdNum(HD_N)} ${u}도 같은 쪽으로 이어 해요. 언제든 바꿀 수 있어요.</small> <button class="btn ghost small" data-a="holdStop">✋ 매번 직접 고르기</button></div>`;
+    return `<div class="hold-bar" role="status">🔁 <b>이어 할 활동</b> ${list}<br><small>${fpFirst('holdHint', 2) ? `다음 ${hdNum(HD_N)} ${u}도 같은 쪽으로 이어 해요. 언제든 바꿀 수 있어요.` : `다음 ${hdNum(HD_N)} ${u}도 이어 해요.`}</small> <button class="btn ghost small" data-a="holdStop">✋ 매번 직접 고르기</button></div>`;
   if (!now) return '';
   return `<div class="hold-bar" role="status">🔁 <b>이번 ${u}도 이어 한 활동</b> ${list}<br><small>${H.left > 0 ? `다음 ${hdNum(H.left)} ${u}도 이어 해요.` : `다음 ${u}에는 새로 골라요.`}</small> <button class="btn ghost small" data-a="holdStop">✋ 바꾸기</button></div>`;
 }

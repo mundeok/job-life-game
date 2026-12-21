@@ -208,7 +208,7 @@ renderGame = function () {
   el.className = 'moment';
   el.innerHTML = `<div class="burst">${m.chapter ? '' : pieces}</div><div class="moment-card"><div class="mic">${m.icon}</div><h2>${m.title}</h2>${m.sub ? (m.gate ? `<div>${m.sub}</div>` : `<p>${m.sub}</p>`) : ''}
     <div class="row" style="justify-content:center;gap:10px">${m.chapter ? '<button class="btn ghost" data-a="chapterStop">💾 여기서 쉬기</button>' : ''}<button class="btn orange" data-a="momentOk">${m.chapter ? '계속하기 ▶' : '계속'}</button></div>
-    ${m.chapter ? '<p class="muted" style="font-size:14px;margin-top:10px">쉬어도 다음 시간에 "이어 하기"로 여기서부터 계속돼요.</p>' : ''}</div>`;
+    ${m.chapter && (typeof fpFirst !== 'function' || fpFirst('chapterHint', 1)) ? '<p class="muted" style="font-size:14px;margin-top:10px">쉬어도 다음 시간에 "이어 하기"로 여기서부터 계속돼요.</p>' : ''}</div>`;
   ($app.firstElementChild || $app).appendChild(el);
 };
 // flash(학년 넘김)가 끝난 뒤에 큰 순간 카드가 보이게

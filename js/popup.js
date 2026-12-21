@@ -79,8 +79,8 @@ function growTalk(b) {
   if (lifeD.social >= 3 && up.length) out.push('사람들과도 더 가까워졌어. 함께한 사람은 나중에 꼭 다시 만나게 돼.');
   if (b.money != null && S.wallet) {
     const m = (S.wallet.cash || 0) + (S.wallet.savings || 0) - b.money;
-    if (m <= -100000) out.push(`이번에 ${won(-m)}을 썼어. 그만한 값어치가 있었는지 한번 생각해 봐.`);
-    else if (m >= 100000) out.push(`${won(m)}이 생겼어! 어디에 쓸지, 얼마나 모을지 정해 두면 좋아.`);
+    if (m <= -100000) out.push(`이번에 ${won(-m)}을 썼어.`);
+    else if (m >= 100000) out.push(`${won(m)}이 생겼어!`);
   }
   if (!out.length) out.push('눈에 띄게 달라진 건 없지만, 이 선택은 내 이야기 속에 기억으로 남았어.');
   return { who: talkWho(), text: out.slice(0, 4).join(' ') };

@@ -110,6 +110,7 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 
 - 기기 설정 `OPT = { fast: true, speed: 1 }` — localStorage `jlg_opt_v1`(저장 파일 `S`와 따로). `fast`를 끄면 예전과 같은 진행.
 - `S.fp = { sem: ['career'|'dream'|'rest'|'st:힘', …], ya: [카드 id], rt: [카드 id], seen: { 안내키: 본 턴 수 }, seenAt: { 안내키: 마지막 턴 표시 }, lsAt }` — 처음 쓸 때 만든다(예전 저장 그대로 이어 하기 됨).
+- `S.fp.cal = { n: { 달력 항목: 본 학기 수 }, at: { 달력 항목: 마지막으로 센 S.turn } }` (readease.js, 2026-12-21) — 3번째 학기부터 그 항목은 달력에서 뺀다. `S.fp.seen`에 새 안내키 `missionHint`(3) `holdHint`(2) `chapterHint`(1).
 - 진행률 자료 `lifeProgress()`:
   ```js
   { stage: 'school', age: 13, total: 64, done: 14, pct: 22,

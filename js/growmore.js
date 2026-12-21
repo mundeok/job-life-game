@@ -212,7 +212,7 @@ Object.assign(PHASES, {
     const D = UI.deck || (UI.deck = { offer: S.deckOffer || [], add: null, out: null });
     const card = id => { const c = actOf(id); return `${c.icon} ${c.name}<small>${Object.keys(c.st || {}).map(k => `${statIcon(k)}${c.st[k] > 0 ? '+' : ''}${c.st[k]}`).join(' ')}</small>`; };
     const rem = deckRemovable();
-    return `<div class="card"><h2>🃏 새 학교 카드 묶음 정리</h2><p class="muted">새 학교에 들어갔어요! 새 카드 1장을 넣고, 이제 그만할 카드 1장을 뺄 수 있어요. 넣은 카드는 앞으로 손패에 자주 나와요.</p>
+    return `<div class="card"><h2>🃏 새 학교 카드 묶음 정리</h2><p class="muted">새 카드 1장을 넣고, 그만할 카드 1장을 빼요. 넣은 카드는 손패에 자주 나와요.</p>
       <h3>① 넣을 카드 고르기</h3><div class="choice-grid">${D.offer.map(id => `<button class="choice ${D.add === id ? 'on' : ''}" data-a="deckAdd" data-v="${id}">${card(id)}</button>`).join('')}</div>
       <h3 style="margin-top:12px">② 뺄 카드 고르기 (안 빼도 돼요)</h3><div class="choice-grid small">${rem.map(a => `<button class="choice ${D.out === a.id ? 'on' : ''}" data-a="deckOut" data-v="${a.id}">${a.icon} ${stageAct(a).name}</button>`).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-a="deckSkip">이번엔 그대로</button><button class="btn orange" data-a="deckGo" ${D.add ? '' : 'disabled'}>정리 끝 ▶</button></div></div>`;
