@@ -36,7 +36,10 @@ const path=require('node:path');
           S.wk={job:id,t:3,jobs:[id],level:0,done:[],years:{[id]:6},perf:0,evFriend:0};
           S.wp={};S.works={};S.forkHist=[];
           await show('');
-          check(all('.gk-place .gw-world').length===1&&all('[data-a=wpPick]').length===WP[id].filter(p=>!p.later).length);
+          // 경력 조건이 붙은 일터는 첫 취업 때 고를 수 없다. 실제로 열려야 하는 일터 번호까지 확인한다.
+          const first=WP[id].flatMap((p,k)=>p.later||p.need?[]:[String(k)]);
+          check(all('.gk-place .gw-world').length===1&&first.length>0);
+          check(all('[data-a=wpPick]').map(b=>b.dataset.v).join()===first.join());
           check(getComputedStyle($app.querySelector('.gk-copy h2')).color==='rgb(255, 255, 255)');
           S.wp[id]={k:0,n:4,hist:[0],ev:[0,0]};
           await show('wpm');

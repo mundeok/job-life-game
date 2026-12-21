@@ -17,3 +17,70 @@
 .gr-hold summary{cursor:pointer;padding:11px 0;min-height:44px;font-weight:700;font-size:14px}
 .gr-hold details div{padding:0 0 8px}
 .gr-hold button{flex:none}
+
+/* 휴대폰에서는 이야기와 보기가 한 화면에 더 많이 들어오게 한다. */
+@media(max-width:620px){
+ .life-game.game2>.hud.gj-hud{row-gap:3px;padding-top:5px}
+ .life-game>.gj-hud>.gj-status{min-height:44px;padding-block:4px;margin-top:2px}
+ .life-game.game2 .board{margin-top:4px}
+ .life-game .board-main>.gr-progress{padding:3px 2px 5px}
+ .life-game .board-main.gs-ready>#play{padding:7px}
+ .life-game .board-main.gs-ready>#play:has(>.g-school){--school-inset:7px}
+ /* 큰 삽화, 갈림길, 첫 출근, 결과를 읽는 동안에는 원래 그림 자리를 유지한다. */
+ .life-game .gs-ready:not(:has(>.choice-reply,.gm-first,.legacy-album))>.gs-view{
+   height:78px;padding:7px 10px;align-items:center;gap:12px
+ }
+ .life-game .gs-ready>.gs-view .gs-portrait{align-self:center;width:56px}
+ .life-game .gs-ready>.gs-view .gs-name{padding:4px 7px;gap:2px 6px;font-size:14px}
+ .life-game.stage-work .gs-ready>.gs-view .gs-name{display:none}
+ .life-game .gs-ready>.gs-view .gw-print{height:81%;width:auto}
+ .life-game .gs-ready>.gs-view .gl-art *{animation-iteration-count:1}
+ .life-game .gs-ready>#play>.event-card:not(.gt-scene,.gm-illustrated){padding:3px}
+ .life-game .gs-ready>#play .event-card h2{margin:4px 0 8px}
+ .life-game .gs-ready>#play .event-card>p{margin-block:7px;line-height:1.48}
+ .life-game .gs-ready>#play .answer-list{gap:8px;margin-top:10px}
+ .life-game .gs-ready>#play .answer-list>.choice:not(.gt-option){padding-block:9px;min-height:48px}
+ .life-game #play .tut{padding:10px 12px;gap:7px;margin:0 0 9px}
+ .life-game #play .tut .tut-ic{display:none}
+ .life-game #play .tut p{font-size:15px}
+ .life-game #play .tut-btns>.btn{min-height:44px}
+ .life-game #play>.hold-bar{margin:0 0 7px;padding:6px 8px}
+ .life-game #play>.gr-hold{padding:1px 4px 1px 8px;align-items:center}
+ .life-game #play>.gr-hold summary{padding:11px 0}
+ .life-game #play>.mission{padding:8px 10px;margin-bottom:8px;line-height:1.45}
+ .life-game #play>.mission.small{padding:6px 9px;font-size:14px}
+ .life-game #play>.mission .mission-change{margin-top:0}
+ .life-game #play .mission-opts{gap:7px}
+ .life-game #play .mission-opts .choice{min-height:48px;padding:8px 10px}
+ .life-game #play .hand-head{gap:6px}
+ .life-game #play .hand-head h2{font-size:18px}
+ .life-game #play .combo-box{margin:6px 0 10px}
+ .life-game #play>.card:has([data-a=jpPick],[data-a=spPick],[data-a=wkPlanPick],[data-a=wkPick]){padding:4px 3px;border:none;box-shadow:none}
+ .life-game #play>.card:has([data-a=jpPick],[data-a=spPick],[data-a=wkPlanPick],[data-a=wkPick])>h2{font-size:17px;line-height:1.4;margin:0 0 6px}
+ .life-game #play>.card>p.muted:empty{display:none}
+ .life-game #play .card>.card:has([data-a=lsOpen]){padding:7px 9px!important;margin:6px 0!important;font-size:14px;line-height:1.45;box-shadow:none}
+ .life-game #play .card>div:has(>[data-a=lsOpen]){display:flex;align-items:center;gap:8px}
+ .life-game #play [data-a=lsOpen]{flex:none;min-height:44px;margin-left:auto;padding-inline:10px}
+ .life-game #play .gp-invite{padding:5px 9px;margin:6px 0;border-radius:11px;font-size:15px}
+ .life-game #play .gp-invite .btn{padding-inline:10px}
+ .life-game #play .gp-invite small{line-height:1.4}
+ .life-game #play .payslip:has(.gr-pay){margin:6px 0;padding:0;background:#fff3d7}
+ .life-game #play .payslip:has(.gr-pay)[open]{padding:0 9px 8px}
+ .life-game #play .payslip:has(.gr-pay) summary{padding:10px 6px;min-height:44px;font-size:14px;color:#614310}
+ .payslip:not([open]) .gr-pay{display:inline-block;margin-left:6px;font-weight:650;color:#29634e}
+ .payslip[open] .gr-pay{display:none}
+ body:has(.life-game) #toast.show{top:max(6px,env(safe-area-inset-top));bottom:auto;width:94vw;max-width:94vw;border-radius:12px;font-size:14px;line-height:1.45;padding:9px 12px;pointer-events:none;transition:none}
+ body:has(.life-game) #toast:not(.show){visibility:hidden}
+}
+#play .gr-note{margin:6px 0 8px;border:1px solid #c4dacc;border-radius:11px;color:#194b3d;background:#edf6ee}
+#play .gr-note>summary{display:flex;align-items:center;gap:5px 10px;min-height:44px;padding:8px 10px;font-size:14px;line-height:1.4;cursor:pointer;list-style:none}
+#play .gr-note>summary::-webkit-details-marker{display:none}
+#play .gr-note>summary strong{flex:none}
+#play .gr-note>summary span{margin-left:auto;word-break:keep-all;overflow-wrap:anywhere;text-align:right}
+#play .gr-note>summary:after{content:'';flex:none;width:7px;height:7px;border:solid #27755b;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#play .gr-note[open]>summary:after{transform:rotate(225deg)}
+#play .gr-note[open]{padding:0 8px 5px}
+#play .gr-note[open]>summary{padding-inline:2px}
+#play .gr-note>summary:focus-visible{outline:3px solid #27755b;outline-offset:2px}
+#play .gr-note .term-grow{border:none;background:none;padding:0;margin:0}
+#play .gr-note .term-grow>b{display:none}

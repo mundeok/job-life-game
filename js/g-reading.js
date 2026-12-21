@@ -78,3 +78,69 @@
      .replace('✋ 카드로 직접 고르기','카드로 고르기');
  };
 })();
+
+// 작은 화면의 빠른 진행에서만 지난 기록을 접는다. 선택 버튼과 새 사건은 항상 남긴다.
+(()=>{
+ const phone=matchMedia('(max-width:620px)');
+ let active=null;
+ const undo=[];
+ function grNote(anchor,items,title,value){
+   const rows=items.filter(el=>el&&!el.querySelector('[data-a],button,input,select,textarea,a,details'));
+   if(!rows.length)return;
+   const note=document.createElement('details'),summary=document.createElement('summary');
+   note.className='gr-note';
+   const label=document.createElement('strong'),extra=document.createElement('span');
+   label.textContent=title;extra.textContent=value;
+   summary.append(label,extra);note.append(summary);anchor.before(note);
+   // 가로로 돌리면 같은 노드를 원래 자리에 돌려놓는다.
+   const slots=rows.map(el=>{
+     const slot=document.createComment('gr');
+     el.before(slot);note.append(el);
+     return slot;
+   });
+   undo.push(()=>{
+     slots.forEach((slot,i)=>slot.replaceWith(rows[i]));
+     note.remove();
+   });
+ }
+ function grWork(play,card){
+   const slip=card.querySelector(':scope > details.payslip');
+   const heading=slip?.querySelector('summary');
+   if(heading?.textContent.includes('첫 월급'))return;
+   const job=card.querySelector(':scope > .msg');
+   const place=job?.textContent.includes('나의 일터')?job:null;
+   const era=[...play.querySelectorAll(':scope > .card > small:first-child')]
+     .find(s=>s.textContent.includes('지금 시대'))?.parentElement;
+   const flow=card.querySelector(':scope > .flow-strip');
+   const routine=[...card.querySelectorAll(':scope > .dp-chance')].find(el=>el.querySelector('b')?.textContent==='늘 하는 일');
+   const focus=flow?.querySelector('.on')?.textContent;
+   const anchor=card.querySelector(':scope > h2')?.nextElementSibling||flow;
+   if(anchor)grNote(anchor,[play.querySelector(':scope > .f2-roles'),era,place,flow,routine],
+     '내 일터와 일정',focus||place?.querySelector('b')?.textContent||'지난 선택');
+   if(!heading?.textContent.includes('바뀐 월급'))return;
+   const deposit=[...slip.querySelectorAll('.ps-row')].find(el=>el.textContent.includes('통장에 들어오는 돈'))?.querySelector('b');
+   if(!deposit)return;
+   const money=document.createElement('span'),open=slip.open;
+   money.className='gr-pay';money.textContent=' 받는 돈 '+deposit.textContent;
+   heading.append(money);slip.open=false;
+   undo.push(()=>{money.remove();slip.open=open});
+ }
+ function grCompact(){
+   const play=$app.querySelector('.life-game #play');
+   const current=phone.matches&&play&&S&&fpOn()
+     ?play.querySelector(':scope > .hand-head, :scope > .card:has([data-a="jpPick"],[data-a="spPick"],[data-a="wkPlanPick"],[data-a="wkPick"])'):null;
+   if(active===current)return;
+   while(undo.length)undo.pop()();
+   active=current;
+   if(!current)return;
+   if(S.phase==='wkPlan')grWork(play,current);
+   if(S.phase==='plan'){
+     const term=play.querySelector(':scope > .term-grow');
+     const chip=term?.querySelector('.tg-chip');
+     if(chip)grNote(term,[term],'지난 학기 변화',chip.textContent);
+   }
+ }
+ new MutationObserver(grCompact).observe($app,{childList:true,subtree:true});
+ phone.addEventListener('change',grCompact);
+ grCompact();
+})();
