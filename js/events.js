@@ -336,7 +336,7 @@ const EVENTS = [
     cond: s => s.flags.inventor && s.age >= 11,
     choices: [
       { t: '출품한다', dice: { stat: 'creative', target: 5, kind: 'contest', winFlag: 'inventWin', log: '청소년 발명 대회 입상' } },
-      { t: '친구와 함께 더 다듬는다', e: { st: { creative: 2, care: 2 }, friend: 5 }, msg: '친구의 생각이 더해져 훨씬 좋아졌어요.' },
+      { t: '올해는 내지 않고 1년 더 다듬는다', e: { st: { creative: 2, care: 2 }, friend: 5 }, msg: '친구에게 1년 동안 써 보게 하며 고쳤어요. 훨씬 좋아졌어요.' },
     ] },
   { id: 'inventNews', icon: '🗞️', title: '내 발명품이 지역 신문에 소개됐어요', w: 20, once: true,
     cond: s => s.flags.inventWin && s.age >= 12,
@@ -400,7 +400,7 @@ const EVENTS = [
   { id: 'cleanup', icon: '🌍', title: '우리 동네 하천에 쓰레기가 많아졌어요', w: 2, once: true,
     cond: s => s.age >= 10,
     choices: [
-      { t: '친구들과 줍깅(줍기+조깅)을 한다', e: { st: { body: 2, care: 2 }, life: { health: 2 } }, msg: '한 시간 만에 봉투 세 개를 채웠어요.' },
+      { t: '주말 아침마다 혼자 줍깅(줍기+조깅)을 한다', e: { st: { body: 2, care: 2 }, life: { health: 2 } }, msg: '여름 내내 봉투 스무 개를 채웠어요.' },
       { t: '구청에 건의 글을 쓴다', e: { st: { lead: 3, detail: 1 }, discover: 'civil' }, msg: '구청에서 쓰레기통을 더 놓아 주겠다는 답장이 왔어요.' },
       { t: '분리배출 안내문을 만든다', e: { st: { creative: 2, detail: 2 } }, msg: '아파트 게시판에 내 안내문이 붙었어요.' },
     ] },
@@ -529,7 +529,7 @@ const EVENTS = [
     cond: s => s.age >= 11 && s.stats.inquiry >= 35,
     choices: [
       { t: '도전한다', dice: { stat: 'inquiry', target: 5, kind: 'contest', log: '수학 경시대회 입상' } },
-      { t: '친구들과 문제 풀이 모임을 만든다', e: { st: { inquiry: 2, lead: 1 }, life: { social: 2 } }, msg: '서로 다른 풀이를 비교하니 재미있었어요.' },
+      { t: '대회 대신 교실에 "오늘의 한 문제" 게시판을 만든다', e: { st: { inquiry: 2, lead: 1 }, life: { social: 2 } }, msg: '아침마다 게시판 앞에 친구들이 모여 풀이를 견줬어요.' },
     ] },
   { id: 'artContest', icon: '🖼️', title: '시청에서 "우리 동네 미래 모습" 그림 공모전을 해요', w: 2, max: 2,
     cond: s => s.age >= 10 && s.stats.creative >= 30,
@@ -616,7 +616,7 @@ const EVENTS = [
   { id: 'lastFestival', icon: '🎆', title: '고등학교 마지막 축제예요', w: 9, must: true, once: true,
     cond: s => s.age === 19 && s.turn % 2 === 0,
     choices: [
-      { t: '친구들과 무대에 선다', e: { st: { creative: 2, lead: 2 }, life: { social: 3, happy: 3 } }, msg: '마지막 무대라 더 크게 노래했어요.' },
+      { t: '3년 동안 미뤄 온 독창 무대에 선다', e: { st: { creative: 2, lead: 2 }, life: { social: 3, happy: 3 } }, msg: '마지막 무대라 더 크게 노래했어요.' },
       { t: '후배들을 위해 부스를 운영한다', e: { st: { care: 2, lead: 2 } }, msg: '후배들이 내년에도 이어 가겠대요.' },
       { t: '사진을 찍으며 추억을 남긴다', e: { st: { creative: 2 }, life: { happy: 4 } }, msg: '사진첩이 웃는 얼굴로 가득 찼어요.' },
     ] },
