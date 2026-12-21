@@ -483,6 +483,7 @@ avatar = (f => function (age) {
 - `wkPlanGo`가 보기 확정 때만 기록한다. `PHASES.wkPlan`은 해당 직업의 다음 계획에 결과를 보여 준다. 마지막 턴이면 `PHASES.rtIntro`에서 보고 `ACTIONS.ldPick`에서 확인을 기록한다. `wk.gDuty`, `wk.gResults`, `rt.lastDay.gDuty`는 GAME_STATE 참조. `G_FIELD_NOTES`는 꿈의 직업 설명과 선택 후속 장면에서 펼쳐 읽는다. 교직은 고민 우체통 후속편에 연결한다.
 - `G_ROLE_EVENTS`의 키는 직업, 최소 단계, 일터 번호 모음(별표는 공통), 사건 번호(`h`는 고충)다. `wkEventDef`에서 기존 선택 효과에 새 문장만 얹는다. 원본 사건 순서나 보기 수가 바뀌면 이 대응도 확인한다. `G_DUTY_VETERANS`는 `CF_VET`의 직업 10개에서 일터나 직책 조건에 맞춰 읽는다. 이미 고른 경우 저장된 문구로 원본과 새 버전을 구분한다. 기존 `fork.*`와 선택 ID 및 순서는 그대로다.
 - `wkTasksNow`, `WK_FLOW`, `wkProjPick`, `miniNew`, `LD`는 지급된 직급의 기본 업무, 계절, 과제, 연습, 마지막 날을 각각 결정한다. `routes`는 일부 일터의 `WK_LEVELS`, `WK_GROW`, `PK`, `LX`를 함께 고른다. 게임에서 직책과 성취를 네 단계로 압축했다. 자격·인사 규정이나 실제 진급 확률로 해석하지 않는다.
+- Claude `js/rolefit.js`(두 HTML 맨 끝, g-roles.js 뒤): G_ROLE_EVENTS가 없는 직업 사건 중 그 직급에서 맡지 않는 일은 `RF_JOB`으로 그 직급일 때 뽑지 않는다. G_ROLE_EVENTS에 줄을 더하면 그 사건·직급은 자동으로 거르지 않는다(`rfGpt`). 검사 `node tests/rolefit.cjs`.
 - [직업별 사례와 원문 자료](ROLE_STORIES_2026-12-21.md) · 재검사 명령은 `node tests/duties.cjs`, `node tests/teacher-career.cjs`, `node tests/role-audit.cjs`다.
 
 ## 9. 효과음
