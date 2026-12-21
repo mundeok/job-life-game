@@ -70,6 +70,13 @@
     if(!moments[j.id])moments[j.id]=[j.name+'의 달인','학교에서 '+j.name+'의 하루를 들려 달래요.','내 하루를 사진으로 소개한다','학생들과 함께 일하는 모습을 연기한다'];
     TITLES.push({id:titleId(j.id),name:moments[j.id][0],g:'희귀',hint:j.name+' 도전에서 한 판 동안 별 '+goal(j.id)+'개 모으기'});
   }
+  function momentFor(id){
+    const row=moments[id];
+    if(id!=='teacher'||S?.wk?.job!==id||S.wk.level<2)return row;
+    return S.wk.level===2
+      ?[row[0],'새로 온 두 선생님이 같은 시간에 도움을 청했어요.','함께 의논할 시간을 잡는다','각 학년에서 도와줄 선생님을 찾는다']
+      :[row[0],'학생회에서 학교 안에 쉴 자리를 만들어 달래요.','학생들과 후보지를 걸어 본다','학교 회의에서 학생 제안을 함께 듣는다'];
+  }
   const checks=titleChecks;
   titleChecks=function(give){
     checks.apply(this,arguments);
@@ -119,7 +126,7 @@
   }
   const plus=n=>n>0?'+'+n:String(n);
   function resultCard(p){
-    const d=moments[p.job],first=p.extra;
+    const d=momentFor(p.job),first=p.extra;
     const headingText=p.unlocked?'새 칭호를 얻었어요!':p.score===3?'별 세 개를 땄어요!':p.score?'실력이 자랐어요!':'다음에 다시 해 봐요';
     const score='<div class="gc-stars" role="img" aria-label="별 '+p.score+'개">'+'★'.repeat(p.score)+'<span>'+'☆'.repeat(3-p.score)+'</span></div>';
     const bonus=(label,value)=>'<div>'+esc(label)+'<b>'+value+'</b></div>';
@@ -187,7 +194,7 @@
     let memory='',life='',gain=0;
     if(p.extra){
       const i=Number(value);
-      j.memory=moments[p.job][i+2];
+      j.memory=momentFor(p.job)[i+2];
       memory='✨ '+wjob(p.job).name+' 첫 만점 · '+j.memory;
       const previous=S.rep;
       life=i?'social':'happy';

@@ -81,10 +81,11 @@ const examples={
  caster:'게임을 방송해요|손님과 함께해요|게임 쇼를 진행해요',
  escoach:'경기를 분석해요|선수에게 조언해요|팀의 작전을 짜요',
 };
-function careerPhoto(id,band){
+function careerPhoto(id,band,current=false){
  const picture=window.gCareerPicture?.(id,band);
  if(!picture)return;
- const example=examples[id].split('|')[band];
+ const example=current&&id==='teacher'&&S.wk.level>=2
+   ?'과학 수업을 참관하고 선생님과 이야기해요':examples[id].split('|')[band];
  picture.setAttribute('role','img');
  picture.setAttribute('aria-label',example);
  return picture;
@@ -98,13 +99,13 @@ function decorateCareer(scene){
  const current=activeCareer();
  if(!current)return;
  const {id,band}=current;
- const picture=careerPhoto(id,band);
+ const picture=careerPhoto(id,band,true);
  if(!picture)return;
  const print=document.createElement('figure'),label=document.createElement('figcaption');
  print.className='gw-print';
  print.dataset.career=id;
  print.dataset.band=band;
- label.textContent=bands[band];
+ label.textContent=id==='teacher'&&S.wk.level>=2?wkLevelName():bands[band];
  print.append(picture,label);
  scene.append(print);
 }
@@ -118,7 +119,7 @@ function album(hero,choice){
  row.setAttribute('role','group');
  row.setAttribute('aria-label','경력에 따라 달라지는 일터의 모습');
  for(let i=0;i<=band;i++){
-   const picture=careerPhoto(id,i);
+   const picture=careerPhoto(id,i,!choice&&i===band);
    if(!picture)return;
    const card=document.createElement('figure'),label=document.createElement('figcaption');
    const action=document.createElement('span');

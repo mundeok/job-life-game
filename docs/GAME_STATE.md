@@ -103,6 +103,11 @@ function myS() { return S.my || (S.my = { done: [], pend: null }); } // 예전 �
 | `wk.rtAt` `wk.rtLuck` `wk.rtStart` `wk.rtTopLv` `wk.rtCurveSaid` `wk.rtPauseAge` | retire.js | 선수 은퇴 나이 계산(운 0~1·처음 뛴 나이·가장 높은 단계)과 은퇴한 나이 |
 | `wk.jrMore` `wk.jrStop` `wk.jrSaid` | jobretire.js | 60살 뒤 더 일한 턴 수, 스스로 은퇴함, 정년 안내 한 번 |
 | `rt.base` `rt.step` | life.js `startRetire` | 은퇴한 나이와 은퇴 뒤 한 턴의 햇수(은퇴 나이~81살을 8턴으로, 60살이면 3) · `rtAgeAt(t)` |
+| `wk.gSchoolRank` | g-teacher.js | 마지막으로 계획을 시작한 교직 직급. 승진 직후 이어 하기를 해제한다 |
+| `wk.gDeputyYears` `wk.gSchoolYears` | g-teacher.js | 교감으로 근무한 해와 교감·교장으로 학교를 운영한 해. 이전 저장의 교감 경력은 발령 기록이 있으면 복원한다 |
+| `wp.teacher.nextSchool` `wp.teacher.schoolEvents` | g-teacher.js | 2년 턴의 둘째 해에 갈 학교 번호와 학교별 일터 사건 이력. 전근 선택 화면의 phase와 동작은 `gSchoolMove` |
+| `lx.due.study` | g-teacher.js | 교감·교장 자격연수에서 고른 과제 번호 0 또는 1. `wkEvent`의 `lx` 안에서 `gTeacherStudy`로 저장 |
+| `fork.j.teacher.m.gSchool` `fork.j.teacher.v.gSchool` | g-teacher.js | 41차부터 고른 갈림길에만 true. 필드가 없는 이전 선택은 원래 이야기로 회상 |
 | `wp[직업].bigDone` | workplace.js | 해외 빅리그 제안을 이미 받음(옮겼든 남았든) |
 | `works[직업].rec.n` | works.js | 대표 5개 밖 직업의 쌓인 기록(`WO[직업].rec` 단위, 2026-12-19) |
 
