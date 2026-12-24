@@ -3,6 +3,10 @@
 > GPT와 Claude가 함께 쓰는 변경 기록. **새 기록은 맨 위에** 쌓는다.
 > 2026-12-17 이전의 자세한 결정은 `CLAUDE.md`(기능별 결정·숫자)와 `git log`에 있다. 여기에는 요약만 둔다.
 
+## 2026-12-24 · Claude · Cloudflare 자동 게시 설정
+- 선생님이 Cloudflare Workers(`job-life-game`)를 이 저장소와 연결함. `main`에 푸시하면 저절로 게시된다.
+- `wrangler.jsonc`: 정적 사이트 설정. `.assetsignore`: `index.html`·`css/`·`js/`·`assets/`만 공개(문서·시험·CLAUDE.md는 빼기). 게임이 쓰는 새 폴더를 만들면 `.assetsignore`에도 더한다.
+
 ## 2026-12-21 · Claude · GPT 42~45차 게시, 직급과 안 맞는 사건 거르기(js/rolefit.js)
 
 - GPT 42~45차(2e4ea1b)를 게임 링크에 게시했다. g-teacher·g-duties·g-roles.js, g-roles.css와 바뀐 g-challenge·g-workplaces.js를 넣었다. 두 HTML의 읽는 순서는 GPT_INTEGRATION 8-19와 같다. duties·teacher-career·role-audit 검사 통과, 자동 플레이 24판 오류 0.

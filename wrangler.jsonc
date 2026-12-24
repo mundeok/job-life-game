@@ -1,0 +1,7 @@
+{
+  // Cloudflare Workers 정적 사이트 설정. main에 푸시하면 Cloudflare가 저절로 다시 올린다.
+  // 공개할 파일은 .assetsignore에 적은 것(index.html, css, js, assets)뿐이다.
+  "name": "job-life-game",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
